@@ -11,6 +11,9 @@
 
 .advanced-metadata {
   &__summary {
+    // A summary is block-level, so without this the empty row right of the
+    // hint toggles the section too, and a stray click there opens it.
+    width: fit-content;
     cursor: pointer;
     // Suppress the UA marker; the caret replaces it, so the icon and the
     // open state stay in one place we control.
