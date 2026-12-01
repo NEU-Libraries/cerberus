@@ -8,35 +8,23 @@
     Repository-management operations. These actions change how objects are arranged and displayed across the repository.
 
   .admin-actions__grid{role: 'list'}
-    -# First in the grid: it is the surface somebody opens daily, and the only
-    -# one that says what is waiting on the team rather than offering a tool.
-    = link_to admin_ledger_path, class: 'admin-action-card admin-action-card--ledger', role: 'listitem' do
+    = link_to admin_associations_path, class: 'admin-action-card admin-action-card--link', role: 'listitem' do
       %span.admin-action-card__icon
-        %i.fa-solid.fa-list-check{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Requests & activity
+        %i.fa-solid.fa-diagram-project{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Associated works
       %span.admin-action-card__desc
-        What depositors have asked staff to do — delete, move, restrict — with a link to the tool that does each one. Alongside it, the record of what the repository did, including every work published to a community showcase, and a digest of each day.
-      %span.admin-action-card__cta
-        Open
-        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
-    = link_to admin_reparent_path, class: 'admin-action-card admin-action-card--structure', role: 'listitem' do
-      %span.admin-action-card__icon
-        %i.fa-solid.fa-sitemap{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Move
-      %span.admin-action-card__desc
-        Move a Work, Collection, or Community to a new parent. This updates the structural tree and refreshes every descendant's breadcrumb and contents.
+        Connect two related works and assign a relationship: codebook, figure, transcription, instructional material, or supplemental material.
       %span.admin-action-card__cta
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
     - if current_user&.admin?
-      = link_to admin_linked_members_path, class: 'admin-action-card admin-action-card--link', role: 'listitem' do
+      = link_to '/jobs', class: 'admin-action-card admin-action-card--jobs', role: 'listitem' do
         %span.admin-action-card__icon
-          %i.fa-solid.fa-link{'aria-hidden' => 'true'}
-        %span.admin-action-card__title Linked members
+          %i.fa-solid.fa-gears{'aria-hidden' => 'true'}
+        %span.admin-action-card__title Background jobs
         %span.admin-action-card__desc
-          Surface a single Work in additional Collections without duplicating it. Adds discovery placement only — it never changes the Work's permissions.
+          Open the Mission Control dashboard — monitor, retry, and clear queued and failed background jobs across the repository's queues.
         %span.admin-action-card__cta
           Open
           %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
@@ -51,12 +39,12 @@
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    = link_to admin_work_health_path, class: 'admin-action-card admin-action-card--health', role: 'listitem' do
+    = link_to admin_deposit_triage_path, class: 'admin-action-card admin-action-card--triage', role: 'listitem' do
       %span.admin-action-card__icon
-        %i.fa-solid.fa-heart-pulse{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Work health
+        %i.fa-solid.fa-clipboard-list{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Deposits needing attention
       %span.admin-action-card__desc
-        Check a Work by its NOID for missing or broken parts, with the repair for each. For a Work too broken to open its edit page.
+        Confirm deposits that are unfinished and manage incomplete files.
       %span.admin-action-card__cta
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
@@ -72,15 +60,59 @@
           Open
           %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    = link_to admin_associations_path, class: 'admin-action-card admin-action-card--link', role: 'listitem' do
+    - if current_user&.admin?
+      = link_to admin_groups_path, class: 'admin-action-card admin-action-card--groups', role: 'listitem' do
+        %span.admin-action-card__icon
+          %i.fa-solid.fa-tags{'aria-hidden' => 'true'}
+        %span.admin-action-card__title Group names
+        %span.admin-action-card__desc
+          Give a Grouper group a friendly display name (raw colon-separated identifier → readable label) shown wherever the group surfaces — inbox recipients, sharing, permissions.
+        %span.admin-action-card__cta
+          Open
+          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    = link_to admin_impersonation_path, class: 'admin-action-card admin-action-card--impersonation', role: 'listitem' do
       %span.admin-action-card__icon
-        %i.fa-solid.fa-diagram-project{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Associated works
+        %i.fa-solid.fa-user-secret{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Impersonation
       %span.admin-action-card__desc
-        Connect two related works and assign a relationship: codebook, figure, transcription, instructional material, or supplemental material.
+        Act as another user (writes attributed to them) or view the repository read-only as they see it. A persistent banner marks the session.
       %span.admin-action-card__cta
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    - if current_user&.admin?
+      = link_to admin_linked_members_path, class: 'admin-action-card admin-action-card--link', role: 'listitem' do
+        %span.admin-action-card__icon
+          %i.fa-solid.fa-link{'aria-hidden' => 'true'}
+        %span.admin-action-card__title Linked members
+        %span.admin-action-card__desc
+          Surface a single Work in additional Collections without duplicating it. Adds discovery placement only — it never changes the Work's permissions.
+        %span.admin-action-card__cta
+          Open
+          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    - if current_user&.admin?
+      = link_to admin_loaders_path, class: 'admin-action-card admin-action-card--loaders', role: 'listitem' do
+        %span.admin-action-card__icon
+          %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
+        %span.admin-action-card__title Loader definitions
+        %span.admin-action-card__desc
+          Register and configure batch-ingest loaders — slug, type (IPTC / XML / multipage), the Grouper group that may run it, and the destination collection.
+        %span.admin-action-card__cta
+          Open
+          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    - if current_user&.admin?
+      = link_to admin_maintenance_path, class: 'admin-action-card admin-action-card--maintenance', role: 'listitem' do
+        %span.admin-action-card__icon
+          %i.fa-solid.fa-screwdriver-wrench{'aria-hidden' => 'true'}
+        %span.admin-action-card__title Maintenance window
+        %span.admin-action-card__desc
+          Make the whole repository read-only while a migration or a risky deploy runs. Searching and downloading carry on; depositing and editing are refused until the window is closed.
+        %span.admin-action-card__cta
+          Open
+          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
     - if current_user&.admin?
       = link_to admin_people_path, class: 'admin-action-card admin-action-card--people', role: 'listitem' do
@@ -93,22 +125,32 @@
           Open
           %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    = link_to admin_impressions_path, class: 'admin-action-card admin-action-card--analytics', role: 'listitem' do
+    = link_to admin_reparent_path, class: 'admin-action-card admin-action-card--structure', role: 'listitem' do
       %span.admin-action-card__icon
-        %i.fa-solid.fa-chart-line{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Usage analytics
+        %i.fa-solid.fa-sitemap{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Move
       %span.admin-action-card__desc
-        Views, downloads, and streams for all works, collections, and communities in the DRS, including top files and collections, and unique visitors.
+        Move a Work, Collection, or Community to a new parent. This updates the structural tree and refreshes every descendant's breadcrumb and contents.
       %span.admin-action-card__cta
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    = link_to admin_deposit_triage_path, class: 'admin-action-card admin-action-card--triage', role: 'listitem' do
+    = link_to admin_files_path, class: 'admin-action-card admin-action-card--files', role: 'listitem' do
       %span.admin-action-card__icon
-        %i.fa-solid.fa-clipboard-list{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Deposits needing attention
+        %i.fa-solid.fa-arrows-rotate{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Replace a file
       %span.admin-action-card__desc
-        Confirm deposits that are unfinished and manage incomplete files.
+        Replace a Work's file with a new version, keeping the same identifier. Nothing is overwritten — prior versions stay in the history, downloadable and revertible. A single file can also be removed from a Work and restored later.
+      %span.admin-action-card__cta
+        Open
+        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    = link_to admin_ledger_path, class: 'admin-action-card admin-action-card--ledger', role: 'listitem' do
+      %span.admin-action-card__icon
+        %i.fa-solid.fa-list-check{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Requests & activity
+      %span.admin-action-card__desc
+        What depositors have asked staff to do — delete, move, restrict — with a link to the tool that does each one. Alongside it, the record of what the repository did, including every work published to a community showcase, and a digest of each day.
       %span.admin-action-card__cta
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
@@ -127,59 +169,6 @@
         Open
         %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    = link_to admin_impersonation_path, class: 'admin-action-card admin-action-card--impersonation', role: 'listitem' do
-      %span.admin-action-card__icon
-        %i.fa-solid.fa-user-secret{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Impersonation
-      %span.admin-action-card__desc
-        Act as another user (writes attributed to them) or view the repository read-only as they see it. A persistent banner marks the session.
-      %span.admin-action-card__cta
-        Open
-        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
-    = link_to admin_files_path, class: 'admin-action-card admin-action-card--files', role: 'listitem' do
-      %span.admin-action-card__icon
-        %i.fa-solid.fa-arrows-rotate{'aria-hidden' => 'true'}
-      %span.admin-action-card__title Replace a file
-      %span.admin-action-card__desc
-        Replace a Work's file with a new version, keeping the same identifier. Nothing is overwritten — prior versions stay in the history, downloadable and revertible. A single file can also be removed from a Work and restored later.
-      %span.admin-action-card__cta
-        Open
-        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
-    - if current_user&.admin?
-      = link_to admin_loaders_path, class: 'admin-action-card admin-action-card--loaders', role: 'listitem' do
-        %span.admin-action-card__icon
-          %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-        %span.admin-action-card__title Loader definitions
-        %span.admin-action-card__desc
-          Register and configure batch-ingest loaders — slug, type (IPTC / XML / multipage), the Grouper group that may run it, and the destination collection.
-        %span.admin-action-card__cta
-          Open
-          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
-    - if current_user&.admin?
-      = link_to admin_groups_path, class: 'admin-action-card admin-action-card--groups', role: 'listitem' do
-        %span.admin-action-card__icon
-          %i.fa-solid.fa-tags{'aria-hidden' => 'true'}
-        %span.admin-action-card__title Group names
-        %span.admin-action-card__desc
-          Give a Grouper group a friendly display name (raw colon-separated identifier → readable label) shown wherever the group surfaces — inbox recipients, sharing, permissions.
-        %span.admin-action-card__cta
-          Open
-          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
-    - if current_user&.admin?
-      = link_to admin_maintenance_path, class: 'admin-action-card admin-action-card--maintenance', role: 'listitem' do
-        %span.admin-action-card__icon
-          %i.fa-solid.fa-screwdriver-wrench{'aria-hidden' => 'true'}
-        %span.admin-action-card__title Maintenance window
-        %span.admin-action-card__desc
-          Make the whole repository read-only while a migration or a risky deploy runs. Searching and downloading carry on; depositing and editing are refused until the window is closed.
-        %span.admin-action-card__cta
-          Open
-          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-
     - if current_user&.admin?
       = link_to admin_health_path, class: 'admin-action-card admin-action-card--health', role: 'listitem' do
         %span.admin-action-card__icon
@@ -191,13 +180,22 @@
           Open
           %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
 
-    - if current_user&.admin?
-      = link_to '/jobs', class: 'admin-action-card admin-action-card--jobs', role: 'listitem' do
-        %span.admin-action-card__icon
-          %i.fa-solid.fa-gears{'aria-hidden' => 'true'}
-        %span.admin-action-card__title Background jobs
-        %span.admin-action-card__desc
-          Open the Mission Control dashboard — monitor, retry, and clear queued and failed background jobs across the repository's queues.
-        %span.admin-action-card__cta
-          Open
-          %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+    = link_to admin_impressions_path, class: 'admin-action-card admin-action-card--analytics', role: 'listitem' do
+      %span.admin-action-card__icon
+        %i.fa-solid.fa-chart-line{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Usage analytics
+      %span.admin-action-card__desc
+        Views, downloads, and streams for all works, collections, and communities in the DRS, including top files and collections, and unique visitors.
+      %span.admin-action-card__cta
+        Open
+        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+
+    = link_to admin_work_health_path, class: 'admin-action-card admin-action-card--health', role: 'listitem' do
+      %span.admin-action-card__icon
+        %i.fa-solid.fa-heart-pulse{'aria-hidden' => 'true'}
+      %span.admin-action-card__title Work health
+      %span.admin-action-card__desc
+        Check a Work by its NOID for missing or broken parts, with the repair for each. For a Work too broken to open its edit page.
+      %span.admin-action-card__cta
+        Open
+        %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
