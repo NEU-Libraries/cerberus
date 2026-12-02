@@ -339,7 +339,7 @@ end
 
 Rack::Attack.blocklist("blacklight") do |req|
   if (!req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase))
-    if (File.read("/proc/loadavg").split[0].to_f > 5) || ((req.session_options[:id].blank? && req.referrer.blank? && req.env["HTTP_COOKIE"].blank?) || req.env["HTTP_SEC_FETCH_SITE"].blank? || req.region == "China")
+    if (File.read("/proc/loadavg").split[0].to_f > 5) || ((req.session_options[:id].blank? && req.referrer.blank? && req.env["HTTP_COOKIE"].blank?) || req.env["HTTP_SEC_FETCH_SITE"].blank?)
       (req.fullpath.include?("&f") || req.fullpath.include?("?f") || req.fullpath.include?("creator") || req.fullpath.include?("rss"))
     end
   end
@@ -746,7 +746,7 @@ Rack::Attack.throttled_response = lambda do |env|
     req = Rack::Attack::Request.new(env)
     pending_key = "rack_attack:challenge_pending:#{req.remote_ip}"
 
-    pending =$redis.incr(pending_key)
+    pending = $redis.incr(pending_key)
     $redis.expire(pending_key, CHALLENGE_PENDING_TTL)
 
     if pending >= CHALLENGE_MAXRETRY
