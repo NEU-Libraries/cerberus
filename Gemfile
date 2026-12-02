@@ -3,6 +3,7 @@ source 'https://rubygems.org'
 
 # gem 'sitemap', :git => "https://github.com/ualbertalib/rails-sitemap.git"
 gem 'rack-attack'
+gem 'geoip', '1.6.4' # in-process country lookup for Rack::Attack req.region
 gem 'sitemap_generator'
 gem "colorize", "0.6.0" # https://github.com/capistrano/sshkit/issues/200
 gem "sshkit", :git => "https://github.com/cheald/sshkit.git", branch: "fix_multithread_conn_pooling" # https://github.com/capistrano/sshkit/pull/137 - staging was failing on cap deploy
