@@ -297,13 +297,13 @@ Rack::Attack.blocklist("CN Block") do |req|
   end
 end
 
-# Rack::Attack.blocklist("blacklight") do |req|
-#   if (!req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase))
-#     if (`cut -d ' ' -f1 /proc/loadavg`.strip.to_f > 6) || ((req.session_options[:id].blank? && req.referrer.blank? && req.env["HTTP_COOKIE"].blank?) || req.env["HTTP_SEC_FETCH_SITE"].blank? || req.region == "China")
-#       (req.fullpath.include?("&f") || req.fullpath.include?("?f") || req.fullpath.include?("creator") || req.fullpath.include?("rss"))
-#     end
-#   end
-# end
+Rack::Attack.blocklist("blacklight") do |req|
+  if (!req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase))
+    if (`cut -d ' ' -f1 /proc/loadavg`.strip.to_f > 5) || ((req.session_options[:id].blank? && req.referrer.blank? && req.env["HTTP_COOKIE"].blank?) || req.env["HTTP_SEC_FETCH_SITE"].blank? || req.region == "China")
+      (req.fullpath.include?("&f") || req.fullpath.include?("?f") || req.fullpath.include?("creator") || req.fullpath.include?("rss"))
+    end
+  end
+end
 
 Rack::Attack.blocklist("range fraud") do |request|
   if request.user_agent.blank? || !request.user_agent.downcase.include?("bot".downcase)
