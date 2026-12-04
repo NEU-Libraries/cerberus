@@ -86,3 +86,16 @@
   --drs-diff-del-word: #6b2028;
   --drs-diff-del-mark: #f2786e;
 }
+
+// Two Bootstrap utilities the views use have no dark form of their own: the
+// light badge stays a pale chip, and black-50 vanishes on a dark card.
+[data-bs-theme="dark"] {
+  .text-bg-light {
+    color: var(--bs-body-color) !important;
+    background-color: var(--bs-tertiary-bg) !important;
+  }
+
+  .text-black-50 {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+}
