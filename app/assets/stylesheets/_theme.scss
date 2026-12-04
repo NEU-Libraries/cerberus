@@ -33,6 +33,7 @@
   --drs-row-hover: #fbf9f4;
   --drs-target-bg: #fbf6ec;
   --drs-breadcrumb-bg: #f0f0f0;
+  --drs-thumb-edge: rgba(0, 0, 0, 0.2);
   --drs-sets-direct: #11866f;
   --drs-sets-direct-soft: #e3f3ef;
   --drs-sets-via-soft: #e6eef6;
@@ -73,6 +74,8 @@
   --drs-row-hover: #23272d;
   --drs-target-bg: #2a2620;
   --drs-breadcrumb-bg: #22262c;
+  // A black edge on a dark card reads as a hole around the picture, not a frame.
+  --drs-thumb-edge: rgba(255, 255, 255, 0.2);
   --drs-sets-direct: #5cc0a8;
   --drs-sets-direct-soft: #16302b;
   --drs-sets-via-soft: #1a2633;

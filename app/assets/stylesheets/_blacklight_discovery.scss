@@ -44,7 +44,7 @@ $thumbnail-frame: 2 * (1px + 2px);
 
 .document-thumbnail {
   background-color: var(--drs-white);
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--drs-thumb-edge);
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
@@ -218,7 +218,7 @@ dl.document-metadata.row {
   .document-thumbnail {
     width: 170px + $thumbnail-frame;
     height: 170px + $thumbnail-frame;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--drs-thumb-edge);
   }
 
   .thumbnail-fallback svg {

@@ -106,6 +106,8 @@ so a lost cookie cannot pass as a clean audit.
 - **The Ace editor.** Its eclipse theme draws its own light surface in both
   themes.
 - **Pictures.** Thumbnails and previews are the depositor's files, shown as
-  they are.
+  they are. Their frame changes: its edge, `--drs-thumb-edge`, is a light
+  hairline in the dark theme, because a black edge on a dark card reads as a
+  hole around the picture.
 - **The Library wordmark.** It ships in black only. It is one flat fill, so
   `filter: invert(1)` gives the white mark exactly in the dark theme.
