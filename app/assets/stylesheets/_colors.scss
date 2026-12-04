@@ -104,14 +104,16 @@ $dark-tonal: (
   success:   (fill: #16312f, border: #2a8b78, text: #5ca798)
 );
 
-// Bootstrap's own dark block, built from the tokens above.
+// Bootstrap's own dark block, built from the tokens above. The tertiary fill is
+// the page ground, as $gray-100 is in the light theme, so the navbar, which
+// takes it, sits flush with the page.
 $body-bg-dark:              $dark-white;
 $body-color-dark:           $dark-gray-900;
 $body-emphasis-color-dark:  #fff;
 $body-secondary-color-dark: $dark-text-subtle;
 $body-secondary-bg-dark:    $dark-gray-200;
 $body-tertiary-color-dark:  $dark-gray-600;
-$body-tertiary-bg-dark:     $dark-well-bg;
+$body-tertiary-bg-dark:     $dark-gray-100;
 $border-color-dark:         $dark-gray-300;
 $link-color-dark:           $dark-link-blue;
 $link-hover-color-dark:     #75a8e3;
