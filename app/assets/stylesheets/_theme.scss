@@ -27,6 +27,7 @@
   --drs-tint-base: #fff;
   --drs-shade-base: #000;
   --drs-shade-keep: 1;
+  --drs-blue-text: #{$blue};
   --drs-head-bg: #f6f8fa;
   --drs-row-alt: #fafbfc;
   --drs-row-hover: #fbf9f4;
@@ -66,6 +67,7 @@
   --drs-tint-base: #{$dark-white};
   --drs-shade-base: #fff;
   --drs-shade-keep: 0.5;
+  --drs-blue-text: #{$dark-blue-text};
   --drs-head-bg: #1c2025;
   --drs-row-alt: #1b1e23;
   --drs-row-hover: #23272d;

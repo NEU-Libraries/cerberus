@@ -55,7 +55,7 @@ $sets-via-soft: var(--drs-sets-via-soft);
     .ic {
       width: 1.4rem;
       text-align: center;
-      color: $blue;
+      color: var(--drs-blue-text);
     }
 
     &.is-item .ic {
@@ -78,7 +78,7 @@ $sets-via-soft: var(--drs-sets-via-soft);
 
       // the divergence is the signal: "X of Y" only appears with holes
       &.has-holes {
-        color: $blue;
+        color: var(--drs-blue-text);
         font-weight: 600;
       }
     }
@@ -123,7 +123,7 @@ $sets-via-soft: var(--drs-sets-via-soft);
 
   &.prov-via {
     background: $sets-via-soft;
-    color: $blue;
+    color: var(--drs-blue-text);
   }
 
   &.prov-direct {

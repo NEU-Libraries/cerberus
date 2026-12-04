@@ -108,6 +108,10 @@ RSpec.describe 'colour contrast' do
         expect(contrast(dark_link, token(surface))).to be >= 4.5
       end
 
+      it "clears 4.5:1 for $dark-blue-text on $#{surface}" do
+        expect(contrast(token('dark-blue-text'), token(surface))).to be >= 4.5
+      end
+
       it "clears 4.5:1 for $dark-text-subtle on $#{surface}" do
         expect(contrast(token('dark-text-subtle'), token(surface))).to be >= 4.5
       end

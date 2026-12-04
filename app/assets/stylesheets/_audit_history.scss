@@ -204,7 +204,7 @@ $audit-tone-unlink:    #8f5e78;
     border-radius: 0.3rem;
     background-color: color-mix(in srgb, var(--audit-action-color) 12%, var(--drs-tint-base));
     border: 1px solid color-mix(in srgb, var(--audit-action-color) 28%, var(--drs-tint-base));
-    color: var(--audit-action-color);
+    color: color-mix(in srgb, var(--audit-action-color) calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     font-weight: 600;
     font-size: 0.82rem;
     line-height: 1.2;

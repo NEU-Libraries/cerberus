@@ -26,7 +26,7 @@
   &__step {
     color: var(--drs-text-subtle);
 
-    &.is-active { color: $blue; }
+    &.is-active { color: var(--drs-blue-text); }
   }
 
   &__sep .fa-solid {
@@ -87,7 +87,7 @@
   color: var(--drs-gray-600);
   text-decoration: none;
 
-  &:hover { color: $blue; }
+  &:hover { color: var(--drs-blue-text); }
 }
 
 // From → To confirmation preview.

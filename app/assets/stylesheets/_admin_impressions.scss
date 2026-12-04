@@ -130,7 +130,7 @@ $usage-private:     $orange;
 
     &.is-active {
       background-color: color-mix(in srgb, $blue 10%, var(--drs-tint-base));
-      color: $blue;
+      color: var(--drs-blue-text);
     }
   }
 }
@@ -169,7 +169,7 @@ $usage-private:     $orange;
     &:hover {
       background-color: color-mix(in srgb, $blue 8%, var(--drs-tint-base));
       border-color: color-mix(in srgb, $blue 24%, var(--drs-tint-base));
-      color: $blue;
+      color: var(--drs-blue-text);
     }
   }
 }
@@ -194,7 +194,7 @@ $usage-private:     $orange;
     padding: 0.25rem 0.3rem 0.25rem 0.6rem;
     font-size: 0.78rem;
     font-weight: 600;
-    color: $blue;
+    color: var(--drs-blue-text);
     background-color: color-mix(in srgb, $blue 10%, var(--drs-tint-base));
     border: 1px solid color-mix(in srgb, $blue 24%, var(--drs-tint-base));
     border-radius: 1rem;
@@ -251,7 +251,7 @@ $usage-private:     $orange;
     &:hover {
       background-color: color-mix(in srgb, $blue 8%, var(--drs-tint-base));
       border-color: color-mix(in srgb, $blue 24%, var(--drs-tint-base));
-      color: $blue;
+      color: var(--drs-blue-text);
     }
   }
 }

@@ -34,7 +34,7 @@
   border: 1px solid color-mix(in srgb, $blue 35%, var(--drs-tint-base));
   border-radius: 999px;
   background: color-mix(in srgb, $blue 12%, var(--drs-tint-base));
-  color: $blue;
+  color: var(--drs-blue-text);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.04em;

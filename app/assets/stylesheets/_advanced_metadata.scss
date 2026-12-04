@@ -42,7 +42,7 @@
   }
 
   &__summary:hover &__heading {
-    color: $blue;
+    color: var(--drs-blue-text);
   }
 
   &__caret {

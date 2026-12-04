@@ -183,7 +183,7 @@
   }
 
   &__nav-link {
-    color: $primary;
+    color: var(--drs-blue-text);
     font-size: 0.85rem;
     text-decoration: none;
     white-space: nowrap;

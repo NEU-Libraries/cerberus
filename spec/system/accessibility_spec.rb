@@ -84,13 +84,19 @@ RSpec.describe 'Accessibility', :browser, type: :system do
                                 .excluding(*AxeAudit::CONTRAST_EXCEPTIONS)
   end
 
-  def self.audits(user, pages)
-    context "as #{user || 'a guest'}" do
-      before { sign_in_as(send(user)) if user }
+  # The dark theme is for signed-in users only, so only their pages get a dark
+  # pass. The cookie goes in after sign-in, which leaves the browser on the site.
+  def self.audits(user, pages, dark: false)
+    context "as #{user || 'a guest'}#{', in the dark theme' if dark}" do
+      before do
+        sign_in_as(send(user)) if user
+        page.driver.browser.manage.add_cookie(name: ColorTheme::COOKIE.to_s, value: ColorTheme::DARK) if dark
+      end
 
       pages.each do |label, path|
         it "#{label} passes axe" do
           visit instance_exec(&path)
+          expect(page).to have_css('html[data-bs-theme="dark"]', visible: :all) if dark
           expect_axe_clean
         end
       end
@@ -116,7 +122,7 @@ RSpec.describe 'Accessibility', :browser, type: :system do
     'the sign-in page' => -> { atlas_login_path }
   }
 
-  audits :staff_nuid, {
+  staff_pages = {
     'My DRS'             => -> { '/my_drs' },
     'the sets'           => -> { '/sets' },
     'a new set'          => -> { '/sets/new' },
@@ -125,7 +131,7 @@ RSpec.describe 'Accessibility', :browser, type: :system do
     'the search history' => -> { '/catalog/search_history' }
   }
 
-  audits :admin_nuid, {
+  admin_pages = {
     'a collection, admin' => -> { "/collections/#{@collection.id}" },
     'the deposit form'    => -> { "/collections/#{@collection.id}/works/new" },
     'a new collection'    => -> { "/collections/#{@collection.id}/collections/new" },
@@ -166,7 +172,12 @@ RSpec.describe 'Accessibility', :browser, type: :system do
       }]
     end
   end
-  audits :admin_nuid, edit_tabs.to_h
+
+  [false, true].each do |dark|
+    audits :staff_nuid, staff_pages, dark: dark
+    audits :admin_nuid, admin_pages, dark: dark
+    audits :admin_nuid, edit_tabs.to_h, dark: dark
+  end
 
   # The test environment points Solid Queue at the primary database, which has
   # no queue tables. The live probes would fail there and abort the example's

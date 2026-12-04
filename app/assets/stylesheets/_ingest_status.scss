@@ -76,7 +76,7 @@ $ingest-tone-failed:     #a73a31;
     line-height: 1.2;
 
     &--total {
-      background-color: white;
+      background-color: var(--drs-white);
       border-color: var(--drs-gray-300);
       border-left-color: var(--drs-gray-500);
     }

@@ -231,7 +231,7 @@
     &:hover {
       background-color: color-mix(in srgb, $blue 8%, var(--drs-tint-base));
       border-color: color-mix(in srgb, $blue 24%, var(--drs-tint-base));
-      color: $blue;
+      color: var(--drs-blue-text);
     }
 
     // Restore is restorative, not navigational — teal-deep, matching the

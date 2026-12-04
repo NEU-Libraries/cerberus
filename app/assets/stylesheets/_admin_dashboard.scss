@@ -106,7 +106,7 @@
     height: 2.6rem;
     border-radius: 0.5rem;
     background-color: color-mix(in srgb, var(--admin-action-color) 12%, var(--drs-tint-base));
-    color: var(--admin-action-color);
+    color: color-mix(in srgb, var(--admin-action-color) calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     font-size: 1.1rem;
   }
 
@@ -126,7 +126,7 @@
     margin-top: 0.3rem;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--admin-action-color);
+    color: color-mix(in srgb, var(--admin-action-color) calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;

@@ -66,7 +66,7 @@
   &__summary {
     cursor: pointer;
     font-size: 0.85rem;
-    color: $primary;
+    color: var(--drs-blue-text);
   }
 
   &__delta {
