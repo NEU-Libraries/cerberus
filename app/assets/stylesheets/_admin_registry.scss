@@ -250,18 +250,18 @@
     &--purge:hover {
       background-color: color-mix(in srgb, #{$audit-tone-tombstone} 10%, var(--drs-tint-base));
       border-color: color-mix(in srgb, #{$audit-tone-tombstone} 28%, var(--drs-tint-base));
-      color: $audit-tone-tombstone;
+      color: color-mix(in srgb, $audit-tone-tombstone calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
 
     // A row's Delete: red before the pointer arrives, as Edit is blue, and
     // its hover keeps the red rather than taking the navy tint.
     &--danger {
-      color: $danger;
+      color: color-mix(in srgb, $danger calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
 
       &:hover {
         background-color: color-mix(in srgb, $danger 8%, var(--drs-tint-base));
         border-color: color-mix(in srgb, $danger 24%, var(--drs-tint-base));
-        color: $danger;
+        color: color-mix(in srgb, $danger calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
       }
     }
 

@@ -75,7 +75,7 @@
     font-variant-numeric: tabular-nums;
 
     &--gain {
-      color: $success;
+      color: color-mix(in srgb, $success calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
 
     &--loss {

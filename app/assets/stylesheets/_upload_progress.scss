@@ -20,7 +20,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
-    color: $ingest-tone-processing;
+    color: color-mix(in srgb, $ingest-tone-processing calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 
   // Tabular figures so the digits do not shuffle sideways as the count
@@ -73,7 +73,7 @@
   }
 
   &--failed &__label {
-    color: $ingest-tone-failed;
+    color: color-mix(in srgb, $ingest-tone-failed calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 
   &--failed &__fill {

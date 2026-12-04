@@ -90,7 +90,7 @@
 
     // Affirmative add — teal-green accent, same family as the hub's link card.
     &--add {
-      color: $success;
+      color: color-mix(in srgb, $success calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
 
       &:hover {
         background-color: color-mix(in srgb, $success 10%, var(--drs-tint-base));

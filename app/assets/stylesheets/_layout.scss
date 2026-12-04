@@ -271,7 +271,7 @@ textarea {
   @include media-breakpoint-up(md) {
     .user-menu .dropdown-menu {
       --bs-dropdown-spacer: 0.625rem;
-      @include menu-top-arrow(0.875rem, $light);
+      @include menu-top-arrow(0.875rem, var(--drs-gray-100));
     }
   }
 }
@@ -395,23 +395,23 @@ textarea {
 }
 
 .dropdown-menu.show{
-  background-color: $light;
+  background-color: var(--drs-gray-100);
 
   a:hover {
     &:not(.active) {
-      background-color: $light;
+      background-color: var(--drs-gray-100);
       color: $cyan;
     }
   }
 
   a:active {
-    color: $dark;
+    color: var(--drs-gray-800);
   }
 }
 
 .dropdown-item.active, .dropdown-item:active {
-  background-color: $light;
-  color: $dark;
+  background-color: var(--drs-gray-100);
+  color: var(--drs-gray-800);
   font-weight: bold;
 }
 

@@ -59,7 +59,7 @@ $sets-via-soft: var(--drs-sets-via-soft);
     }
 
     &.is-item .ic {
-      color: $sets-direct;
+      color: color-mix(in srgb, $sets-direct calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
 
     .nm {
@@ -128,7 +128,7 @@ $sets-via-soft: var(--drs-sets-via-soft);
 
   &.prov-direct {
     background: $sets-direct-soft;
-    color: $sets-direct;
+    color: color-mix(in srgb, $sets-direct calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 }
 

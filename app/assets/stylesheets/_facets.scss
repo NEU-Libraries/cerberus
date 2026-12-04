@@ -109,7 +109,7 @@
     &:hover,
     &:focus,
     &:focus-visible {
-      color: $danger;
+      color: color-mix(in srgb, $danger calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
   }
 }

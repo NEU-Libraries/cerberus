@@ -275,7 +275,7 @@ button.ingest-summary__tile {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
-    color: $ingest-tone-processing;
+    color: color-mix(in srgb, $ingest-tone-processing calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
 
     .fa-solid { font-size: 0.85em; }
   }
