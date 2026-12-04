@@ -9,6 +9,9 @@ export default class extends Controller {
     var editor = ace.edit("editor");
     editor.setTheme(aceTheme());
     editor.session.setMode("ace/mode/xml");
+    // MODS lines run well past 80 columns, so the print margin marks no limit
+    // anyone works to. The load preview's viewer leaves it off too.
+    editor.setShowPrintMargin(false);
     // Ace types into a hidden textarea of its own, which is what a screen
     // reader lands on; without a name it is announced as a bare "edit text".
     editor.textInput.getElement().setAttribute('aria-label', document.getElementById('editor').dataset.label || 'MODS XML');
