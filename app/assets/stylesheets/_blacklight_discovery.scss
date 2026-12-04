@@ -144,7 +144,7 @@ $thumbnail-frame: 2 * (1px + 2px);
   margin-top: 0.75rem;
 
   &:hover {
-    border-color: $gray-400;
+    border-color: var(--drs-gray-400);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   }
 }
@@ -233,23 +233,23 @@ dl.document-metadata.row {
 .empty-container-state {
   padding: $spacer * 3 $spacer;
   text-align: center;
-  color: $gray-600;
+  color: var(--drs-gray-600);
 
   &__icon {
     font-size: 2.75rem;
-    color: $gray-400;
+    color: var(--drs-gray-400);
   }
 
   &__title {
     margin-top: $spacer;
     margin-bottom: .25rem;
-    color: $gray-700;
+    color: var(--drs-gray-700);
     font-weight: 600;
   }
 
   &__hint {
     margin-bottom: 0;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   // Shrink-wrapped, so a short list centres under the title rather than
@@ -260,7 +260,7 @@ dl.document-metadata.row {
     margin: $spacer auto 0;
     padding-left: 1.25rem;
     text-align: left;
-    color: $gray-700;
+    color: var(--drs-gray-700);
 
     li + li {
       margin-top: .25rem;

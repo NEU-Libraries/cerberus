@@ -28,7 +28,7 @@
   &__percent {
     font-size: 0.85rem;
     font-weight: 700;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -36,7 +36,7 @@
   &__track {
     height: 6px;
     border-radius: 999px;
-    background-color: color-mix(in srgb, #{$ingest-tone-processing} 12%, white);
+    background-color: color-mix(in srgb, #{$ingest-tone-processing} 12%, var(--drs-tint-base));
     overflow: hidden;
   }
 
@@ -51,7 +51,7 @@
   &__note {
     margin-top: 0.4rem;
     font-size: 0.8rem;
-    color: $gray-700;
+    color: var(--drs-gray-700);
   }
 
   // Bytes are all sent and the server is still working, so there is no
@@ -63,10 +63,10 @@
     background-image: linear-gradient(
       90deg,
       transparent 0%,
-      color-mix(in srgb, #{$ingest-tone-processing} 35%, white) 50%,
+      color-mix(in srgb, #{$ingest-tone-processing} 35%, var(--drs-tint-base)) 50%,
       transparent 100%
     );
-    background-color: color-mix(in srgb, #{$ingest-tone-processing} 18%, white);
+    background-color: color-mix(in srgb, #{$ingest-tone-processing} 18%, var(--drs-tint-base));
     background-size: 40% 100%;
     background-repeat: no-repeat;
     animation: upload-progress-sweep 1.4s linear infinite;

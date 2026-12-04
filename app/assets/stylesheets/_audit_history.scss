@@ -32,14 +32,14 @@ $audit-tone-unlink:    #8f5e78;
 
 .audit-history {
   background-color: #fff;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   overflow: hidden;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 
   &__head {
     background-color: #f6f8fa;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.75rem 1rem;
     display: flex;
     justify-content: space-between;
@@ -52,7 +52,7 @@ $audit-tone-unlink:    #8f5e78;
     font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: 0.005em;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   &__count {
@@ -61,8 +61,8 @@ $audit-tone-unlink:    #8f5e78;
     gap: 0.3rem;
     margin-left: 0.55rem;
     padding: 0.1rem 0.55rem;
-    background-color: $gray-200;
-    color: $gray-700;
+    background-color: var(--drs-gray-200);
+    color: var(--drs-gray-700);
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
@@ -77,7 +77,7 @@ $audit-tone-unlink:    #8f5e78;
 
   &__subtitle {
     font-size: 0.7rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
@@ -91,7 +91,7 @@ $audit-tone-unlink:    #8f5e78;
       display: block;
       margin: 0 auto 0.75rem;
       font-size: 2rem;
-      color: $gray-400;
+      color: var(--drs-gray-400);
     }
   }
 }
@@ -103,12 +103,12 @@ $audit-tone-unlink:    #8f5e78;
   // Quiet column headers — uppercase microcopy, not large body text.
   thead th {
     background-color: #fafbfc;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-weight: 600;
     font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.55rem 0.85rem;
     white-space: nowrap;
   }
@@ -121,9 +121,9 @@ $audit-tone-unlink:    #8f5e78;
     // Top-align so the date, action chip, and NUID pill all pin to one shared
     // top edge — the eye gets a horizontal guide per row instead of a zigzag.
     vertical-align: top;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     border: 0;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
     background-color: transparent; // let the rail's ::before show through
   }
   tbody tr:last-child td {
@@ -178,12 +178,12 @@ $audit-tone-unlink:    #8f5e78;
   &__when-date {
     font-weight: 600;
     font-size: 0.85rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
   }
   &__when-time {
     font-size: 0.72rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-variant-numeric: tabular-nums;
   }
 
@@ -202,8 +202,8 @@ $audit-tone-unlink:    #8f5e78;
     gap: 0.4rem;
     padding: 0.2rem 0.6rem;
     border-radius: 0.3rem;
-    background-color: color-mix(in srgb, var(--audit-action-color) 12%, white);
-    border: 1px solid color-mix(in srgb, var(--audit-action-color) 28%, white);
+    background-color: color-mix(in srgb, var(--audit-action-color) 12%, var(--drs-tint-base));
+    border: 1px solid color-mix(in srgb, var(--audit-action-color) 28%, var(--drs-tint-base));
     color: var(--audit-action-color);
     font-weight: 600;
     font-size: 0.82rem;
@@ -217,7 +217,7 @@ $audit-tone-unlink:    #8f5e78;
   // The label is the tone with 15% black mixed in. Several tones read under
   // 4.5:1 on their own 12% tint; the icon is decorative and keeps the full tone.
   &__action-label {
-    color: color-mix(in srgb, var(--audit-action-color) 85%, black);
+    color: color-mix(in srgb, var(--audit-action-color) 85%, var(--drs-shade-base));
     letter-spacing: 0.005em;
   }
 
@@ -229,7 +229,7 @@ $audit-tone-unlink:    #8f5e78;
     white-space: normal;
   }
   &__detail-empty {
-    color: $gray-400;
+    color: var(--drs-gray-400);
   }
 
   // Category — NOT a chip and NOT colour-coded. A boxed/coloured token here
@@ -243,19 +243,19 @@ $audit-tone-unlink:    #8f5e78;
     font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: $gray-600;
+    color: var(--drs-gray-600);
   }
   // Payload summary, right of the category label in the Detail column.
   &__detail-summary {
     font-size: 0.78rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-variant-numeric: tabular-nums;
 
     // Middot separator from the category label that precedes it.
     &::before {
       content: "·";
       margin: 0 0.4rem;
-      color: $gray-400;
+      color: var(--drs-gray-400);
     }
   }
 
@@ -265,19 +265,19 @@ $audit-tone-unlink:    #8f5e78;
   &__nuid {
     display: inline-block;
     padding: 0.1rem 0.45rem;
-    background-color: $gray-100;
-    border: 1px solid $gray-200;
+    background-color: var(--drs-gray-100);
+    border: 1px solid var(--drs-gray-200);
     border-radius: 0.25rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.78rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
   &__nuid--empty {
     background-color: transparent;
     border-color: transparent;
-    color: $gray-400;
+    color: var(--drs-gray-400);
     font-family: inherit;
     padding-left: 0;
   }
@@ -292,7 +292,7 @@ $audit-tone-unlink:    #8f5e78;
   }
   &__actor {
     margin-right: 0.4rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
   // Beneath the actor on narrow screens; beside it from lg up, where the
   // wrapping Detail column has the width to give.
@@ -300,7 +300,7 @@ $audit-tone-unlink:    #8f5e78;
     display: block;
     margin-top: 0.15rem;
     font-size: 0.72rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
 
     @include media-breakpoint-up(lg) {
       display: inline;

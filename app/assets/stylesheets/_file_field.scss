@@ -11,17 +11,17 @@
   width: 100%;
   min-width: 0;
   padding: 0.45rem 0.6rem;
-  background-color: $gray-100;
-  border: 1px solid $gray-300;
+  background-color: var(--drs-gray-100);
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.35rem;
   font-size: 0.9rem;
-  color: $gray-800;
+  color: var(--drs-gray-800);
 
   &__button {
     flex: none;
     padding: 0.35rem 0.85rem;
-    background-color: $white;
-    border: 1px solid $gray-400;
+    background-color: var(--drs-white);
+    border: 1px solid var(--drs-gray-400);
     border-radius: 0.25rem;
     font-size: 0.82rem;
     font-weight: 600;
@@ -33,11 +33,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   &--chosen &__name {
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   // Covers the whole field, so a click anywhere opens the picker, a dropped
@@ -55,8 +55,8 @@
 
   // No transition: a colour fade on hover is ruled out (docs/design.md).
   &:hover &__button {
-    background-color: $gray-100;
-    border-color: $gray-500;
+    background-color: var(--drs-gray-100);
+    border-color: var(--drs-gray-500);
   }
 
   &:focus-within {
@@ -80,7 +80,7 @@
   // the Cerberus blue, so the target is obvious before the file is let go.
   &--dragover {
     border: 1px dashed $blue;
-    background-color: color-mix(in srgb, #{$blue} 6%, white);
+    background-color: color-mix(in srgb, #{$blue} 6%, var(--drs-tint-base));
     box-shadow: 0 0 0 0.2rem color-mix(in srgb, #{$blue} 20%, transparent);
   }
 }

@@ -10,7 +10,7 @@
 
 .admin-registry {
   background-color: #fff;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   overflow: hidden;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
@@ -19,7 +19,7 @@
   // (with optional count chip), subtitle + actions right.
   &__head {
     background-color: #f6f8fa;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.75rem 1rem;
     display: flex;
     justify-content: space-between;
@@ -32,13 +32,13 @@
     font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: 0.005em;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
 
     .fa-solid {
-      color: $gray-500;
+      color: var(--drs-gray-500);
       font-size: 0.95em;
     }
   }
@@ -49,8 +49,8 @@
     gap: 0.3rem;
     margin-left: 0.55rem;
     padding: 0.1rem 0.55rem;
-    background-color: $gray-200;
-    color: $gray-700;
+    background-color: var(--drs-gray-200);
+    color: var(--drs-gray-700);
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
@@ -61,13 +61,13 @@
   // Whose record the card holds, beside its title.
   &__who {
     font-weight: 400;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     margin-left: 0.3rem;
   }
 
   &__subtitle {
     font-size: 0.7rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
@@ -102,7 +102,7 @@
       display: block;
       margin: 0 auto 0.75rem;
       font-size: 2rem;
-      color: $gray-400;
+      color: var(--drs-gray-400);
     }
   }
 
@@ -123,12 +123,12 @@
 
   thead th {
     background-color: #fafbfc;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-weight: 600;
     font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.55rem 0.85rem;
     white-space: nowrap;
   }
@@ -137,9 +137,9 @@
   tbody td {
     padding: 0.7rem 0.85rem;
     vertical-align: middle;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     border: 0;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
   }
   tbody td:first-child { padding-left: 1.1rem; }
   tbody tr:last-child td { border-bottom: 0; }
@@ -151,7 +151,7 @@
   // title of the row). Identifier columns use the chip styling below.
   &__name {
     font-size: 0.95rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   // Identifier chip — monospace tabular pill for slug / group / PID
@@ -161,12 +161,12 @@
   &__id {
     display: inline-block;
     padding: 0.1rem 0.45rem;
-    background-color: $gray-100;
-    border: 1px solid $gray-200;
+    background-color: var(--drs-gray-100);
+    border: 1px solid var(--drs-gray-200);
     border-radius: 0.25rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.78rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
     word-break: break-all;
@@ -189,7 +189,7 @@
     white-space: nowrap;
     vertical-align: middle;
     font-size: 0.85rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
 
     @include media-breakpoint-down(sm) {
       max-width: 8rem;
@@ -204,7 +204,7 @@
     margin-top: 0.2rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.68rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
@@ -217,9 +217,9 @@
     gap: 0.35rem;
     padding: 0.2rem 0.6rem;
     border-radius: 0.3rem;
-    background-color: $gray-100;
-    border: 1px solid $gray-200;
-    color: $gray-700;
+    background-color: var(--drs-gray-100);
+    border: 1px solid var(--drs-gray-200);
+    color: var(--drs-gray-700);
     font-size: 0.78rem;
     font-weight: 600;
     font-family: inherit;
@@ -229,8 +229,8 @@
     cursor: pointer; // also a button (button_to restore)
 
     &:hover {
-      background-color: color-mix(in srgb, $blue 8%, white);
-      border-color: color-mix(in srgb, $blue 24%, white);
+      background-color: color-mix(in srgb, $blue 8%, var(--drs-tint-base));
+      border-color: color-mix(in srgb, $blue 24%, var(--drs-tint-base));
       color: $blue;
     }
 
@@ -238,8 +238,8 @@
     // audit-history "restore" tone, instead of the default navy hover. The
     // text is shaded because $success itself reads 4.4:1 on its own tint.
     &--restore:hover {
-      background-color: color-mix(in srgb, $success 10%, white);
-      border-color: color-mix(in srgb, $success 28%, white);
+      background-color: color-mix(in srgb, $success 10%, var(--drs-tint-base));
+      border-color: color-mix(in srgb, $success 28%, var(--drs-tint-base));
       color: shade-color($success, 15%);
     }
 
@@ -248,8 +248,8 @@
     // different depths, so they share a hue; the weight that separates them
     // belongs to the confirm modal and the label, which a shade cannot carry.
     &--purge:hover {
-      background-color: color-mix(in srgb, #{$audit-tone-tombstone} 10%, white);
-      border-color: color-mix(in srgb, #{$audit-tone-tombstone} 28%, white);
+      background-color: color-mix(in srgb, #{$audit-tone-tombstone} 10%, var(--drs-tint-base));
+      border-color: color-mix(in srgb, #{$audit-tone-tombstone} 28%, var(--drs-tint-base));
       color: $audit-tone-tombstone;
     }
 
@@ -259,8 +259,8 @@
       color: $danger;
 
       &:hover {
-        background-color: color-mix(in srgb, $danger 8%, white);
-        border-color: color-mix(in srgb, $danger 24%, white);
+        background-color: color-mix(in srgb, $danger 8%, var(--drs-tint-base));
+        border-color: color-mix(in srgb, $danger 24%, var(--drs-tint-base));
         color: $danger;
       }
     }
@@ -278,7 +278,7 @@
 .admin-registry-form {
   &__section {
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
     margin-bottom: 1.25rem;
 
     &:last-of-type {
@@ -297,7 +297,7 @@
 
   &__section-title {
     font-size: 0.7rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-weight: 700;
@@ -317,15 +317,15 @@
   // left border for a quiet ledger-stamp feel.
   &__section-note {
     font-size: 0.78rem;
-    color: $gray-700;
-    background-color: color-mix(in srgb, $blue 6%, white);
-    border-left: 3px solid color-mix(in srgb, $blue 50%, white);
+    color: var(--drs-gray-700);
+    background-color: color-mix(in srgb, $blue 6%, var(--drs-tint-base));
+    border-left: 3px solid color-mix(in srgb, $blue 50%, var(--drs-tint-base));
     padding: 0.55rem 0.75rem;
     border-radius: 0 0.25rem 0.25rem 0;
     margin-bottom: 1rem;
 
     .fa-solid {
-      color: color-mix(in srgb, $blue 80%, $gray-500);
+      color: color-mix(in srgb, $blue 80%, var(--drs-gray-500));
       margin-right: 0.3rem;
     }
   }
@@ -333,21 +333,21 @@
   &__label {
     font-weight: 600;
     font-size: 0.82rem;
-    color: $gray-700;
+    color: var(--drs-gray-700);
     margin-bottom: 0.25rem;
     display: flex;
     align-items: center;
     gap: 0.4rem;
 
     .fa-solid {
-      color: $gray-500;
+      color: var(--drs-gray-500);
       font-size: 0.92em;
     }
   }
 
   &__hint {
     font-size: 0.75rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     margin-top: 0.25rem;
   }
 
@@ -373,13 +373,13 @@
     dt {
       font-weight: 600;
       font-size: 0.82rem;
-      color: $gray-700;
+      color: var(--drs-gray-700);
       display: flex;
       align-items: center;
       gap: 0.4rem;
 
       .fa-solid {
-        color: $gray-500;
+        color: var(--drs-gray-500);
         font-size: 0.92em;
       }
     }
@@ -423,7 +423,7 @@
 .person-groups__account + .person-groups__account {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid $gray-200;
+  border-top: 1px solid var(--drs-gray-200);
 }
 
 .person-groups__account-head {
@@ -436,7 +436,7 @@
 
 // The registry's column-header label, so the account reads as a heading.
 .person-groups__label {
-  color: $gray-600;
+  color: var(--drs-gray-600);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -446,7 +446,7 @@
 .person-groups__email {
   font-size: 0.875rem;
   font-weight: 600;
-  color: $gray-900;
+  color: var(--drs-gray-900);
 }
 
 .person-groups__list {
@@ -459,10 +459,10 @@
 .person-groups__name {
   font-size: 0.875rem;
   font-weight: 400;
-  color: $gray-900;
+  color: var(--drs-gray-900);
 
   &--none {
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-style: italic;
   }
 }
@@ -498,7 +498,7 @@
 
   &__count {
     font-weight: 600;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -524,7 +524,7 @@ $latency-tone-page: #c46410;
     height: 0.6rem;
     border-radius: 0.3rem;
     overflow: hidden;
-    background-color: $gray-200;
+    background-color: var(--drs-gray-200);
   }
 
   &__atlas { background-color: $blue; }

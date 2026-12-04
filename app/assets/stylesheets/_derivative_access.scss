@@ -18,7 +18,7 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
   font-weight: 600;
-  color: $text-subtle;
+  color: var(--drs-text-subtle);
   margin-bottom: 0.35rem;
 }
 
@@ -42,13 +42,13 @@
     bottom: 0.5rem;
     width: 3px;
     border-radius: 3px;
-    background-color: $gray-300;
+    background-color: var(--drs-gray-300);
   }
 }
 
 .derivative-tier {
   padding: 0.85rem 0;
-  border-bottom: 1px solid $gray-200;
+  border-bottom: 1px solid var(--drs-gray-200);
 
   &:last-child {
     border-bottom: 0;
@@ -63,7 +63,7 @@
 
   &__name {
     font-weight: 600;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   // Resolution eyebrow — quiet uppercase micro-label, subordinate to the name.
@@ -72,7 +72,7 @@
     text-transform: uppercase;
     letter-spacing: 0.07em;
     font-weight: 600;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   &__controls {
@@ -94,7 +94,7 @@
   &__groups {
     margin-top: 0.5rem;
     padding: 0.5rem 0 0.15rem 0.9rem;
-    border-left: 2px solid $gray-200;
+    border-left: 2px solid var(--drs-gray-200);
     max-width: 47rem;
   }
 

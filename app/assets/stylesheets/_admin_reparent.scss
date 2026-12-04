@@ -20,17 +20,17 @@
   font-weight: 600;
 
   &__count {
-    color: $gray-700;
+    color: var(--drs-gray-700);
   }
 
   &__step {
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
 
     &.is-active { color: $blue; }
   }
 
   &__sep .fa-solid {
-    color: $gray-400;
+    color: var(--drs-gray-400);
     font-size: 0.85em;
   }
 }
@@ -41,11 +41,11 @@
   align-items: center;
   gap: 0.3rem;
   font-size: 0.78rem;
-  color: $gray-700;
+  color: var(--drs-gray-700);
   white-space: nowrap;
 
   .fa-solid {
-    color: $gray-500;
+    color: var(--drs-gray-500);
     font-size: 0.9em;
   }
 }
@@ -65,7 +65,7 @@
   flex-wrap: wrap;
   padding: 0.6rem 0.75rem;
   background-color: #f6f8fa;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.4rem;
 
   &__label {
@@ -73,18 +73,18 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   &__title {
     font-weight: 600;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 }
 
 .reparent-back {
   font-size: 0.82rem;
-  color: $gray-600;
+  color: var(--drs-gray-600);
   text-decoration: none;
 
   &:hover { color: $blue; }
@@ -92,7 +92,7 @@
 
 // From → To confirmation preview.
 .reparent-preview {
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   overflow: hidden;
 
@@ -107,7 +107,7 @@
   &__node {
     padding: 0.7rem 0.9rem;
     background-color: #f6f8fa;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
   }
 
   &__flow {
@@ -125,17 +125,17 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     margin-right: 0.15rem;
   }
 
   &__title {
     font-weight: 600;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   &__arrow {
-    color: $gray-400;
+    color: var(--drs-gray-400);
     font-size: 1.1rem;
   }
 }

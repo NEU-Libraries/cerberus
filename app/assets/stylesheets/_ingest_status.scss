@@ -37,12 +37,12 @@ $ingest-tone-failed:     #a73a31;
   gap: 0.4rem;
   padding: 0.2rem 0.6rem;
   border-radius: 0.3rem;
-  background-color: color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 12%, white);
-  border: 1px solid color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 28%, white);
+  background-color: color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 12%, var(--drs-tint-base));
+  border: 1px solid color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 28%, var(--drs-tint-base));
   // The label is the tone darkened, not the tone itself: three of the five
   // tones fall under 4.5:1 on their own tint. 20% black clears all five with
   // margin; 15% leaves warnings on a hairline.
-  color: color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 80%, black);
+  color: color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) 80%, var(--drs-shade-base));
   font-weight: 600;
   font-size: 0.78rem;
   line-height: 1.2;
@@ -70,15 +70,15 @@ $ingest-tone-failed:     #a73a31;
     min-width: 7rem;
     padding: 0.55rem 0.85rem;
     border-radius: 0.4rem;
-    background-color: color-mix(in srgb, var(--ingest-tone, #{$gray-500}) 5%, white);
-    border: 1px solid color-mix(in srgb, var(--ingest-tone, #{$gray-300}) 22%, $gray-200);
-    border-left: 3px solid var(--ingest-tone, #{$gray-400});
+    background-color: color-mix(in srgb, var(--ingest-tone, var(--drs-gray-500)) 5%, var(--drs-tint-base));
+    border: 1px solid color-mix(in srgb, var(--ingest-tone, var(--drs-gray-300)) 22%, var(--drs-gray-200));
+    border-left: 3px solid var(--ingest-tone, var(--drs-gray-400));
     line-height: 1.2;
 
     &--total {
       background-color: white;
-      border-color: $gray-300;
-      border-left-color: $gray-500;
+      border-color: var(--drs-gray-300);
+      border-left-color: var(--drs-gray-500);
     }
   }
 
@@ -86,7 +86,7 @@ $ingest-tone-failed:     #a73a31;
     display: block;
     font-size: 1.4rem;
     font-weight: 700;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
   }
@@ -97,7 +97,7 @@ $ingest-tone-failed:     #a73a31;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     // $gray-600 reads under 4.5:1 on every tile's tint.
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-weight: 600;
     margin-top: 0.15rem;
   }
@@ -120,22 +120,22 @@ button.ingest-summary__tile {
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    border-color: var(--ingest-tone, #{$gray-500});
+    border-color: var(--ingest-tone, var(--drs-gray-500));
   }
 
   &:focus-visible {
-    outline: 2px solid $link-blue;
+    outline: 2px solid var(--drs-link-blue);
     outline-offset: 2px;
   }
 
   // 10%, not more: at 14% the grey label falls under 4.5:1 on three tones.
   &[aria-pressed="true"] {
-    background-color: color-mix(in srgb, var(--ingest-tone, #{$gray-500}) 10%, white);
-    box-shadow: inset 0 0 0 1px var(--ingest-tone, #{$gray-500});
-    border-color: var(--ingest-tone, #{$gray-500});
+    background-color: color-mix(in srgb, var(--ingest-tone, var(--drs-gray-500)) 10%, var(--drs-tint-base));
+    box-shadow: inset 0 0 0 1px var(--ingest-tone, var(--drs-gray-500));
+    border-color: var(--ingest-tone, var(--drs-gray-500));
 
     .ingest-summary__label {
-      color: color-mix(in srgb, var(--ingest-tone, #{$gray-600}) 80%, black);
+      color: color-mix(in srgb, var(--ingest-tone, var(--drs-gray-600)) 80%, var(--drs-shade-base));
     }
   }
 
@@ -149,7 +149,7 @@ button.ingest-summary__tile {
   position: absolute;
   top: 0.5rem;
   right: 0.6rem;
-  color: color-mix(in srgb, var(--ingest-tone) 80%, black);
+  color: color-mix(in srgb, var(--ingest-tone) 80%, var(--drs-shade-base));
 }
 
 // The line above a filtered table: how many rows show, and the way back.
@@ -160,12 +160,12 @@ button.ingest-summary__tile {
   gap: 0.5rem 1rem;
   justify-content: space-between;
   padding: 0.5rem 1rem;
-  border-top: 1px solid $gray-200;
+  border-top: 1px solid var(--drs-gray-200);
   font-size: 0.875rem;
-  color: $text-subtle;
+  color: var(--drs-text-subtle);
 
   strong {
-    color: $gray-900;
+    color: var(--drs-gray-900);
   }
 }
 
@@ -195,11 +195,11 @@ button.ingest-summary__tile {
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-weight: 600;
   }
   &__value {
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -212,8 +212,8 @@ button.ingest-summary__tile {
   margin: 0;
   padding: 0.5rem;
   text-align: center;
-  background-color: $white;
-  border: 1px solid $gray-300;
+  background-color: var(--drs-white);
+  border: 1px solid var(--drs-gray-300);
   border-radius: $border-radius-lg;
 
   &__image {
@@ -227,13 +227,13 @@ button.ingest-summary__tile {
   &__icon {
     display: block;
     padding: 0.75rem 0 0.25rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
   }
 
   &__caption {
     margin-top: 0.5rem;
     font-size: 0.8rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -243,7 +243,7 @@ button.ingest-summary__tile {
 // fill: it sizes to its container, so without one it collapses to nothing.
 .xml-viewer {
   height: 26rem;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: $border-radius-lg;
   font-size: 0.8rem;
   overflow: hidden;
@@ -283,7 +283,7 @@ button.ingest-summary__tile {
   &__count {
     font-size: 0.85rem;
     font-weight: 700;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -291,13 +291,13 @@ button.ingest-summary__tile {
   &__total {
     margin-left: 0.2rem;
     font-weight: 500;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   &__track {
     height: 4px;
     border-radius: 999px;
-    background-color: color-mix(in srgb, #{$ingest-tone-processing} 12%, white);
+    background-color: color-mix(in srgb, #{$ingest-tone-processing} 12%, var(--drs-tint-base));
     overflow: hidden;
   }
 
@@ -326,7 +326,7 @@ button.ingest-summary__tile {
       top: 0;
       bottom: 0;
       width: 3px;
-      background-color: var(--ingest-tone, #{$gray-300});
+      background-color: var(--ingest-tone, var(--drs-gray-300));
     }
   }
 }
@@ -338,10 +338,10 @@ button.ingest-summary__tile {
   margin-top: 0.3rem;
   font-size: 0.78rem;
   line-height: 1.4;
-  color: $gray-700;
+  color: var(--drs-gray-700);
 
-  &--failed   { color: color-mix(in srgb, #{$ingest-tone-failed}   80%, $gray-700); }
-  &--warnings { color: color-mix(in srgb, #{$ingest-tone-warnings} 70%, $gray-700); }
+  &--failed   { color: color-mix(in srgb, #{$ingest-tone-failed}   80%, var(--drs-gray-700)); }
+  &--warnings { color: color-mix(in srgb, #{$ingest-tone-warnings} 70%, var(--drs-gray-700)); }
 
   ul {
     list-style: disc;
@@ -369,7 +369,7 @@ turbo-frame#load_report {
 // terminal "no images" state. Dialled back from full tone so a stately
 // rotation reads as "working", not alarm.
 .admin-registry__empty-icon--processing {
-  color: color-mix(in srgb, #{$ingest-tone-processing} 70%, white);
+  color: color-mix(in srgb, #{$ingest-tone-processing} 70%, var(--drs-tint-base));
 }
 
 // Refresh cue — a 2px tinted bar sweeps the card's top edge only while

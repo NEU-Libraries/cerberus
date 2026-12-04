@@ -46,7 +46,7 @@
   }
 
   &__caret {
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-size: 0.8em;
     transition: transform 0.12s ease;
   }
@@ -59,7 +59,7 @@
 
   &__hint {
     font-size: 0.82rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-weight: 400;
   }
 

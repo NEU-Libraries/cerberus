@@ -15,16 +15,16 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     margin-bottom: 0.25rem;
   }
 
   &__snippet {
     font-size: 0.85rem;
     line-height: 1.5;
-    color: $gray-800;
-    background-color: $well-bg;
-    border: 1px solid $gray-300;
+    color: var(--drs-gray-800);
+    background-color: var(--drs-well-bg);
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.375rem;
     padding: 0.5rem 0.75rem;
 

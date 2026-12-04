@@ -36,7 +36,7 @@
 
   &__entry {
     padding: 0.9rem 1rem;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
     scroll-margin-top: 1rem;
 
     &:last-child {
@@ -67,12 +67,12 @@
   &__provenance {
     margin: -0.35rem 0 0.6rem;
     font-size: 0.78rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
   }
   &__provenance-id {
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.95em;
-    color: $gray-700;
+    color: var(--drs-gray-700);
     letter-spacing: 0.02em;
   }
 
@@ -85,7 +85,7 @@
     td {
       padding: 0.3rem 0.6rem;
       vertical-align: top;
-      border-bottom: 1px solid $gray-100;
+      border-bottom: 1px solid var(--drs-gray-100);
     }
     tr:last-child th,
     tr:last-child td {
@@ -98,14 +98,14 @@
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: $text-subtle;
+      color: var(--drs-text-subtle);
     }
     // Row label (access level) — quiet, fixed width so the two grant columns
     // line up across entries.
     tbody th {
       font-size: 0.8rem;
       font-weight: 600;
-      color: $gray-700;
+      color: var(--drs-gray-700);
       white-space: nowrap;
       width: 9rem;
     }
@@ -117,25 +117,25 @@
     display: inline-block;
     margin: 0.1rem 0.2rem 0.1rem 0;
     padding: 0.1rem 0.45rem;
-    background-color: $gray-100;
-    border: 1px solid $gray-200;
+    background-color: var(--drs-gray-100);
+    border: 1px solid var(--drs-gray-200);
     border-radius: 0.25rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.78rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     letter-spacing: 0.02em;
 
     // Gained — teal-green, the "create"/"link" family.
     &--added {
-      background-color: color-mix(in srgb, $audit-tone-create 14%, white);
-      border-color: color-mix(in srgb, $audit-tone-create 35%, white);
-      color: color-mix(in srgb, $audit-tone-create 78%, black);
+      background-color: color-mix(in srgb, $audit-tone-create 14%, var(--drs-tint-base));
+      border-color: color-mix(in srgb, $audit-tone-create 35%, var(--drs-tint-base));
+      color: color-mix(in srgb, $audit-tone-create 78%, var(--drs-shade-base));
     }
     // Lost — mauve + strikethrough, the "unlink" family (NOT red).
     &--removed {
-      background-color: color-mix(in srgb, $audit-tone-unlink 12%, white);
-      border-color: color-mix(in srgb, $audit-tone-unlink 32%, white);
-      color: color-mix(in srgb, $audit-tone-unlink 72%, black);
+      background-color: color-mix(in srgb, $audit-tone-unlink 12%, var(--drs-tint-base));
+      border-color: color-mix(in srgb, $audit-tone-unlink 32%, var(--drs-tint-base));
+      color: color-mix(in srgb, $audit-tone-unlink 72%, var(--drs-shade-base));
       text-decoration: line-through;
     }
   }
@@ -144,7 +144,7 @@
   // row's "None", where a word beats a dash: the question that row answers is
   // "was anything withheld", and "—" would read as missing data instead of no.
   &__empty {
-    color: $gray-400;
+    color: var(--drs-gray-400);
   }
 
   // Embargo release date — the one non-grant row in the diff. Deliberately NOT
@@ -155,17 +155,17 @@
   // still read the same way down the column.
   &__date {
     font-size: 0.82rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
 
     // Gained — teal-green. Carries a little extra weight to hold its own
     // against three rows of bordered chips; colour alone reads as incidental.
     &--added {
-      color: color-mix(in srgb, $audit-tone-create 78%, black);
+      color: color-mix(in srgb, $audit-tone-create 78%, var(--drs-shade-base));
       font-weight: 600;
     }
     // Lifted — mauve + strikethrough, matching the lost-grant pill exactly.
     &--removed {
-      color: color-mix(in srgb, $audit-tone-unlink 72%, black);
+      color: color-mix(in srgb, $audit-tone-unlink 72%, var(--drs-shade-base));
       text-decoration: line-through;
     }
   }
@@ -204,7 +204,7 @@
     }
     // Boundary control (newest / oldest end): muted and inert.
     &--disabled {
-      color: $gray-500;
+      color: var(--drs-gray-500);
       pointer-events: none;
     }
   }
@@ -213,7 +213,7 @@
   // so "1 of 2" → "10 of 12" doesn't shift width.
   &__nav-pos {
     font-size: 0.78rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
   }
@@ -223,11 +223,11 @@
 .mods-diff {
   &__picker {
     background-color: #f6f8fa;
-    border-bottom: 1px solid $gray-300;
+    border-bottom: 1px solid var(--drs-gray-300);
   }
   // The → between the two version selects, baseline-aligned with them.
   &__arrow {
-    color: $gray-500;
+    color: var(--drs-gray-500);
     padding-bottom: 0.4rem;
   }
   &__body {
@@ -271,9 +271,9 @@
       text-align: right;
       white-space: nowrap;
       user-select: none;
-      color: $text-subtle;
+      color: var(--drs-text-subtle);
       background-color: #f6f8fa;
-      border-right: 1px solid $gray-200;
+      border-right: 1px solid var(--drs-gray-200);
     }
     .mods-diff__sign {
       width: 1%;
@@ -284,10 +284,10 @@
     .mods-diff__code {
       white-space: pre-wrap;
       word-break: break-word;
-      color: $gray-900;
+      color: var(--drs-gray-900);
     }
     .mods-diff__row--same .mods-diff__code {
-      color: $text-subtle;
+      color: var(--drs-text-subtle);
     }
 
     // $text-subtle falls just under 4.5:1 on the gutter tints, so a changed
@@ -299,7 +299,7 @@
       .mods-diff__num {
         background-color: $diff-ins-gutter;
         border-right-color: $diff-ins-gutter-edge;
-        color: $gray-700;
+        color: var(--drs-gray-700);
       }
       .mods-diff__sign {
         color: $diff-ins-mark;
@@ -315,7 +315,7 @@
       .mods-diff__num {
         background-color: $diff-del-gutter;
         border-right-color: $diff-del-gutter-edge;
-        color: $gray-700;
+        color: var(--drs-gray-700);
       }
       .mods-diff__sign {
         color: $diff-del-mark;
