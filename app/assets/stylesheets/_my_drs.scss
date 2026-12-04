@@ -15,7 +15,7 @@
 
   // Header strip — shared near-white head tone, not a coloured fill band.
   &__head {
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     border-bottom: 1px solid var(--drs-gray-300);
   }
 
@@ -108,7 +108,7 @@
     &--gain {
       background: color-mix(in srgb, #{$success} 12%, var(--drs-tint-base));
       border-color: color-mix(in srgb, #{$success} 35%, var(--drs-tint-base));
-      color: color-mix(in srgb, #{$success} 70%, var(--drs-shade-base));
+      color: color-mix(in srgb, #{$success} calc(70% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
 
     &--loss {

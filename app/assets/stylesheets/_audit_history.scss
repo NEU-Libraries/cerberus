@@ -31,14 +31,14 @@ $audit-tone-link:      #4e8a5f;
 $audit-tone-unlink:    #8f5e78;
 
 .audit-history {
-  background-color: #fff;
+  background-color: var(--drs-white);
   border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   overflow: hidden;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 
   &__head {
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.75rem 1rem;
     display: flex;
@@ -102,7 +102,7 @@ $audit-tone-unlink:    #8f5e78;
 
   // Quiet column headers — uppercase microcopy, not large body text.
   thead th {
-    background-color: #fafbfc;
+    background-color: var(--drs-row-alt);
     color: var(--drs-gray-600);
     font-weight: 600;
     font-size: 0.7rem;
@@ -152,7 +152,7 @@ $audit-tone-unlink:    #8f5e78;
   // Subtle warm hover — not Bootstrap's flat gray. Reads as "I am
   // focused on this row" without overpowering the rail.
   tbody tr:hover td {
-    background-color: #fbf9f4;
+    background-color: var(--drs-row-hover);
   }
 }
 
@@ -217,7 +217,7 @@ $audit-tone-unlink:    #8f5e78;
   // The label is the tone with 15% black mixed in. Several tones read under
   // 4.5:1 on their own 12% tint; the icon is decorative and keeps the full tone.
   &__action-label {
-    color: color-mix(in srgb, var(--audit-action-color) 85%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--audit-action-color) calc(85% * var(--drs-shade-keep)), var(--drs-shade-base));
     letter-spacing: 0.005em;
   }
 

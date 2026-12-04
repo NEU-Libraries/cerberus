@@ -25,7 +25,7 @@ $maintenance-tone: #b8801f; // desaturated amber — caution, but read-only
   z-index: 1070; // under .impersonation-banner (1080) on purpose
   border-bottom: 1px solid color-mix(in srgb, var(--maintenance-color) 35%, var(--drs-tint-base));
   background-color: color-mix(in srgb, var(--maintenance-color) 12%, var(--drs-tint-base));
-  color: color-mix(in srgb, var(--maintenance-color) 80%, var(--drs-shade-base));
+  color: color-mix(in srgb, var(--maintenance-color) calc(80% * var(--drs-shade-keep)), var(--drs-shade-base));
 
   &__inner {
     display: flex;
@@ -63,7 +63,7 @@ $maintenance-tone: #b8801f; // desaturated amber — caution, but read-only
   &__message {
     font-size: 0.88rem;
     font-style: italic;
-    color: color-mix(in srgb, var(--maintenance-color) 88%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--maintenance-color) calc(88% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 
   // An unreachable Atlas: a fault rather than a plan, so it takes the outage
@@ -76,7 +76,7 @@ $maintenance-tone: #b8801f; // desaturated amber — caution, but read-only
     margin-left: auto;
     font-size: 0.82rem;
     font-weight: 600;
-    color: color-mix(in srgb, var(--maintenance-color) 88%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--maintenance-color) calc(88% * var(--drs-shade-keep)), var(--drs-shade-base));
     white-space: nowrap;
   }
 }

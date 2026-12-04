@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------
 
 .admin-registry {
-  background-color: #fff;
+  background-color: var(--drs-white);
   border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -18,7 +18,7 @@
   // Header strip — same pattern as .audit-history__head. Title left
   // (with optional count chip), subtitle + actions right.
   &__head {
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.75rem 1rem;
     display: flex;
@@ -122,7 +122,7 @@
   margin-bottom: 0;
 
   thead th {
-    background-color: #fafbfc;
+    background-color: var(--drs-row-alt);
     color: var(--drs-gray-600);
     font-weight: 600;
     font-size: 0.7rem;
@@ -145,7 +145,7 @@
   tbody tr:last-child td { border-bottom: 0; }
 
   // Warm hover — matches audit-event-table. Not Bootstrap's flat gray.
-  tbody tr:hover td { background-color: #fbf9f4; }
+  tbody tr:hover td { background-color: var(--drs-row-hover); }
 
   // The display-name column reads as body text (the human-readable
   // title of the row). Identifier columns use the chip styling below.

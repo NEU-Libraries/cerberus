@@ -4,9 +4,10 @@
 // tabular-nums throughout. The aside zone is deliberately NEUTRAL (dashed
 // gray, not red): set aside ≠ deleted.
 
-$sets-direct: darken($green, 12%); // teal-green, legible as text on tint
-$sets-direct-soft: #e3f3ef;
-$sets-via-soft: #e6eef6;
+// Teal-green, legible as text on its tint. The values are in _theme.scss.
+$sets-direct: var(--drs-sets-direct);
+$sets-direct-soft: var(--drs-sets-direct-soft);
+$sets-via-soft: var(--drs-sets-via-soft);
 
 .tnum {
   font-variant-numeric: tabular-nums;
@@ -133,7 +134,7 @@ $sets-via-soft: #e6eef6;
 
 .note-band {
   background: $sets-via-soft;
-  border: 1px solid #cfe0f0;
+  border: 1px solid var(--drs-sets-via-edge);
   border-radius: 0.4rem;
 }
 

@@ -47,7 +47,7 @@ $error-tone-outage:    $danger;
   // as a single identifier-typography element with the FA glyph as the
   // tone-coloured prefix.
   &__head {
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.85rem 1.25rem;
     display: flex;
@@ -113,7 +113,7 @@ $error-tone-outage:    $danger;
     margin: 1rem 0 0 0;
     padding: 0.6rem 0.85rem;
     border-left: 3px solid var(--error-tone-color);
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     color: var(--drs-gray-700);
     font-size: 0.9rem;
     line-height: 1.5;
@@ -150,7 +150,7 @@ $error-tone-outage:    $danger;
   // form's `__next-hint` row in tone and weight.
   &__actions {
     border-top: 1px solid var(--drs-gray-200);
-    background-color: #fafbfc;
+    background-color: var(--drs-row-alt);
     padding: 0.7rem 1.25rem;
     font-size: 0.82rem;
     color: var(--drs-gray-600);

@@ -46,7 +46,7 @@
     // The deep-linked entry (arrived via the "View" #anchor) gets a quiet
     // warm wash + a tinted left edge, matching the audit-log hover register.
     &:target {
-      background-color: #fbf6ec;
+      background-color: var(--drs-target-bg);
       box-shadow: inset 3px 0 0 $audit-tone-update;
     }
   }
@@ -129,13 +129,13 @@
     &--added {
       background-color: color-mix(in srgb, $audit-tone-create 14%, var(--drs-tint-base));
       border-color: color-mix(in srgb, $audit-tone-create 35%, var(--drs-tint-base));
-      color: color-mix(in srgb, $audit-tone-create 78%, var(--drs-shade-base));
+      color: color-mix(in srgb, $audit-tone-create calc(78% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
     // Lost — mauve + strikethrough, the "unlink" family (NOT red).
     &--removed {
       background-color: color-mix(in srgb, $audit-tone-unlink 12%, var(--drs-tint-base));
       border-color: color-mix(in srgb, $audit-tone-unlink 32%, var(--drs-tint-base));
-      color: color-mix(in srgb, $audit-tone-unlink 72%, var(--drs-shade-base));
+      color: color-mix(in srgb, $audit-tone-unlink calc(72% * var(--drs-shade-keep)), var(--drs-shade-base));
       text-decoration: line-through;
     }
   }
@@ -160,12 +160,12 @@
     // Gained — teal-green. Carries a little extra weight to hold its own
     // against three rows of bordered chips; colour alone reads as incidental.
     &--added {
-      color: color-mix(in srgb, $audit-tone-create 78%, var(--drs-shade-base));
+      color: color-mix(in srgb, $audit-tone-create calc(78% * var(--drs-shade-keep)), var(--drs-shade-base));
       font-weight: 600;
     }
     // Lifted — mauve + strikethrough, matching the lost-grant pill exactly.
     &--removed {
-      color: color-mix(in srgb, $audit-tone-unlink 72%, var(--drs-shade-base));
+      color: color-mix(in srgb, $audit-tone-unlink calc(72% * var(--drs-shade-keep)), var(--drs-shade-base));
       text-decoration: line-through;
     }
   }
@@ -222,7 +222,7 @@
 // MODS version-history diff — the version picker + the line diff itself.
 .mods-diff {
   &__picker {
-    background-color: #f6f8fa;
+    background-color: var(--drs-head-bg);
     border-bottom: 1px solid var(--drs-gray-300);
   }
   // The → between the two version selects, baseline-aligned with them.
@@ -244,16 +244,16 @@
   // teal/mauve. Text stays body-colour on every line; the colour sits behind
   // it, light for the line and stronger for the changed words.
   &__table {
-    $diff-ins-line: #ddffdd;
-    $diff-ins-gutter: #ccffcc;
-    $diff-ins-gutter-edge: #a6e9a6;
-    $diff-ins-word: #97f295;
-    $diff-ins-mark: #1a7f37;
-    $diff-del-line: #fee8e9;
-    $diff-del-gutter: #ffdddd;
-    $diff-del-gutter-edge: #f5b5bb;
-    $diff-del-word: #fac5cd;
-    $diff-del-mark: #b0302a;
+    $diff-ins-line: var(--drs-diff-ins-line);
+    $diff-ins-gutter: var(--drs-diff-ins-gutter);
+    $diff-ins-gutter-edge: var(--drs-diff-ins-gutter-edge);
+    $diff-ins-word: var(--drs-diff-ins-word);
+    $diff-ins-mark: var(--drs-diff-ins-mark);
+    $diff-del-line: var(--drs-diff-del-line);
+    $diff-del-gutter: var(--drs-diff-del-gutter);
+    $diff-del-gutter-edge: var(--drs-diff-del-gutter-edge);
+    $diff-del-word: var(--drs-diff-del-word);
+    $diff-del-mark: var(--drs-diff-del-mark);
 
     width: 100%;
     border-collapse: collapse;
@@ -272,7 +272,7 @@
       white-space: nowrap;
       user-select: none;
       color: var(--drs-text-subtle);
-      background-color: #f6f8fa;
+      background-color: var(--drs-head-bg);
       border-right: 1px solid var(--drs-gray-200);
     }
     .mods-diff__sign {

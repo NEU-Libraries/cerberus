@@ -23,7 +23,7 @@ $impersonation-tone-view:   #b8801f; // desaturated amber — caution, but read-
   z-index: 1080; // above the topbar; below Bootstrap modals (1055+ sits under this on purpose)
   border-bottom: 1px solid color-mix(in srgb, var(--impersonation-color) 35%, var(--drs-tint-base));
   background-color: color-mix(in srgb, var(--impersonation-color) 13%, var(--drs-tint-base));
-  color: color-mix(in srgb, var(--impersonation-color) 78%, var(--drs-shade-base));
+  color: color-mix(in srgb, var(--impersonation-color) calc(78% * var(--drs-shade-keep)), var(--drs-shade-base));
   animation: impersonation-banner-in 180ms ease-out;
 
   &--acting-as { --impersonation-color: #{$impersonation-tone-acting}; }
@@ -67,7 +67,7 @@ $impersonation-tone-view:   #b8801f; // desaturated amber — caution, but read-
 
   &__name {
     font-weight: 600;
-    color: color-mix(in srgb, var(--impersonation-color) 85%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--impersonation-color) calc(85% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 
   // NUID chip — identical identifier typography to the audit-history NUID
@@ -80,14 +80,14 @@ $impersonation-tone-view:   #b8801f; // desaturated amber — caution, but read-
     border-radius: 0.25rem;
     font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 0.78rem;
-    color: color-mix(in srgb, var(--impersonation-color) 80%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--impersonation-color) calc(80% * var(--drs-shade-keep)), var(--drs-shade-base));
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
 
   &__note {
     font-size: 0.82rem;
-    color: color-mix(in srgb, var(--impersonation-color) 65%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--impersonation-color) calc(65% * var(--drs-shade-keep)), var(--drs-shade-base));
     margin-right: auto; // push the Exit button to the far edge
   }
 
@@ -103,7 +103,7 @@ $impersonation-tone-view:   #b8801f; // desaturated amber — caution, but read-
     border: 1px solid var(--impersonation-color);
     border-radius: 0.3rem;
     background-color: transparent;
-    color: color-mix(in srgb, var(--impersonation-color) 82%, var(--drs-shade-base));
+    color: color-mix(in srgb, var(--impersonation-color) calc(82% * var(--drs-shade-keep)), var(--drs-shade-base));
     font-weight: 600;
     font-size: 0.82rem;
     cursor: pointer;

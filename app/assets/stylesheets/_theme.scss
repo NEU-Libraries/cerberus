@@ -5,7 +5,8 @@
 // --drs-tint-base is what a tint mixes toward, and --drs-shade-base what a
 // tinted chip's label mixes toward to clear contrast on that tint. In the
 // light theme they are white and black; in the dark theme the card surface and
-// white.
+// white. A label keeps --drs-shade-keep of its tone's share, because a dark
+// tint needs far more white in the label than a light one needs black.
 
 :root,
 [data-bs-theme="light"] {
@@ -25,6 +26,26 @@
   --drs-slate: #{$slate};
   --drs-tint-base: #fff;
   --drs-shade-base: #000;
+  --drs-shade-keep: 1;
+  --drs-head-bg: #f6f8fa;
+  --drs-row-alt: #fafbfc;
+  --drs-row-hover: #fbf9f4;
+  --drs-target-bg: #fbf6ec;
+  --drs-breadcrumb-bg: #f0f0f0;
+  --drs-sets-direct: #11866f;
+  --drs-sets-direct-soft: #e3f3ef;
+  --drs-sets-via-soft: #e6eef6;
+  --drs-sets-via-edge: #cfe0f0;
+  --drs-diff-ins-line: #ddffdd;
+  --drs-diff-ins-gutter: #ccffcc;
+  --drs-diff-ins-gutter-edge: #a6e9a6;
+  --drs-diff-ins-word: #97f295;
+  --drs-diff-ins-mark: #1a7f37;
+  --drs-diff-del-line: #fee8e9;
+  --drs-diff-del-gutter: #ffdddd;
+  --drs-diff-del-gutter-edge: #f5b5bb;
+  --drs-diff-del-word: #fac5cd;
+  --drs-diff-del-mark: #b0302a;
 }
 
 [data-bs-theme="dark"] {
@@ -44,4 +65,24 @@
   --drs-slate: #{$dark-slate};
   --drs-tint-base: #{$dark-white};
   --drs-shade-base: #fff;
+  --drs-shade-keep: 0.5;
+  --drs-head-bg: #1c2025;
+  --drs-row-alt: #1b1e23;
+  --drs-row-hover: #23272d;
+  --drs-target-bg: #2a2620;
+  --drs-breadcrumb-bg: #22262c;
+  --drs-sets-direct: #5cc0a8;
+  --drs-sets-direct-soft: #16302b;
+  --drs-sets-via-soft: #1a2633;
+  --drs-sets-via-edge: #2b4157;
+  --drs-diff-ins-line: #12261e;
+  --drs-diff-ins-gutter: #173324;
+  --drs-diff-ins-gutter-edge: #2e6b45;
+  --drs-diff-ins-word: #1f5c35;
+  --drs-diff-ins-mark: #4cc068;
+  --drs-diff-del-line: #2b1618;
+  --drs-diff-del-gutter: #3b1d20;
+  --drs-diff-del-gutter-edge: #7a2e34;
+  --drs-diff-del-word: #6b2028;
+  --drs-diff-del-mark: #f2786e;
 }

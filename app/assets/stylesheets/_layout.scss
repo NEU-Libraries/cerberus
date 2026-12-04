@@ -459,7 +459,7 @@ textarea {
 }
 
 ol.breadcrumb {
-  background-color: #f0f0f0;
+  background-color: var(--drs-breadcrumb-bg);
   @extend .rounded-3;
   @extend .p-3;
 }
@@ -483,8 +483,8 @@ ol.breadcrumb {
 }
 
 .admin-registry .nav-tabs {
-  --bs-nav-tabs-link-active-bg: #fff;
-  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) #fff;
+  --bs-nav-tabs-link-active-bg: var(--drs-white);
+  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--drs-white);
 }
 
 .loading-state {

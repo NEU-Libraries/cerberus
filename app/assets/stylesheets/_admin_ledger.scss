@@ -71,7 +71,7 @@ $ledger-tone-digest:   #54687a;
   // Subtle warm hover, as on the audit table: a reading aid across a dense
   // list, not a promise that the row is clickable. Neither tab has a
   // clickable row — every action is an explicit link inside a cell.
-  tbody tr:hover td { background-color: #fbf9f4; }
+  tbody tr:hover td { background-color: var(--drs-row-hover); }
 }
 
 .ledger-row {
@@ -197,7 +197,7 @@ $ledger-tone-digest:   #54687a;
 // ---------------------------------------------------------------------
 .ledger-digest {
   padding: 1rem 1.25rem 1.25rem;
-  background-color: #fbfcfd;
+  background-color: var(--drs-row-alt);
   border-top: 1px solid var(--drs-gray-300);
 
   &__rule {

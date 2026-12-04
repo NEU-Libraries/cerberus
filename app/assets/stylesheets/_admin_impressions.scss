@@ -95,7 +95,7 @@ $usage-private:     $orange;
 .work-usage-card {
   margin-top: 0.9rem;
   padding: 1rem 1.1rem;
-  background-color: #fff;
+  background-color: var(--drs-white);
   border: 1px solid var(--drs-gray-300);
   border-radius: 0.5rem;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
@@ -122,7 +122,7 @@ $usage-private:     $orange;
     font-weight: 600;
     color: var(--drs-gray-700);
     text-decoration: none;
-    background-color: #fff;
+    background-color: var(--drs-white);
     border-left: 1px solid var(--drs-gray-300);
 
     &:first-child { border-left: 0; }
