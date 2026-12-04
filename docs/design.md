@@ -301,6 +301,11 @@ the form, near its submit button, and wire the form with
 `upload_progress_form_data`. [`uploads.md`](uploads.md) covers the wiring and
 the two ways a file is sent.
 
+The bar is Bootstrap's `.progress` at its default height, spanning the form. It
+is striped and moving while the server works, and red when an upload fails.
+`_upload_progress.scss` maps the controller's phase classes onto Bootstrap's,
+and gives the dark theme a fill that clears 3:1 against the track.
+
 ### A click that navigates or saves shows the progress cursor
 
 From a click until the next page renders, the cursor is the progress cursor.
