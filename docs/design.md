@@ -306,6 +306,10 @@ is striped and moving while the server works, and red when an upload fails.
 `_upload_progress.scss` maps the controller's phase classes onto Bootstrap's,
 and gives the dark theme a fill that clears 3:1 against the track.
 
+A loader's ingest report draws the next stage the same way: a Bootstrap
+`.progress` in its own row under the report's meta grid, spanning the card.
+Draw any new progress bar like these two.
+
 ### A click that navigates or saves shows the progress cursor
 
 From a click until the next page renders, the cursor is the progress cursor.

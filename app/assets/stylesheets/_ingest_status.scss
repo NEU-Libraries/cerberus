@@ -173,10 +173,9 @@ button.ingest-summary__tile {
 // above the ingest-summary strip on the show page. Quiet, identifier-
 // dense; the dashboard's chrome should defer to the table.
 .load-report-overview {
-  // Top row: meta grid (left) sits opposite the in-progress meter
-  // (right). The meter only renders mid-batch, so when it's absent the
-  // meta grid simply occupies the row as before. Wraps the meter beneath
-  // the meta on narrow viewports.
+  // Top row: the meta grid, and opposite it the XML preview's picture of
+  // the first row's file. Wraps the picture beneath the meta on narrow
+  // viewports.
   &__top {
     display: flex;
     justify-content: space-between;
@@ -249,15 +248,13 @@ button.ingest-summary__tile {
   overflow: hidden;
 }
 
-// In-progress determinate meter — the top-right readout that fills the
-// otherwise-empty header space once the table has replaced the centered
-// spinner. Uppercase micro-label + tabular "N of M" count over a slim
-// processing-tone bar. Same restrained vocabulary as the meta block and
-// summary tiles; the only motion is the bar's width transition (driven
-// by the polled re-render) plus the spinning label icon.
+// In-progress determinate meter: its own row under the meta grid, spanning
+// the card. Bootstrap's .progress at its default height, as the upload bar on
+// the form before it is, so the two read as consecutive stages of one
+// operation. The polled re-render moves the bar, and Bootstrap animates its
+// width.
 .load-report-progress {
-  flex: 0 1 13rem;
-  min-width: 10rem;
+  margin-top: 1rem;
 
   &__head {
     display: flex;
@@ -293,21 +290,12 @@ button.ingest-summary__tile {
     font-weight: 500;
     color: var(--drs-text-subtle);
   }
+}
 
-  &__track {
-    height: 4px;
-    border-radius: 999px;
-    background-color: color-mix(in srgb, #{$ingest-tone-processing} 12%, var(--drs-tint-base));
-    overflow: hidden;
-  }
-
-  &__fill {
-    height: 100%;
-    min-width: 2px;
-    border-radius: inherit;
-    background-color: $ingest-tone-processing;
-    transition: width 0.6s ease;
-  }
+// Bootstrap keeps the light primary fill in the dark theme, where it reads
+// under 3:1 against the track.
+[data-bs-theme="dark"] .load-report-progress .progress {
+  --bs-progress-bar-bg: var(--drs-link-blue);
 }
 
 // Ingest table — admin-registry-table chrome plus a left rail driven
