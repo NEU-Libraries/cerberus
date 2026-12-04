@@ -10,7 +10,12 @@ Source files:
 - `app/helpers/blacklight_helper.rb` (`html_tag_attributes`, which puts it on `<html>`)
 - `app/helpers/stylesheets_helper.rb` (the tracked `color-theme` meta tag)
 - `app/views/my_drs/_appearance.html.haml` (the switch)
+- `app/assets/stylesheets/_colors.scss` (the `$dark-*` tokens and Bootstrap's dark variables)
+- `app/assets/stylesheets/_theme.scss` (the `--drs-*` custom properties)
+- `app/assets/stylesheets/_tonal_buttons.scss` (the tonal buttons' dark fill, edge and label)
 - `spec/requests/appearances_spec.rb`
+- `spec/assets/color_contrast_spec.rb` (the dark ratios)
+- `spec/system/accessibility_spec.rb` (the dark axe pass)
 
 ## How the choice is kept
 
@@ -48,3 +53,59 @@ For the same reason, every page carries `<meta name="color-theme">` with
 `StylesheetsHelper#layout_stylesheet_tags` renders. A visit whose response
 carries a different theme, such as the redirect after signing out, makes Turbo
 do a full page load, so the new `<html>` arrives with it.
+
+## Styling for both themes
+
+A Sass variable such as `$gray-300` compiles to one fixed colour, so a rule
+that names one is light in both themes. `_theme.scss` publishes every colour
+token as a custom property, with the light value on `:root` and the dark value
+under `[data-bs-theme="dark"]`. Stylesheets name the property.
+
+| Write | Not |
+|---|---|
+| `var(--drs-gray-300)`, `var(--drs-white)`, `var(--drs-well-bg)` | `$gray-300`, `$white`, `$well-bg` as a fill or border |
+| `var(--drs-text-subtle)`, `var(--drs-link-blue)` | `$text-subtle`, `$link-blue` |
+| `var(--drs-blue-text)` for brand blue as text | `color: $blue` or `color: $primary` |
+| `bg-body`, `bg-body-tertiary` in a view | `bg-white`, `bg-light` |
+
+`$white` stays as a label on a coloured fill, such as a solid button or a
+badge, because that label is white in both themes. Accent tones, such as the
+audit and ledger tones, also stay as they are; what changes is what they mix
+with.
+
+### Tints and chip labels
+
+A tint mixes its tone toward `--drs-tint-base`: white in the light theme, the
+card surface in the dark one. A chip's label mixes toward `--drs-shade-base`,
+black or white, and scales its tone's share by `--drs-shade-keep`:
+
+```scss
+background-color: color-mix(in srgb, var(--tone) 12%, var(--drs-tint-base));
+color: color-mix(in srgb, var(--tone) calc(85% * var(--drs-shade-keep)), var(--drs-shade-base));
+```
+
+The scale is there because the two themes need very different amounts. On a
+pale tint, 15% black is enough to clear 4.5:1. On a dark tint the label needs
+about half white, so the dark theme sets the scale to 0.5. An accent tone used
+directly as text takes the same formula at 100%.
+
+### Contrast
+
+The dark link and `.well` pair is coupled as the light pair is, and the window
+is as narrow: body text must stay near white and the `.well` very dark. The
+link clears 4.65:1 on the `.well` and 3.15:1 against body text.
+`color_contrast_spec.rb` asserts these, the subtle text, the text blue and the
+tonal buttons.
+
+The axe audit runs every staff and admin page, and every edit tab, a second
+time in the dark theme. It also checks that each page really rendered dark,
+so a lost cookie cannot pass as a clean audit.
+
+### What stays light
+
+- **The Ace editor.** Its eclipse theme draws its own light surface in both
+  themes.
+- **Pictures.** Thumbnails and previews are the depositor's files, shown as
+  they are.
+- **The Library wordmark.** It ships in black only. It is one flat fill, so
+  `filter: invert(1)` gives the white mark exactly in the dark theme.

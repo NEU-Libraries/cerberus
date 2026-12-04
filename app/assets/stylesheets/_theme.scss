@@ -101,3 +101,9 @@
     color: rgba(255, 255, 255, 0.5) !important;
   }
 }
+
+// The Library wordmark ships in black only. It is one flat fill, so inverting
+// it gives the white mark exactly.
+[data-bs-theme="dark"] .library-wordmark {
+  filter: invert(1);
+}

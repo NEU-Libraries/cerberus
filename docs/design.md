@@ -134,6 +134,13 @@ The axe audit in the browser lane checks contrast on every page it visits. The
 orange Cancel and the result type pill are recorded exceptions; see
 [`accessibility.md`](accessibility.md).
 
+### The dark theme
+
+Every colour has a dark value. Name the `--drs-*` custom property in a
+stylesheet, not the Sass variable, which compiles to the light colour in both
+themes. [`dark-mode.md`](dark-mode.md) lists the properties, the tint and label
+formulas, and the dark contrast rules.
+
 ## Typography and numerics
 
 Use Bootstrap's defaults for body text, and add no web fonts. For tabular data,
