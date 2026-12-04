@@ -10,9 +10,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
     <title><%= render_page_title %></title>
+
+    <% if dark_mode_support? %>
     <script>
-      document.querySelector('html').classList.remove('no-js');
+      (() => {
+        let theme = 'auto';
+        try {
+          theme = localStorage.getItem('theme') || 'auto';
+        } catch {
+          // localStorage may be unavailable (e.g. disabled or corrupt browser storage)
+        }
+        if (theme === 'auto') {
+          document.documentElement.setAttribute('data-bs-theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } else {
+          document.documentElement.setAttribute('data-bs-theme', theme);
+        }
+        document.querySelector('html').classList.remove('no-js');
+      })();
     </script>
+    <% end %>
+
     <%= opensearch_description_tag application_name, opensearch_catalog_url(format: 'xml') %>
     <%= favicon_link_tag %>
     <%= layout_stylesheet_tags %>
@@ -24,6 +41,7 @@
     <% end %>
 
     <%= csrf_meta_tags if user_signed_in? %>
+    <%= content_for?(:open_graph) ? yield(:open_graph) : render(blacklight_config.open_graph_component.new) %>
     <%= content_for(:head) %>
   </head>
   <body class="<%= render_body_class %>">
