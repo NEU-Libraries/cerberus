@@ -8,7 +8,7 @@ Source files:
 
 - `app/controllers/people_controller.rb`
 - `app/controllers/person_profiles_controller.rb`
-- `app/controllers/concerns/own_profile.rb`
+- `app/helpers/my_drs_helper.rb` (the header name)
 - `app/lib/person_profile_refusals.rb`
 - `app/controllers/admin/community_people_controller.rb`
 - `app/services/community_affiliates.rb`
@@ -60,9 +60,15 @@ so `PeopleController` stays a read-only Blacklight surface.
 
 ### The header name
 
-The signed-in name in the header links to the person's own profile. If they
-have no Person, it is plain text: nothing creates a Person at sign-in, and a
-link to My DRS or a debug page would read as a profile that is not there.
+The signed-in name in the header links to the person's My DRS. If they have
+none, it is plain text, so the name never leads to a dead end.
+`MyDrsHelper#my_drs?` decides this with the same rules as the rest of the site:
+`MyDrsController` turns away anyone without a NUID, and the header's menu offers
+My DRS only to someone who is not a guest. The answer comes from the session's
+user, so the header costs no Atlas read.
+
+The header does not link to the person's own profile. They reach it the way
+anyone does, from the People index or a search.
 
 The name itself is the session's `display_name`, read once at sign-in (see
 [identity.md](identity.md#displaying-a-name)). An own-profile save writes the new
@@ -70,11 +76,7 @@ name into the session with `bypass_sign_in`, so the header changes on the page
 the save returns to. It does so only when the signed-in user is the person. In
 acting-as, the signed-in user is the admin, and the save must not rename them.
 
-`OwnProfile#own_profile_noid` finds the Person with `Person.resolve`. The header
-renders on every page, so the answer is cached in the session for ten minutes,
-per NUID, and "no Person" is cached too. Without that, every page would cost an
-Atlas read. A failed read is not cached. While impersonating, the lookup is for
-the impersonated person, whose name the header shows. It includes `WithoutFacetModal`, because it owns no
+`PeopleController` includes `WithoutFacetModal`, because it owns no
 `facet` route for the sidebar's "See more" link (see `docs/discovery.md`).
 
 ### Affiliations from the community's side
