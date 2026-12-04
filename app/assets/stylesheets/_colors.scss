@@ -72,3 +72,44 @@ $text-subtle:   #636b74 !default;
 // because it carries just 7% of luminance.
 $link-blue: #066bd7 !default;
 $well-bg:   #edf1f2 !default;
+
+// Dark theme. Each token takes the role of its light namesake: $dark-white is
+// the card surface, $dark-gray-100 the page ground, and the ramp runs the other
+// way so that $dark-gray-900 is body text. The link and .well pair is coupled
+// here too, and the window is as narrow; color_contrast_spec.rb asserts it.
+// Hex literals so that spec can read them. See docs/dark-mode.md.
+$dark-white:       #181b1f;
+$dark-gray-100:    #121417;
+$dark-gray-200:    #262b31;
+$dark-gray-300:    #343a42;
+$dark-gray-400:    #4a525c;
+$dark-gray-500:    #6b737d;
+$dark-gray-600:    #9aa3ad;
+$dark-gray-700:    #b9c0c7;
+$dark-gray-800:    #dde1e5;
+$dark-gray-900:    #f3f5f7;
+$dark-link-blue:   #4a8dd9;
+$dark-well-bg:     #1e2227;
+$dark-text-subtle: #9aa3ad;
+$dark-slate:       #1b2a3a;
+
+// The tonal buttons' dark fill, edge and label for each tone. The edge clears
+// 3:1 on the ground and the card, and the label 4.5:1 on its own fill.
+$dark-tonal: (
+  primary:   (fill: #1b2c3d, border: #497eb4, text: #709ac4),
+  secondary: (fill: #283038, border: #6a8198, text: #8b9daf),
+  danger:    (fill: #3d2222, border: #c95549, text: #d67e75),
+  success:   (fill: #16312f, border: #2a8b78, text: #5ca798)
+);
+
+// Bootstrap's own dark block, built from the tokens above.
+$body-bg-dark:              $dark-white;
+$body-color-dark:           $dark-gray-900;
+$body-emphasis-color-dark:  #fff;
+$body-secondary-color-dark: $dark-text-subtle;
+$body-secondary-bg-dark:    $dark-gray-200;
+$body-tertiary-color-dark:  $dark-gray-600;
+$body-tertiary-bg-dark:     $dark-well-bg;
+$border-color-dark:         $dark-gray-300;
+$link-color-dark:           $dark-link-blue;
+$link-hover-color-dark:     #75a8e3;
