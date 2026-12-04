@@ -97,10 +97,19 @@ RSpec.describe 'Accessibility', :browser, type: :system do
         it "#{label} passes axe" do
           visit instance_exec(&path)
           expect(page).to have_css('html[data-bs-theme="dark"]', visible: :all) if dark
+          expect_ace_themed(dark)
           expect_axe_clean
         end
       end
     end
+  end
+
+  # Ace loads after the page and injects its theme's CSS, so an audit that runs
+  # first sees only the plain <pre> and passes whatever the theme's colours are.
+  def expect_ace_themed(dark)
+    return unless page.has_css?('#editor', wait: false)
+
+    expect(page).to have_css(dark ? '.ace_editor.ace-github-dark' : '.ace_editor.ace-eclipse')
   end
 
   def staff_nuid = AxeAudit::STAFF_NUID

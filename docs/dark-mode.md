@@ -13,6 +13,8 @@ Source files:
 - `app/assets/stylesheets/_colors.scss` (the `$dark-*` tokens and Bootstrap's dark variables)
 - `app/assets/stylesheets/_theme.scss` (the `--drs-*` custom properties)
 - `app/assets/stylesheets/_tonal_buttons.scss` (the tonal buttons' dark fill, edge and label)
+- `app/javascript/preview_controllers/ace_theme.js` (the Ace theme for each)
+- `public/ace/theme-github_dark.js` (the dark Ace theme, vendored)
 - `spec/requests/appearances_spec.rb`
 - `spec/assets/color_contrast_spec.rb` (the dark ratios)
 - `spec/system/accessibility_spec.rb` (the dark axe pass)
@@ -101,10 +103,28 @@ The axe audit runs every staff and admin page, and every edit tab, a second
 time in the dark theme. It also checks that each page really rendered dark,
 so a lost cookie cannot pass as a clean audit.
 
+### The Ace editor
+
+The XML editor and the load preview's viewer take Ace's eclipse theme in the
+light theme and GitHub Dark in the dark one. `preview_controllers/ace_theme.js`
+chooses between them from `data-bs-theme` on `<html>`. Both files are vendored
+under `public/ace/` from the `src-noconflict` build of `ace-builds`. Eclipse
+comes from 1.16.0, the version in `vendor/javascript/ace-builds.js`. GitHub Dark
+first shipped in 1.21.0, so it comes from that release. It uses only the calls
+the 1.16.0 themes use, so it loads on the older core. If you upgrade Ace,
+refetch both.
+
+`_layout.scss` adjusts GitHub Dark in three places, each for contrast:
+
+- The editor sits on the card surface. On the theme's own `#24292e` its
+  comments read at 4.02:1, and on the card they clear 4.5:1.
+- The gutter numbers take the subtle text colour. The theme's own `#7388b5`
+  reads at 4.13:1 on the gutter.
+- The active line takes the zebra row tone. The theme's navy `#00346E` drops
+  comments to 3.35:1, and the row hover tone to 4.11:1.
+
 ### What stays light
 
-- **The Ace editor.** Its eclipse theme draws its own light surface in both
-  themes.
 - **Pictures.** Thumbnails and previews are the depositor's files, shown as
   they are. Their frame changes: its edge, `--drs-thumb-edge`, is a light
   hairline in the dark theme, because a black edge on a dark card reads as a

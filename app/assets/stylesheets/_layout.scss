@@ -453,6 +453,23 @@ textarea {
   color: #666;
 }
 
+// The dark theme's editor, Ace's GitHub Dark. On its own #24292e its comments
+// read at 4.02:1; on the card surface they clear 4.5:1, and the editor sits
+// flush with the card around it. Its gutter keeps #24292e, where the numbers
+// need the subtle text colour. Its navy active line drops comments to 3.35:1,
+// and the row hover tone to 4.11:1, so it takes the zebra row tone.
+.ace_editor.ace-github-dark {
+  background-color: var(--drs-white);
+
+  .ace_gutter {
+    color: var(--drs-text-subtle);
+  }
+
+  .ace_marker-layer .ace_active-line {
+    background: var(--drs-row-alt);
+  }
+}
+
 .btn-close {
   color: transparent !important;
   @extend .float-end;
