@@ -134,3 +134,6 @@
 - if effective_user&.member_of?(Permissions::API_GROUP) && !impersonating?
   .mt-4
     = render 'programmatic_access', token: nil, notice: nil
+
+.mt-4
+  = render 'appearance'

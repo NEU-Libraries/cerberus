@@ -28,6 +28,7 @@ RSpec.describe 'Maintenance write-route inventory', type: :request do
     'devise/sessions#create'       => 'sign-in reads Atlas (GET /user) and writes a session row',
     'devise/sessions#destroy'      => 'sign-out clears the session',
     'accounts#switch'              => 'records which account is acting, in the session',
+    'appearances#update'           => 'writes only the theme cookie',
     'download_queue#create'        => 'the download queue lives in the session',
     'download_queue#destroy'       => 'as above',
     'download_queue#destroy_all'   => 'as above',

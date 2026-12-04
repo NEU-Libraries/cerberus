@@ -175,6 +175,9 @@ Rails.application.routes.draw do
   # (regenerate = revoke-then-mint), destroy revokes all outstanding tokens.
   resource :atlas_token, only: %i[create destroy]
 
+  # The My DRS theme switch; it writes only the theme cookie.
+  resource :appearance, only: :update
+
   # The bare index is the "My Loaders" interstitial (user-menu entry);
   # everything else on a loader happens through its nested loads.
   resources :loaders, only: [:index], param: :slug do

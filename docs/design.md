@@ -163,6 +163,7 @@ the page it opens show the same icon.
 | Health: of the system, or of one Work | `fa-heart-pulse` | The System health and Work health dashboard cards and pages, the grade chip on a Work's Health tab |
 | Fixity | `fa-fingerprint` | The Fixity dashboard card and report |
 | Why this result? | `fa-magnifying-glass-chart` | Each search result's action rail, for admins, and the dialog it opens. Not `fa-magnifying-glass`, which is search itself |
+| Appearance: the colour theme | `fa-circle-half-stroke` | The Appearance card on My DRS |
 | A genre | its `FeaturedContent::GENRES` icon | Its homepage gateway, its landing page heading and empty state |
 
 The genre icons are `fa-file-lines` (Research Publications),

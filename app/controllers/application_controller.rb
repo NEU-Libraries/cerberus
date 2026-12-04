@@ -13,6 +13,7 @@ class ApplicationController < ActionController::Base
   include StructuralContainers
   include CriticalCssInlining
   include AnswersHead
+  include ColorTheme
 
   # Only the store changes, not the check: re-declaring protect_from_forgery
   # here would move verify_authenticity_token behind the callbacks above it.
