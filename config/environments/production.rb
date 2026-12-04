@@ -68,6 +68,10 @@ Cerberus::Application.configure do
   config.action_mailer.raise_delivery_errors = true
 
   config.middleware.use ExceptionNotification::Rack,
+    # IT's internal Nessus scanner; its probes flood the inbox with errors
+    :ignore_if => lambda { |env, exception|
+      (env['action_dispatch.remote_ip'] || env['REMOTE_ADDR']).to_s == "155.33.23.131"
+    },
     :ignore_crawlers => %w{Googlebot LinkCheck MegaIndex Python-urllib sqlmap Applebot bingbot Yahoo!\ Slurp},
     :email => {
       :email_prefix => "[DRS Production] ",
