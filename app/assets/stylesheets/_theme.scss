@@ -1,0 +1,120 @@
+// The colour tokens as custom properties, so one compiled rule serves both
+// themes. Stylesheets name these rather than the Sass variables, which compile
+// to one fixed colour. See docs/dark-mode.md.
+//
+// --drs-tint-base is what a tint mixes toward, and --drs-shade-base what a
+// tinted chip's label mixes toward to clear contrast on that tint. In the
+// light theme they are white and black; in the dark theme the card surface and
+// white. A label keeps --drs-shade-keep of its tone's share, because a dark
+// tint needs far more white in the label than a light one needs black.
+
+:root,
+[data-bs-theme="light"] {
+  --drs-white: #{$white};
+  --drs-gray-100: #{$gray-100};
+  --drs-gray-200: #{$gray-200};
+  --drs-gray-300: #{$gray-300};
+  --drs-gray-400: #{$gray-400};
+  --drs-gray-500: #{$gray-500};
+  --drs-gray-600: #{$gray-600};
+  --drs-gray-700: #{$gray-700};
+  --drs-gray-800: #{$gray-800};
+  --drs-gray-900: #{$gray-900};
+  --drs-link-blue: #{$link-blue};
+  --drs-well-bg: #{$well-bg};
+  --drs-text-subtle: #{$text-subtle};
+  --drs-slate: #{$slate};
+  --drs-tint-base: #fff;
+  --drs-shade-base: #000;
+  --drs-shade-keep: 1;
+  --drs-blue-text: #{$blue};
+  --drs-head-bg: #f6f8fa;
+  --drs-row-alt: #fafbfc;
+  --drs-row-hover: #fbf9f4;
+  --drs-target-bg: #fbf6ec;
+  --drs-breadcrumb-bg: #f0f0f0;
+  --drs-thumb-edge: rgba(0, 0, 0, 0.2);
+  --drs-sets-direct: #11866f;
+  --drs-sets-direct-soft: #e3f3ef;
+  --drs-sets-via-soft: #e6eef6;
+  --drs-sets-via-edge: #cfe0f0;
+  --drs-diff-ins-line: #ddffdd;
+  --drs-diff-ins-gutter: #ccffcc;
+  --drs-diff-ins-gutter-edge: #a6e9a6;
+  --drs-diff-ins-word: #97f295;
+  --drs-diff-ins-mark: #1a7f37;
+  --drs-diff-del-line: #fee8e9;
+  --drs-diff-del-gutter: #ffdddd;
+  --drs-diff-del-gutter-edge: #f5b5bb;
+  --drs-diff-del-word: #fac5cd;
+  --drs-diff-del-mark: #b0302a;
+}
+
+[data-bs-theme="dark"] {
+  --drs-white: #{$dark-white};
+  --drs-gray-100: #{$dark-gray-100};
+  --drs-gray-200: #{$dark-gray-200};
+  --drs-gray-300: #{$dark-gray-300};
+  --drs-gray-400: #{$dark-gray-400};
+  --drs-gray-500: #{$dark-gray-500};
+  --drs-gray-600: #{$dark-gray-600};
+  --drs-gray-700: #{$dark-gray-700};
+  --drs-gray-800: #{$dark-gray-800};
+  --drs-gray-900: #{$dark-gray-900};
+  --drs-link-blue: #{$dark-link-blue};
+  --drs-well-bg: #{$dark-well-bg};
+  --drs-text-subtle: #{$dark-text-subtle};
+  --drs-slate: #{$dark-slate};
+  --drs-tint-base: #{$dark-white};
+  --drs-shade-base: #fff;
+  --drs-shade-keep: 0.5;
+  --drs-blue-text: #{$dark-blue-text};
+  --drs-head-bg: #1c2025;
+  --drs-row-alt: #1b1e23;
+  --drs-row-hover: #23272d;
+  --drs-target-bg: #2a2620;
+  --drs-breadcrumb-bg: #22262c;
+  // A black edge on a dark card reads as a hole around the picture, not a frame.
+  --drs-thumb-edge: rgba(255, 255, 255, 0.2);
+  --drs-sets-direct: #5cc0a8;
+  --drs-sets-direct-soft: #16302b;
+  --drs-sets-via-soft: #1a2633;
+  --drs-sets-via-edge: #2b4157;
+  --drs-diff-ins-line: #12261e;
+  --drs-diff-ins-gutter: #173324;
+  --drs-diff-ins-gutter-edge: #2e6b45;
+  --drs-diff-ins-word: #1f5c35;
+  --drs-diff-ins-mark: #4cc068;
+  --drs-diff-del-line: #2b1618;
+  --drs-diff-del-gutter: #3b1d20;
+  --drs-diff-del-gutter-edge: #7a2e34;
+  --drs-diff-del-word: #6b2028;
+  --drs-diff-del-mark: #f2786e;
+}
+
+// Two Bootstrap utilities the views use have no dark form of their own: the
+// light badge stays a pale chip, and black-50 vanishes on a dark card.
+[data-bs-theme="dark"] {
+  .text-bg-light {
+    color: var(--bs-body-color) !important;
+    background-color: var(--bs-tertiary-bg) !important;
+  }
+
+  .text-black-50 {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  // The tone utilities keep their light tones, which read near 3:1 on a dark
+  // card. Bootstrap's dark emphasis tones clear 4.5:1.
+  @each $tone in primary, secondary, success, danger, warning, info {
+    .text-#{$tone} {
+      color: var(--bs-#{$tone}-text-emphasis) !important;
+    }
+  }
+}
+
+// The Library wordmark ships in black only. It is one flat fill, so inverting
+// it gives the white mark exactly.
+[data-bs-theme="dark"] .library-wordmark {
+  filter: invert(1);
+}

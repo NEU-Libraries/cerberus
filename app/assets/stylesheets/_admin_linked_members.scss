@@ -12,7 +12,7 @@
   &__subhead {
     font-size: 0.9rem;
     font-weight: 600;
-    color: $gray-700;
+    color: var(--drs-gray-700);
     margin: 1.25rem 0 0.6rem;
     display: flex;
     align-items: center;
@@ -23,7 +23,7 @@
     &--minor {
       font-size: 0.85rem;
       font-weight: 500;
-      color: $text-subtle;
+      color: var(--drs-text-subtle);
       margin-top: 0.75rem;
     }
   }
@@ -32,7 +32,7 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    border: 1px solid $gray-300;
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.4rem;
     overflow: hidden;
   }
@@ -42,19 +42,19 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 0.8rem;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
 
     &:last-child { border-bottom: 0; }
   }
 
   &__title {
     font-weight: 600;
-    color: $gray-800;
+    color: var(--drs-gray-800);
   }
 
   &__placed {
     font-size: 0.78rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-style: italic;
   }
 
@@ -71,9 +71,9 @@
     border-radius: 0.3rem;
     font-size: 0.78rem;
     font-weight: 600;
-    border: 1px solid $gray-200;
-    background-color: $gray-100;
-    color: $gray-700;
+    border: 1px solid var(--drs-gray-200);
+    background-color: var(--drs-gray-100);
+    color: var(--drs-gray-700);
     cursor: pointer;
     white-space: nowrap;
 
@@ -82,19 +82,19 @@
       margin-left: auto; // push to the row's right edge in the flex list item
 
       &:hover {
-        background-color: $gray-200;
-        border-color: $gray-300;
-        color: $gray-800;
+        background-color: var(--drs-gray-200);
+        border-color: var(--drs-gray-300);
+        color: var(--drs-gray-800);
       }
     }
 
     // Affirmative add — teal-green accent, same family as the hub's link card.
     &--add {
-      color: $success;
+      color: color-mix(in srgb, $success calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
 
       &:hover {
-        background-color: color-mix(in srgb, $success 10%, white);
-        border-color: color-mix(in srgb, $success 28%, white);
+        background-color: color-mix(in srgb, $success 10%, var(--drs-tint-base));
+        border-color: color-mix(in srgb, $success 28%, var(--drs-tint-base));
       }
     }
   }

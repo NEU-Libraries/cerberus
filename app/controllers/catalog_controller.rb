@@ -19,6 +19,10 @@ class CatalogController < ApplicationController
     # header has to be reachable from here to appear at all.
     config.header_component = Cerberus::HeaderComponent
 
+    # The palette and its contrast tokens are tuned for a light ground only,
+    # so Bootstrap's dark theme must never switch on from the OS setting.
+    config.dark_mode_support = false
+
     # Facet panels are cards here, not Bootstrap accordion items — see the
     # Blacklight::Facets::FieldComponent template override.
     config.index.facet_group_component = Cerberus::FacetGroupComponent

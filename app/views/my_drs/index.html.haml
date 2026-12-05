@@ -44,7 +44,7 @@
   -# section icon is the quiet accent distinguishing it from the personal
   -# workspace tier.
   .col-lg-6
-    .my-drs-card.bg-white.border.rounded-3.h-100.overflow-hidden.shadow-sm
+    .my-drs-card.bg-body.border.rounded-3.h-100.overflow-hidden.shadow-sm
       .my-drs-card__head.p-3
         %h5.mb-1
           %i.fa-solid.fa-graduation-cap.text-success.me-2{ 'aria-hidden' => 'true' }
@@ -81,7 +81,7 @@
   -# strip, gray border, subtle shadow. No rail — the neutral archive icon is
   -# enough to mark the personal (non-promoted) tier.
   .col-lg-6
-    .my-drs-card.bg-white.border.rounded-3.h-100.overflow-hidden.shadow-sm.d-flex.flex-column
+    .my-drs-card.bg-body.border.rounded-3.h-100.overflow-hidden.shadow-sm.d-flex.flex-column
       .my-drs-card__head.p-3
         %h5.mb-1
           %i.fa-solid.fa-box-archive.text-secondary.me-2{ 'aria-hidden' => 'true' }
@@ -134,3 +134,6 @@
 - if effective_user&.member_of?(Permissions::API_GROUP) && !impersonating?
   .mt-4
     = render 'programmatic_access', token: nil, notice: nil
+
+.mt-4
+  = render 'appearance'

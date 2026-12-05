@@ -1,0 +1,16 @@
+-# Turbo off: a Turbo visit swaps only <body>, and the theme sits on <html>.
+%section#appearance.my-drs-card.bg-body.border.rounded-3.overflow-hidden.shadow-sm{ 'aria-labelledby' => 'appearance-heading' }
+  .my-drs-card__head.p-3
+    %h5#appearance-heading.mb-1
+      %i.fa-solid.fa-circle-half-stroke.text-secondary.me-2{ 'aria-hidden' => 'true' }
+      Appearance
+    %p.small.text-muted.mb-0
+      How the DRS looks in this browser while you are signed in.
+  .p-3
+    = form_with url: appearance_path, method: :patch, data: { controller: 'auto-submit', turbo: false } do
+      .form-check.form-switch.mb-0
+        %input#dark_theme.form-check-input{ type: 'checkbox', role: 'switch', name: 'theme', value: ColorTheme::DARK,
+          checked: dark_theme?, data: { action: 'change->auto-submit#submit' } }
+        %label.form-check-label{ for: 'dark_theme' } Dark theme
+      %noscript
+        = submit_tag 'Save', class: 'btn btn-sm btn-success mt-2'

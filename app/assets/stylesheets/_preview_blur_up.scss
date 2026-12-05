@@ -41,7 +41,7 @@
   // A picture that failed keeps its frame and shows works/_icon's icon. The
   // !important beats the placeholder in the <img>'s inline style.
   &[data-blur-up="failed"] > img {
-    background: $white !important;
+    background: var(--drs-white) !important;
   }
 
   &__icon {

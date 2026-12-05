@@ -4,16 +4,17 @@
 // tabular-nums throughout. The aside zone is deliberately NEUTRAL (dashed
 // gray, not red): set aside ≠ deleted.
 
-$sets-direct: darken($green, 12%); // teal-green, legible as text on tint
-$sets-direct-soft: #e3f3ef;
-$sets-via-soft: #e6eef6;
+// Teal-green, legible as text on its tint. The values are in _theme.scss.
+$sets-direct: var(--drs-sets-direct);
+$sets-direct-soft: var(--drs-sets-direct-soft);
+$sets-via-soft: var(--drs-sets-via-soft);
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
 .recipe-line {
-  color: $gray-700;
+  color: var(--drs-gray-700);
 }
 
 .set-defn {
@@ -21,7 +22,7 @@ $sets-via-soft: #e6eef6;
     font-size: 0.72rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-weight: 700;
   }
 
@@ -30,9 +31,9 @@ $sets-via-soft: #e6eef6;
     align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 0.7rem;
-    border: 1px solid $gray-300;
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.4rem;
-    background: $white;
+    background: var(--drs-white);
     margin-bottom: 0.4rem;
 
     // Remove affordance as an end-of-input cap (the permissions/keywords
@@ -54,11 +55,11 @@ $sets-via-soft: #e6eef6;
     .ic {
       width: 1.4rem;
       text-align: center;
-      color: $blue;
+      color: var(--drs-blue-text);
     }
 
     &.is-item .ic {
-      color: $sets-direct;
+      color: color-mix(in srgb, $sets-direct calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
 
     .nm {
@@ -67,25 +68,25 @@ $sets-via-soft: #e6eef6;
     }
 
     .ct {
-      color: $gray-600;
+      color: var(--drs-gray-600);
       font-size: 0.85rem;
       white-space: nowrap;
 
       .of {
-        color: $text-subtle;
+        color: var(--drs-text-subtle);
       }
 
       // the divergence is the signal: "X of Y" only appears with holes
       &.has-holes {
-        color: $blue;
+        color: var(--drs-blue-text);
         font-weight: 600;
       }
     }
   }
 
   .aside-zone {
-    background: $gray-100;
-    border: 1px dashed $gray-400;
+    background: var(--drs-gray-100);
+    border: 1px dashed var(--drs-gray-400);
     border-radius: 0.5rem;
 
     .aside-item {
@@ -93,7 +94,7 @@ $sets-via-soft: #e6eef6;
       align-items: center;
       gap: 0.55rem;
       padding: 0.4rem 0.2rem;
-      border-bottom: 1px solid $gray-200;
+      border-bottom: 1px solid var(--drs-gray-200);
       font-size: 0.92rem;
 
       &:last-of-type {
@@ -101,7 +102,7 @@ $sets-via-soft: #e6eef6;
       }
 
       .src {
-        color: $gray-600;
+        color: var(--drs-gray-600);
         font-size: 0.82rem;
         white-space: nowrap;
       }
@@ -122,18 +123,18 @@ $sets-via-soft: #e6eef6;
 
   &.prov-via {
     background: $sets-via-soft;
-    color: $blue;
+    color: var(--drs-blue-text);
   }
 
   &.prov-direct {
     background: $sets-direct-soft;
-    color: $sets-direct;
+    color: color-mix(in srgb, $sets-direct calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
   }
 }
 
 .note-band {
   background: $sets-via-soft;
-  border: 1px solid #cfe0f0;
+  border: 1px solid var(--drs-sets-via-edge);
   border-radius: 0.4rem;
 }
 
@@ -165,7 +166,7 @@ $sets-via-soft: #e6eef6;
     }
 
     .meta {
-      color: $gray-700;
+      color: var(--drs-gray-700);
       font-size: 0.9rem;
     }
   }
@@ -174,7 +175,7 @@ $sets-via-soft: #e6eef6;
 .nuid {
   font-family: var(--bs-font-monospace);
   font-size: 0.8rem;
-  color: $gray-600;
+  color: var(--drs-gray-600);
 }
 
 // the set-aside teaching toast
@@ -232,9 +233,9 @@ $sets-via-soft: #e6eef6;
     width: 100%;
     text-align: left;
     padding: 0.55rem 0.7rem;
-    border: 1px solid $gray-300;
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.4rem;
-    background: $white;
+    background: var(--drs-white);
     margin-bottom: 0.4rem;
     font-size: 0.9rem;
 
@@ -250,12 +251,12 @@ $sets-via-soft: #e6eef6;
     .state {
       display: block;
       font-size: 0.78rem;
-      color: $gray-600;
+      color: var(--drs-gray-600);
     }
 
     &.is-noop {
-      color: $gray-700;
-      background: $gray-100;
+      color: var(--drs-gray-700);
+      background: var(--drs-gray-100);
     }
   }
 
@@ -317,9 +318,9 @@ $sets-via-soft: #e6eef6;
 // .inbox-typeahead__nuid monospace/tabular treatment.
 .set-grant-chip {
   padding: 0.2rem 0.3rem 0.2rem 0.6rem;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 999px;
-  background: $gray-100;
+  background: var(--drs-gray-100);
   font-size: 0.85rem;
 
   .btn-close {

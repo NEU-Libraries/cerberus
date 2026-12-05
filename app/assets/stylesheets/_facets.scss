@@ -77,14 +77,14 @@
   // different state" without competing with the page surface. Kept as a
   // custom property so the value has one name, and applied to the header
   // below — nothing in the framework consumes it for a card.
-  --bl-facet-active-bg: #{color-mix(in srgb, $success 12%, $white)};
+  --bl-facet-active-bg: #{color-mix(in srgb, $success 12%, var(--drs-tint-base))};
 
   // The 1px card border carries more saturation than the header
   // bg because thin strokes need more chroma to register. 35%
   // $success on white lands on a soft teal-gray that pairs with
   // the gray-300 borders on neighbouring inactive cards instead
   // of standing apart from them.
-  border-color: color-mix(in srgb, $success 35%, $white);
+  border-color: color-mix(in srgb, $success 35%, var(--drs-tint-base));
 
   .card-header {
     background-color: var(--bl-facet-active-bg);
@@ -104,12 +104,12 @@
   // painting it red full-time. The SVG glyph fills with
   // currentColor, so colouring the <a> propagates to the ×.
   .facet-label .remove {
-    color: $gray-500;
+    color: var(--drs-gray-500);
 
     &:hover,
     &:focus,
     &:focus-visible {
-      color: $danger;
+      color: color-mix(in srgb, $danger calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     }
   }
 }

@@ -96,4 +96,57 @@ RSpec.describe 'colour contrast' do
       expect(contrast(token('danger'), WHITE)).to be >= 4.5
     end
   end
+
+  # The dark theme carries the same coupled system, on its own tokens.
+  describe 'the dark theme' do
+    let(:dark_link) { token('dark-link-blue') }
+    let(:dark_well) { token('dark-well-bg') }
+    let(:dark_text) { token('dark-gray-900') }
+
+    %w[dark-white dark-gray-100 dark-well-bg].each do |surface|
+      it "clears 4.5:1 for the link on $#{surface}" do
+        expect(contrast(dark_link, token(surface))).to be >= 4.5
+      end
+
+      it "clears 4.5:1 for $dark-blue-text on $#{surface}" do
+        expect(contrast(token('dark-blue-text'), token(surface))).to be >= 4.5
+      end
+
+      it "clears 4.5:1 for $dark-text-subtle on $#{surface}" do
+        expect(contrast(token('dark-text-subtle'), token(surface))).to be >= 4.5
+      end
+    end
+
+    it 'clears 3:1 for the link against body text' do
+      expect(contrast(dark_link, dark_text)).to be >= 3.0
+    end
+
+    # The well reads as a panel only by being lighter than the card it sits in.
+    it 'keeps the .well fill lighter than the card surface' do
+      expect(luminance(dark_well)).to be > luminance(token('dark-white'))
+    end
+
+    it 'keeps the footer navy under body text at 4.5:1' do
+      expect(contrast(token('dark-slate'), dark_text)).to be >= 4.5
+    end
+
+    describe 'the tonal buttons' do
+      def tonal(tone)
+        block = colors_scss[/^\s*#{tone}:\s*\(([^)]*)\)/, 1] or raise "no #{tone} in $dark-tonal"
+        block.scan(/(\w+):\s*(#\h{6})/).to_h
+      end
+
+      %w[primary secondary danger success].each do |tone|
+        it "#{tone} has a label that clears 4.5:1 on its fill" do
+          expect(contrast(tonal(tone)['text'], tonal(tone)['fill'])).to be >= 4.5
+        end
+
+        it "#{tone} has an edge that clears 3:1 on the ground and the card" do
+          %w[dark-gray-100 dark-white].each do |surface|
+            expect(contrast(tonal(tone)['border'], token(surface))).to be >= 3.0
+          end
+        end
+      end
+    end
+  end
 end

@@ -12,7 +12,7 @@
 // Hover and active fill solid, as the outline buttons they replace did.
 // Secondary is slate rather than $secondary grey; see its rule below.
 
-@mixin tonal-button($tone, $text: $tone, $tint: 10%) {
+@mixin tonal-button($tone, $text: $tone, $tint: 10%, $dark: null) {
   $fill: mix($tone, $white, $tint);
 
   @include button-variant(
@@ -29,17 +29,31 @@
     $disabled-border:     $tone,
     $disabled-color:      $text
   );
+
+  // The light fill and label compile to fixed colours, so the dark theme
+  // replaces them. Hover and active stay the solid tone with a white label.
+  @if $dark {
+    [data-bs-theme="dark"] & {
+      --#{$prefix}btn-bg: #{map-get($dark, fill)};
+      --#{$prefix}btn-border-color: #{map-get($dark, border)};
+      --#{$prefix}btn-color: #{map-get($dark, text)};
+      --#{$prefix}btn-disabled-bg: #{map-get($dark, fill)};
+      --#{$prefix}btn-disabled-border-color: #{map-get($dark, border)};
+      --#{$prefix}btn-disabled-color: #{map-get($dark, text)};
+    }
+  }
 }
 
-.btn-tonal-primary   { @include tonal-button($primary); }
+.btn-tonal-primary   { @include tonal-button($primary, $dark: map-get($dark-tonal, primary)); }
 // Muted slate, not grey: a dark grey border outweighed the blue primary
 // beside it. Lightened from the footer navy so it sits behind blue (4.5:1
 // edge against white, to blue's 5.9:1) while keeping 3:1 on both surfaces.
-.btn-tonal-secondary { @include tonal-button(tint-color($slate, 20%), $text: tint-color($slate, 5%)); }
-.btn-tonal-danger    { @include tonal-button($danger, $text: shade-color($danger, 25%)); }
+.btn-tonal-secondary { @include tonal-button(tint-color($slate, 20%), $text: tint-color($slate, 5%),
+                                                     $dark: map-get($dark-tonal, secondary)); }
+.btn-tonal-danger    { @include tonal-button($danger, $text: shade-color($danger, 25%), $dark: map-get($dark-tonal, danger)); }
 
 .btn-tonal-success {
-  @include tonal-button($success, $text: shade-color($success, 25%));
+  @include tonal-button($success, $text: shade-color($success, 25%), $dark: map-get($dark-tonal, success));
 
   // Used disabled as a status chip ("In queue"), not an unavailable action,
   // so it keeps full strength rather than Bootstrap's faded 65%.

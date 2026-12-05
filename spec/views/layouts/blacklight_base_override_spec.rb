@@ -27,6 +27,10 @@ RSpec.describe 'layouts/blacklight/base override' do
       .to eq(normalise(gems, stylesheets: 'stylesheet_link_tag "application"'))
   end
 
+  it 'leaves the dark theme off, so the layout never sets data-bs-theme' do
+    expect(CatalogController.blacklight_config.dark_mode_support).to be(false)
+  end
+
   it 'gates the CSRF meta tag on a signed-in user' do
     layout = Rails.root.join('app/views/layouts/blacklight/base.html.erb').read
 

@@ -14,4 +14,12 @@ module BlacklightHelper
 
     super
   end
+
+  # The theme has to be on <html> as the server sends it: set by a script, the
+  # page would paint light first and then flash dark. See docs/dark-mode.md.
+  def html_tag_attributes
+    return super unless dark_theme?
+
+    super.merge('data-bs-theme': ColorTheme::DARK)
+  end
 end

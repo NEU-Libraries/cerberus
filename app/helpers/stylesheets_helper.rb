@@ -43,9 +43,13 @@ module StylesheetsHelper
   # Turbo compares tracked <head> elements by their exact HTML. The deferred
   # links change their own media attribute once loaded, so the reload signature
   # lives on this meta tag, which never changes.
+  # The theme is tracked as well: it sits on <html>, which a Turbo visit keeps,
+  # so a visit that crosses a theme change, such as signing out, must reload.
   def layout_stylesheet_tags
-    signature = tag.meta(name: 'layout-stylesheets', content: layout_stylesheet_paths.join(' '),
-                         data: { turbo_track: 'reload' })
+    signature = safe_join([tag.meta(name: 'layout-stylesheets', content: layout_stylesheet_paths.join(' '),
+                                    data: { turbo_track: 'reload' }),
+                           tag.meta(name: 'color-theme', content: dark_theme? ? ColorTheme::DARK : 'light',
+                                    data: { turbo_track: 'reload' })], "\n")
     return signature if turbo_request?
 
     safe_join([signature, "\n", '<!-- layout-stylesheets -->'.html_safe,

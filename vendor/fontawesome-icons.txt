@@ -30,6 +30,7 @@ fa-circle
 fa-circle-check
 fa-circle-dot
 fa-circle-exclamation
+fa-circle-half-stroke
 fa-circle-info
 fa-circle-plus
 fa-circle-question

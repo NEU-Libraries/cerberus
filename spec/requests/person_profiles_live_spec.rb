@@ -25,10 +25,7 @@ RSpec.describe 'Editing your own profile against Atlas', type: :request do
 
   before { sign_in staff }
 
-  it 'links the header to the profile and saves a new bio' do
-    get root_path
-    expect(response.body).to include(%(href="#{person_path(@person['id'])}"))
-
+  it 'saves a new bio' do
     patch person_path(@person['id']), params: { person: { display_name: @original['display_name'],
                                                           bio: 'Edited by its owner.', orcid: '' } }
 

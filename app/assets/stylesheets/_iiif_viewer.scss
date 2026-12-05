@@ -9,7 +9,7 @@
   // Sized for the show page's left column (the static thumbnail's slot).
   height: 60vh;
   min-height: 380px;
-  border: 1px solid $gray-300;
+  border: 1px solid var(--drs-gray-300);
   border-radius: 0.4rem;
   overflow: hidden;
   margin-bottom: 1rem;

@@ -28,7 +28,7 @@
   // never washes out on hover, and quiet the cursor so it doesn't
   // mis-telegraph interactivity.
   .constraint-value.btn {
-    background-color: $white;
+    background-color: var(--drs-white);
     border-color: var(--bs-border-color-translucent);
     color: var(--bs-body-color);
     cursor: default;
@@ -37,7 +37,7 @@
     &:focus,
     &:focus-visible,
     &:active {
-      background-color: $white;
+      background-color: var(--drs-white);
       border-color: var(--bs-border-color-translucent);
       color: var(--bs-body-color);
       box-shadow: none;
@@ -49,7 +49,7 @@
   // institutional danger tone, restoring the chromatic cue Blacklight
   // originally provided before our white-bg override muted it.
   .remove.btn {
-    background-color: $white;
+    background-color: var(--drs-white);
     border-color: var(--bs-border-color-translucent);
     color: var(--bs-body-color);
 

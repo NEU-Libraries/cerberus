@@ -43,9 +43,9 @@ $ledger-tone-digest:   #54687a;
   tbody td {
     padding: 0.55rem 0.85rem;
     vertical-align: top;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     border: 0;
-    border-bottom: 1px solid $gray-200;
+    border-bottom: 1px solid var(--drs-gray-200);
     background-color: transparent; // let the rail's ::before show through
   }
   tbody tr:last-child td { border-bottom: 0; }
@@ -71,7 +71,7 @@ $ledger-tone-digest:   #54687a;
   // Subtle warm hover, as on the audit table: a reading aid across a dense
   // list, not a promise that the row is clickable. Neither tab has a
   // clickable row — every action is an explicit link inside a cell.
-  tbody tr:hover td { background-color: #fbf9f4; }
+  tbody tr:hover td { background-color: var(--drs-row-hover); }
 }
 
 .ledger-row {
@@ -101,16 +101,16 @@ $ledger-tone-digest:   #54687a;
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--ledger-tone, #{$gray-700});
-  background-color: color-mix(in srgb, var(--ledger-tone, #{$gray-700}) 12%, white);
-  border: 1px solid color-mix(in srgb, var(--ledger-tone, #{$gray-700}) 28%, white);
+  color: color-mix(in srgb, var(--ledger-tone, var(--drs-gray-700)) calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
+  background-color: color-mix(in srgb, var(--ledger-tone, var(--drs-gray-700)) 12%, var(--drs-tint-base));
+  border: 1px solid color-mix(in srgb, var(--ledger-tone, var(--drs-gray-700)) 28%, var(--drs-tint-base));
 
   .fa-solid { font-size: 0.85em; }
 }
 
 .ledger-subject {
   font-weight: 600;
-  color: $gray-800;
+  color: var(--drs-gray-800);
   overflow-wrap: anywhere;
 }
 
@@ -121,18 +121,18 @@ $ledger-tone-digest:   #54687a;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   font-weight: 600;
-  color: $text-subtle;
+  color: var(--drs-text-subtle);
 }
 
 .ledger-detail {
   font-size: 0.83rem;
-  color: $gray-600;
+  color: var(--drs-gray-600);
   margin-top: 0.15rem;
 }
 
 .ledger-refused {
   font-weight: 600;
-  color: $ledger-tone-attention;
+  color: color-mix(in srgb, $ledger-tone-attention calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
   margin-right: 0.3rem;
 }
 
@@ -140,7 +140,7 @@ $ledger-tone-digest:   #54687a;
   display: inline-block;
   margin-top: 0.2rem;
   font-size: 0.78rem;
-  color: $text-subtle;
+  color: var(--drs-text-subtle);
   font-style: italic;
 }
 
@@ -153,7 +153,7 @@ $ledger-tone-digest:   #54687a;
 
 .ledger-age {
   font-size: 0.82rem;
-  color: $gray-600;
+  color: var(--drs-gray-600);
   font-variant-numeric: tabular-nums;
 }
 
@@ -170,9 +170,9 @@ $ledger-tone-digest:   #54687a;
   font-size: 0.78rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: $ledger-tone-digest;
-  background-color: color-mix(in srgb, #{$ledger-tone-digest} 10%, white);
-  border: 1px solid color-mix(in srgb, #{$ledger-tone-digest} 26%, white);
+  color: color-mix(in srgb, $ledger-tone-digest calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
+  background-color: color-mix(in srgb, #{$ledger-tone-digest} 10%, var(--drs-tint-base));
+  border: 1px solid color-mix(in srgb, #{$ledger-tone-digest} 26%, var(--drs-tint-base));
 
   .fa-solid { font-size: 0.85em; }
 
@@ -197,8 +197,8 @@ $ledger-tone-digest:   #54687a;
 // ---------------------------------------------------------------------
 .ledger-digest {
   padding: 1rem 1.25rem 1.25rem;
-  background-color: #fbfcfd;
-  border-top: 1px solid $gray-300;
+  background-color: var(--drs-row-alt);
+  border-top: 1px solid var(--drs-gray-300);
 
   &__rule {
     display: flex;
@@ -213,7 +213,7 @@ $ledger-tone-digest:   #54687a;
       content: "";
       flex: 1;
       height: 1px;
-      background-color: $gray-300;
+      background-color: var(--drs-gray-300);
     }
   }
 
@@ -222,7 +222,7 @@ $ledger-tone-digest:   #54687a;
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-weight: 700;
-    color: $ledger-tone-digest;
+    color: color-mix(in srgb, $ledger-tone-digest calc(100% * var(--drs-shade-keep)), var(--drs-shade-base));
     font-variant-numeric: tabular-nums;
   }
 
@@ -238,13 +238,13 @@ $ledger-tone-digest:   #54687a;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 700;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
   }
 
   &__count-value {
     margin: 0;
     font-size: 0.86rem;
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-variant-numeric: tabular-nums;
   }
 
@@ -253,14 +253,14 @@ $ledger-tone-digest:   #54687a;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 700;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     margin-bottom: 0.5rem;
   }
 
   &__group {
     margin-bottom: 0.7rem;
     padding-left: 0.75rem;
-    border-left: 2px solid $gray-300;
+    border-left: 2px solid var(--drs-gray-300);
 
     &--refused { border-left-color: $ledger-tone-attention; }
   }
@@ -269,7 +269,7 @@ $ledger-tone-digest:   #54687a;
     display: block;
     font-size: 0.78rem;
     font-weight: 600;
-    color: $gray-700;
+    color: var(--drs-gray-700);
   }
 
   &__items {
@@ -288,12 +288,12 @@ $ledger-tone-digest:   #54687a;
   }
 
   &__item-title {
-    color: $gray-800;
+    color: var(--drs-gray-800);
     overflow-wrap: anywhere;
   }
 
   &__reason {
-    color: $gray-600;
+    color: var(--drs-gray-600);
     font-style: italic;
   }
 

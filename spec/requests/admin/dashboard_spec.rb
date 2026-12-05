@@ -119,6 +119,17 @@ RSpec.describe 'Admin::Dashboard', type: :request do
       expect(response.body).not_to include('Delegated admin access', 'Admin-only')
     end
 
+    it 'lists the cards alphabetically by title, for an admin and a delegate alike' do
+      [admin_user, delegate_user].each do |user|
+        sign_in user
+        get '/admin'
+        titles = response.parsed_body.css('.admin-action-card__title').map { |t| t.text.strip }
+
+        expect(titles).not_to be_empty
+        expect(titles).to eq(titles.sort_by(&:downcase))
+      end
+    end
+
     # Only an admin can purge, so only an admin's card offers it.
     it 'offers permanent deletion on the Suppressed items card to an admin only' do
       sign_in admin_user

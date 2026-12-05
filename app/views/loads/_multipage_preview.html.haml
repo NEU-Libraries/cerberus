@@ -87,14 +87,14 @@
         .row.g-3.mt-2
           .col-lg-6
             %span.load-report-overview__label MODS XML
-            %pre.border.border-1.rounded-3.bg-light.p-3.small.mt-1.mb-0{style: 'max-height: 26rem; overflow: auto;'}= preview.mods_xml
+            %pre.border.border-1.rounded-3.bg-body-tertiary.p-3.small.mt-1.mb-0{style: 'max-height: 26rem; overflow: auto;'}= preview.mods_xml
           .col-lg-6
             %span.load-report-overview__label Display metadata
             - if preview.decorated_html.present?
-              .border.border-1.rounded-3.bg-white.p-3.mt-1.mb-0{style: 'max-height: 26rem; overflow: auto;'}
+              .border.border-1.rounded-3.bg-body.p-3.mt-1.mb-0{style: 'max-height: 26rem; overflow: auto;'}
                 = preview.decorated_html.html_safe
             - else
-              .border.border-1.rounded-3.bg-light.p-3.mt-1.mb-0.text-muted.small
+              .border.border-1.rounded-3.bg-body-tertiary.p-3.mt-1.mb-0.text-muted.small
                 %i.fa-solid.fa-eye-slash.me-1{'aria-hidden' => 'true'}
                 The rendered view appears once the MODS validates.
 

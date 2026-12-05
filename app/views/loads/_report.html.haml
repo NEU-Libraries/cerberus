@@ -31,17 +31,19 @@
           %span.load-report-overview__label Duration
           %span.load-report-overview__value= load_report_duration(load_report)
 
-        - if load_report.in_progress? && load_report.total_ingests.positive?
-          .load-report-progress{role: 'group', 'aria-label' => 'Ingest progress'}
-            .load-report-progress__head
-              %span.load-report-progress__label
-                %i.fa-solid.fa-arrows-rotate.fa-spin{'aria-hidden' => 'true'}
-                Processing
-              %span.load-report-progress__count
-                = load_report.processed_ingests
-                %span.load-report-progress__total= "of #{load_report.total_ingests}"
-            .load-report-progress__track{role: 'progressbar', 'aria-valuenow' => load_report.processed_ingests, 'aria-valuemin' => 0, 'aria-valuemax' => load_report.total_ingests}
-              .load-report-progress__fill{style: "width: #{load_report.progress_percent}%"}
+      -# Its own row under the meta grid, spanning the card, so it reads as the
+      -# next stage of the upload bar that came before it.
+      - if load_report.in_progress? && load_report.total_ingests.positive?
+        .load-report-progress{role: 'group', 'aria-label' => 'Ingest progress'}
+          .load-report-progress__head
+            %span.load-report-progress__label
+              %i.fa-solid.fa-arrows-rotate.fa-spin{'aria-hidden' => 'true'}
+              Processing
+            %span.load-report-progress__count
+              = load_report.processed_ingests
+              %span.load-report-progress__total= "of #{load_report.total_ingests}"
+          .progress{role: 'progressbar', 'aria-valuenow' => load_report.processed_ingests, 'aria-valuemin' => 0, 'aria-valuemax' => load_report.total_ingests}
+            .progress-bar{style: "width: #{load_report.progress_percent}%"}
 
       -# Each tile is a toggle in one GET form. The active tile and Total submit no
       -# status, which is what clears the filter, and no page, which returns to

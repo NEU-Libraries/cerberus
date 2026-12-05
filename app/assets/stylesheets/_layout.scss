@@ -27,7 +27,7 @@
 
   &::after {
     #{$edge}: calc(-2 * #{$arrow} + 1px);
-    border-#{$toward}-color: $white;
+    border-#{$toward}-color: var(--drs-white);
   }
 }
 
@@ -35,7 +35,7 @@
 // the toggle's centre line from the menu's right edge, and `$fill` the menu's
 // own background, so the arrow joins it without a seam. The caller widens the
 // dropdown spacer to leave the gap the arrow sits in. Used by the user menu.
-@mixin menu-top-arrow($right, $fill: $white) {
+@mixin menu-top-arrow($right, $fill: var(--drs-white)) {
   $arrow: 0.5rem;
 
   &::before,
@@ -68,11 +68,11 @@
 // Secondary text that has to stay legible on tinted fills, where Bootstrap's
 // .text-black-50 and .text-muted fall below 4.5:1.
 .text-subtle {
-  color: $text-subtle;
+  color: var(--drs-text-subtle);
 }
 
 body {
-  background-color: $gray-100;
+  background-color: var(--drs-gray-100);
   height:100vh;
   margin:0;
   display:flex;
@@ -103,13 +103,13 @@ body {
   h3 {
     font-size: 0.95rem;
     font-weight: 600;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     margin-bottom: 0.5rem;
   }
 }
 
 .well {
-  background-color: $well-bg;
+  background-color: var(--drs-well-bg);
 }
 
 // A container's abstract, rendered as the paragraphs its author typed (see
@@ -124,7 +124,7 @@ body {
 }
 
 a:not(.btn, .dropdown-item, .navbar-brand, .nav-link) {
-  color: $link-blue;
+  color: var(--drs-link-blue);
 
   &:link {
     text-decoration: none;
@@ -163,14 +163,14 @@ textarea {
   padding-top: 0;
   padding-bottom: 0;
   font-size: inherit;
-  color: $link-blue;
+  color: var(--drs-link-blue);
   text-decoration: none;
   vertical-align: baseline;
 
   &:hover,
   &:focus,
   &:active {
-    color: $link-blue;
+    color: var(--drs-link-blue);
     text-decoration: none;
   }
 }
@@ -271,7 +271,7 @@ textarea {
   @include media-breakpoint-up(md) {
     .user-menu .dropdown-menu {
       --bs-dropdown-spacer: 0.625rem;
-      @include menu-top-arrow(0.875rem, $light);
+      @include menu-top-arrow(0.875rem, var(--drs-gray-100));
     }
   }
 }
@@ -300,7 +300,7 @@ textarea {
 // Generic chrome; pair with Bootstrap margin utilities (e.g. .my-3).
 .section-divider {
   border: 0;
-  border-top: 1px solid $gray-300;
+  border-top: 1px solid var(--drs-gray-300);
   opacity: 1;
   margin-top: 0;
   margin-bottom: 0.5rem;
@@ -315,7 +315,7 @@ textarea {
 }
 
 .footer {
-  background-color: $slate;
+  background-color: var(--drs-slate);
   color: $light;
 
   .logo {
@@ -382,7 +382,7 @@ textarea {
     vertical-align: baseline;
 
     &:focus-visible {
-      outline: 2px solid $link-blue;
+      outline: 2px solid var(--drs-link-blue);
       outline-offset: 2px;
       border-radius: 0.2rem;
     }
@@ -395,23 +395,23 @@ textarea {
 }
 
 .dropdown-menu.show{
-  background-color: $light;
+  background-color: var(--drs-gray-100);
 
   a:hover {
     &:not(.active) {
-      background-color: $light;
+      background-color: var(--drs-gray-100);
       color: $cyan;
     }
   }
 
   a:active {
-    color: $dark;
+    color: var(--drs-gray-800);
   }
 }
 
 .dropdown-item.active, .dropdown-item:active {
-  background-color: $light;
-  color: $dark;
+  background-color: var(--drs-gray-100);
+  color: var(--drs-gray-800);
   font-weight: bold;
 }
 
@@ -424,16 +424,16 @@ textarea {
 .add-control,
 .sidebar-display-controls {
   .dropdown-menu.show {
-    background-color: $white;
+    background-color: var(--drs-white);
 
     .dropdown-item.active,
     .dropdown-item:active {
-      background-color: $white;
+      background-color: var(--drs-white);
     }
 
     a:hover:not(.active) {
-      background-color: $white;
-      color: $link-blue;
+      background-color: var(--drs-white);
+      color: var(--drs-link-blue);
     }
   }
 }
@@ -453,24 +453,41 @@ textarea {
   color: #666;
 }
 
+// The dark theme's editor, Ace's GitHub Dark. On its own #24292e its comments
+// read at 4.02:1; on the card surface they clear 4.5:1, and the editor sits
+// flush with the card around it. Its gutter keeps #24292e, where the numbers
+// need the subtle text colour. Its navy active line drops comments to 3.35:1,
+// and the row hover tone to 4.11:1, so it takes the zebra row tone.
+.ace_editor.ace-github-dark {
+  background-color: var(--drs-white);
+
+  .ace_gutter {
+    color: var(--drs-text-subtle);
+  }
+
+  .ace_marker-layer .ace_active-line {
+    background: var(--drs-row-alt);
+  }
+}
+
 .btn-close {
   color: transparent !important;
   @extend .float-end;
 }
 
 ol.breadcrumb {
-  background-color: #f0f0f0;
+  background-color: var(--drs-breadcrumb-bg);
   @extend .rounded-3;
   @extend .p-3;
 }
 
 .breadcrumb a {
-  color: $gray-800;
+  color: var(--drs-gray-800);
 }
 
 .breadcrumb-item.active {
   font-weight: 600;
-  color: $gray-800;
+  color: var(--drs-gray-800);
 }
 
 // Bootstrap paints the active tab, and the bottom edge it lays over the tab
@@ -478,13 +495,13 @@ ol.breadcrumb {
 // both to the surface the tabs actually sit on.
 .nav-tabs {
   margin: 10px 0px 10px 0px;
-  --bs-nav-tabs-link-active-bg: #{$gray-100};
-  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) #{$gray-100};
+  --bs-nav-tabs-link-active-bg: var(--drs-gray-100);
+  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--drs-gray-100);
 }
 
 .admin-registry .nav-tabs {
-  --bs-nav-tabs-link-active-bg: #fff;
-  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) #fff;
+  --bs-nav-tabs-link-active-bg: var(--drs-white);
+  --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--drs-white);
 }
 
 .loading-state {

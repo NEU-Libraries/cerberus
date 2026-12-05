@@ -134,6 +134,13 @@ The axe audit in the browser lane checks contrast on every page it visits. The
 orange Cancel and the result type pill are recorded exceptions; see
 [`accessibility.md`](accessibility.md).
 
+### The dark theme
+
+Every colour has a dark value. Name the `--drs-*` custom property in a
+stylesheet, not the Sass variable, which compiles to the light colour in both
+themes. [`dark-mode.md`](dark-mode.md) lists the properties, the tint and label
+formulas, and the dark contrast rules.
+
 ## Typography and numerics
 
 Use Bootstrap's defaults for body text, and add no web fonts. For tabular data,
@@ -163,6 +170,7 @@ the page it opens show the same icon.
 | Health: of the system, or of one Work | `fa-heart-pulse` | The System health and Work health dashboard cards and pages, the grade chip on a Work's Health tab |
 | Fixity | `fa-fingerprint` | The Fixity dashboard card and report |
 | Why this result? | `fa-magnifying-glass-chart` | Each search result's action rail, for admins, and the dialog it opens. Not `fa-magnifying-glass`, which is search itself |
+| Appearance: the colour theme | `fa-circle-half-stroke` | The Appearance card on My DRS |
 | A genre | its `FeaturedContent::GENRES` icon | Its homepage gateway, its landing page heading and empty state |
 
 The genre icons are `fa-file-lines` (Research Publications),
@@ -292,6 +300,15 @@ Every form that uploads a file shows the measured bar from
 the form, near its submit button, and wire the form with
 `upload_progress_form_data`. [`uploads.md`](uploads.md) covers the wiring and
 the two ways a file is sent.
+
+The bar is Bootstrap's `.progress` at its default height, spanning the form. It
+is striped and moving while the server works, and red when an upload fails.
+`_upload_progress.scss` maps the controller's phase classes onto Bootstrap's,
+and gives the dark theme a fill that clears 3:1 against the track.
+
+A loader's ingest report draws the next stage the same way: a Bootstrap
+`.progress` in its own row under the report's meta grid, spanning the card.
+Draw any new progress bar like these two.
 
 ### A click that navigates or saves shows the progress cursor
 

@@ -1,6 +1,7 @@
 import ace from 'ace-builds';
 
 import { Controller } from '@hotwired/stimulus'
+import { aceTheme } from 'preview_controllers/ace_theme'
 
 // A read-only view of an XML document in the XML editor's own Ace panel: same
 // theme and mode, so staff scan MODS the way they read it in the editor. The
@@ -16,7 +17,7 @@ export default class extends Controller {
 
     this.editor = ace.edit(this.element, {
       mode: 'ace/mode/xml',
-      theme: 'ace/theme/eclipse',
+      theme: aceTheme(),
       value: xml,
       readOnly: true,
       highlightActiveLine: false,

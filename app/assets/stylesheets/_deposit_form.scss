@@ -11,16 +11,16 @@
 
 .deposit-form {
   &__panel {
-    background-color: $white;
-    border: 1px solid $gray-300;
+    background-color: var(--drs-white);
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.5rem;
     overflow: hidden;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
   }
 
   &__head {
-    background-color: #f6f8fa;
-    border-bottom: 1px solid $gray-300;
+    background-color: var(--drs-head-bg);
+    border-bottom: 1px solid var(--drs-gray-300);
     padding: 0.75rem 1rem;
     display: flex;
     justify-content: space-between;
@@ -31,14 +31,14 @@
 
   &__eyebrow {
     font-size: 0.7rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
   }
 
   &__title {
-    color: $gray-800;
+    color: var(--drs-gray-800);
     font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: 0.005em;
@@ -52,20 +52,20 @@
     font-size: 0.85rem;
 
     i {
-      color: $blue;
+      color: var(--drs-blue-text);
       font-size: 0.85em;
       position: relative;
       top: 1px;
     }
     &-label {
-      color: $text-subtle;
+      color: var(--drs-text-subtle);
       text-transform: uppercase;
       letter-spacing: 0.06em;
       font-size: 0.7rem;
       font-weight: 600;
     }
     &-title {
-      color: $gray-900;
+      color: var(--drs-gray-900);
       font-weight: 600;
     }
   }
@@ -91,7 +91,7 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.7rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 600;
@@ -105,7 +105,7 @@
     margin-top: 0.5rem;
     margin-bottom: 0;
     font-size: 0.78rem;
-    color: $gray-600;
+    color: var(--drs-gray-600);
   }
 
   // Card-radio: each option is a bordered tile; the selected tile
@@ -123,8 +123,8 @@
     align-items: flex-start;
     gap: 0.7rem;
     padding: 0.85rem 1rem;
-    background-color: $white;
-    border: 1px solid $gray-300;
+    background-color: var(--drs-white);
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.4rem;
     cursor: pointer;
     transition: border-color 0.12s ease, background-color 0.12s ease,
@@ -132,8 +132,8 @@
     margin: 0;
 
     &:hover {
-      border-color: $gray-500;
-      background-color: #fbf9f4;
+      border-color: var(--drs-gray-500);
+      background-color: var(--drs-row-hover);
     }
 
     // :has() is widely supported in evergreen browsers we target;
@@ -141,7 +141,7 @@
     // state without a JS controller.
     &:has(.deposit-form__radio-input:checked) {
       border-color: $blue;
-      background-color: color-mix(in srgb, #{$blue} 5%, white);
+      background-color: color-mix(in srgb, #{$blue} 5%, var(--drs-tint-base));
       box-shadow: inset 4px 0 0 $blue;
     }
   }
@@ -151,15 +151,15 @@
   // chrome: the fields cannot live inside it, since a select nested in a label
   // would toggle the checkbox on every click.
   &__promote {
-    background-color: $white;
-    border: 1px solid $gray-300;
+    background-color: var(--drs-white);
+    border: 1px solid var(--drs-gray-300);
     border-radius: 0.4rem;
     transition: border-color 0.12s ease, background-color 0.12s ease,
                 box-shadow 0.12s ease;
 
     &:has(.deposit-form__radio-input:checked) {
       border-color: $blue;
-      background-color: color-mix(in srgb, #{$blue} 5%, white);
+      background-color: color-mix(in srgb, #{$blue} 5%, var(--drs-tint-base));
       box-shadow: inset 4px 0 0 $blue;
     }
 
@@ -196,17 +196,17 @@
     align-items: center;
     gap: 0.45rem;
     font-weight: 600;
-    color: $gray-900;
+    color: var(--drs-gray-900);
     font-size: 0.92rem;
 
     i {
-      color: $gray-600;
+      color: var(--drs-gray-600);
       font-size: 0.92em;
     }
   }
 
   &__radio-desc {
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-size: 0.8rem;
     line-height: 1.45;
   }
@@ -227,11 +227,11 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    color: $text-subtle;
+    color: var(--drs-text-subtle);
     font-size: 0.82rem;
 
     i {
-      color: $gray-500;
+      color: var(--drs-gray-500);
       font-size: 0.85em;
     }
   }

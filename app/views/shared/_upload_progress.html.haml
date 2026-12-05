@@ -8,8 +8,8 @@
   .upload-progress__head
     %span.upload-progress__label{ 'aria-hidden' => 'true', data: { 'upload-progress-target' => 'label' } } Uploading
     %span.upload-progress__percent{ 'aria-hidden' => 'true', data: { 'upload-progress-target' => 'percent' } } 0%
-  .upload-progress__track
-    .upload-progress__fill{ style: 'width: 0%', data: { 'upload-progress-target' => 'fill' } }
+  .progress
+    .progress-bar{ style: 'width: 0%', data: { 'upload-progress-target' => 'fill' } }
   -# The icon sits outside the target, because the controller rewrites the
   -# note with textContent and would otherwise delete it.
   .upload-progress__note

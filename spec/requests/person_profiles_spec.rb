@@ -96,7 +96,7 @@ RSpec.describe 'Editing your own profile', type: :request do
       patch person_path('pp11aa22'), params: { person: fields.merge(display_name: ' Sue Williams ') }
       get root_path
 
-      expect(response.parsed_body.at_css(%(a[href="#{person_path('pp11aa22')}"])).text.strip).to eq('Sue Williams')
+      expect(response.parsed_body.at_css(%(a.user-menu-link[href="#{my_drs_path}"])).text.strip).to eq('Sue Williams')
     end
 
     it "leaves an admin's own header name alone when they save while acting as the person" do
@@ -141,23 +141,13 @@ RSpec.describe 'Editing your own profile', type: :request do
   end
 
   describe 'the header name' do
-    it "links to the person's own profile" do
+    it 'links to My DRS, not to the profile' do
       sign_in owner
 
       get root_path
 
-      expect(response.parsed_body.at_css(%(a[href="#{person_path('pp11aa22')}"])).text).to eq(owner.to_s)
-    end
-
-    it 'is plain text, looked up once per session, for someone with no Person' do
-      allow(AtlasRb::Person).to receive(:resolve).and_return([])
-      sign_in other
-
-      get root_path
-      get root_path
-
-      expect(AtlasRb::Person).to have_received(:resolve).once
-      expect(response.parsed_body.at_css('span.user-menu-name').text).to eq(other.to_s)
+      expect(response.parsed_body.at_css(%(a.user-menu-link[href="#{my_drs_path}"])).text).to eq(owner.to_s)
+      expect(response.parsed_body.at_css(%(a[href="#{person_path('pp11aa22')}"]))).to be_nil
     end
   end
 end

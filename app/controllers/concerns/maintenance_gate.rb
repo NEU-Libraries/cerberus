@@ -19,6 +19,7 @@ module MaintenanceGate
     devise/sessions#create
     devise/sessions#destroy
     accounts#switch
+    appearances#update
     download_queue#create
     download_queue#destroy
     download_queue#destroy_all
