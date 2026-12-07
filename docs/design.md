@@ -463,9 +463,10 @@ surface, start from the Audit History tab. It is a forensic ledger that sits
 beside Blacklight's search UI without looking like a different product.
 
 - `app/views/audit_events/_history.html.haml`: the card shell with a header
-  strip, a gated render, and partial dispatch.
-- `app/views/audit_events/_event_*.html.haml`: per-action partials that share
-  helper-rendered cells and vary only the action chip's class.
+  strip and a gated render.
+- `app/components/cerberus/audit_event_row_component.rb`: one row per event.
+  Its `MODIFIERS` map picks the row's tone class from the action, with a
+  generic fallback, and the cells come from the shared helpers.
 - `app/helpers/audit_events_helper.rb`: the formatting helpers (the timestamp
   split, the NUID chip, and the action table with a generic fallback for an
   unknown verb).

@@ -11,6 +11,7 @@ Source files:
 - `app/components/cerberus/registry_table_component.rb` and its template
 - `app/components/cerberus/empty_state_component.rb` and its template
 - `app/components/cerberus/chip_component.rb` and its template
+- `app/components/cerberus/audit_event_row_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -130,3 +131,25 @@ gap and needs more than a space.
 
 `finder_type_chip`, `ledger_kind_chip`, `message_group_chip` and
 `set_provenance_badge` render it, so their callers need not change.
+
+## The audit event row
+
+`Cerberus::AuditEventRowComponent` draws one row of the Audit History table.
+`audit_events/_history` renders every row in one call with
+`with_collection(events, resource_id:)`.
+
+The action picks the row's modifier class from `MODIFIERS`, and the modifier
+sets the rail and chip tone. An action missing from the map renders as
+`audit-event--generic`, with its name humanised as the label. A new action
+therefore needs one map entry for its own tone, plus its label and icon in
+`AuditEventsHelper`. Two actions may share a tone: `release_embargo` uses
+`update`'s, because it is recorded as a permissions change.
+
+The cells come from `AuditEventsHelper`, because the rights history page and
+the ledger use the timestamp, agent and actor helpers too. The Detail cell
+carries the change type and a payload summary, which is what makes a bare
+`update` readable. The View cell links a permissions row to the rights diff and
+a metadata row to the MODS diff, and is empty for a row with no snapshot.
+
+`spec/components/cerberus/audit_event_row_component_spec.rb` covers a row's
+content. The history's view spec covers only the shell around the rows.
