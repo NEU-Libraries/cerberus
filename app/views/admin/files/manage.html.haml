@@ -20,7 +20,7 @@
 - @blobs.each do |row|
   - asset = row[:asset]
   - versions = row[:versions]
-  = render Cerberus::RegistryCardComponent.new(icon: "#{file_type_icon(asset.mime_type)} me-1", title: asset.label.presence || asset[:use] || 'File',
+  = render Cerberus::RegistryCardComponent.new(icon: file_type_icon(asset.mime_type), title: asset.label.presence || asset[:use] || 'File',
                                            count: (pluralize(versions.size, 'version') if versions.any?)) do |card|
     - card.with_actions do
       - if asset[:size]
