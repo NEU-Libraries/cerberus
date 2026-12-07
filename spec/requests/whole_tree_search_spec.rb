@@ -58,6 +58,17 @@ RSpec.describe 'Whole-tree search', type: :request do
       expect(chip).to be_nil
     end
 
+    # An empty header's margins left a band of dead space above the results.
+    it 'draws no results header when nothing narrows the page' do
+      get collection_path(@collection.id)
+      expect(response.parsed_body.at_css('.search-results-header')).to be_nil
+    end
+
+    it 'draws the results header for a facet alone, to hold its chip' do
+      get collection_path(@collection.id, f: { type_ssim: ['Work'] })
+      expect(response.parsed_body.at_css('.search-results-header #appliedParams')).to be_present
+    end
+
     it 'lists the whole tree for an empty search, by title, under a chip' do
       get collection_path(@collection.id, q: '')
 

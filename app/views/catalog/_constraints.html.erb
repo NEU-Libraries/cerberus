@@ -1,3 +1,11 @@
+<%# The header holds nothing when the search has no constraints, and its
+    margins would still leave a band of dead space above the results. The
+    title shows only with a constraint, so the component's render? decides. %>
+<% constraints = Cerberus::ConstraintsComponent.new(
+     search_state: search_state, heading_classes: 'constraints-label visually-hidden',
+     whole_tree_label: whole_tree_label
+   ) %>
+<% if constraints.render? %>
 <div class="search-results-header d-flex align-items-baseline flex-wrap gap-4 mt-2 mb-2">
   <% if params[:q].present? || whole_tree_label %>
     <h1 class="search-results-header__title h4 mb-0 text-nowrap">
@@ -11,9 +19,7 @@
         assistive tech and taken out of the visual flow.
         Cerberus's subclass, named here rather than in the view config, adds
         the empty-search chip (whole_tree_label is nil everywhere else). %>
-    <%= render Cerberus::ConstraintsComponent.new(
-          search_state: search_state, heading_classes: 'constraints-label visually-hidden',
-          whole_tree_label: whole_tree_label
-        ) %>
+    <%= render constraints %>
   </div>
 </div>
+<% end %>
