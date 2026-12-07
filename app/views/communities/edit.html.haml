@@ -30,7 +30,7 @@
       = bootstrap_form_tag(url: community_path(params[:id]), method: :patch, multipart: true) do |f|
         .row
           .col-sm
-            = render 'shared/visibility_control', resource: 'community'
+            = render Cerberus::VisibilityControlComponent.new(resource: 'community', **visibility_state)
         %hr.section-divider.my-3
         = render Cerberus::GroupPermissionsComponent.new(resource: 'community', grants: @permissions, groups: @groups)
         %div

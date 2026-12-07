@@ -38,7 +38,7 @@
     %h4.pt-4.pb-2 Permissions
     .row
       .col-sm
-        = render 'shared/visibility_control', resource: 'work'
+        = render Cerberus::VisibilityControlComponent.new(resource: 'work', **visibility_state)
       .col-sm
         %h5.pb-2 Embargo Release Date
         %input.form-select.form-select-sm#embargo{name: "work[permissions][embargo]", type: "date", value: @embargo, min: @embargo_min}/

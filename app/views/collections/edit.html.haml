@@ -41,7 +41,7 @@
                            data: { "narrowing-confirm-target": "form" }) do |f|
         .row
           .col-sm
-            = render 'shared/visibility_control', resource: 'collection'
+            = render Cerberus::VisibilityControlComponent.new(resource: 'collection', **visibility_state)
         %hr.section-divider.my-3
         = render Cerberus::GroupPermissionsComponent.new(resource: 'collection', grants: @permissions, groups: @groups)
         %div

@@ -316,8 +316,8 @@ Order matters inside `new_form_permissions!`. The ceiling reads the
 destination's envelope, and `pretty_resource_permissions` then mutates that same
 envelope to strip the `public` sentinel. So the ceiling is settled first.
 
-`@narrowing_allowed` stays unset. That puts `_visibility_control` on its
-ordinary branch — see the `== false` test there. A resource that does not exist
+`@narrowing_allowed` stays unset. That puts `Cerberus::VisibilityControlComponent`
+on its ordinary branch — see the `== false` test in `locked_public?`. A resource that does not exist
 yet has nothing inside it to cascade to.
 
 `assign_destination_ceiling(destination_id)` is the create-form counterpart to

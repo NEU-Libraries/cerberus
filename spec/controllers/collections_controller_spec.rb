@@ -391,7 +391,7 @@ describe CollectionsController do
 
       # A brand-new Collection has nothing inside it, so the cascade warning the
       # edit tab carries must not appear — and leaving @narrowing_allowed unset
-      # is what keeps _visibility_control off its locked branch.
+      # is what keeps VisibilityControlComponent off its locked branch.
       it 'leaves the narrowing state unset' do
         get :new, params: { community_id: community.id }
 

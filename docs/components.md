@@ -15,6 +15,8 @@ Source files:
 - `app/components/cerberus/container_header_component.rb` and its template
 - `app/components/cerberus/tombstone_modal_component.rb` and its template
 - `app/components/cerberus/group_permissions_component.rb` and its template
+- `app/components/cerberus/visibility_control_component.rb` and its template
+- `app/components/cerberus/derivative_tier_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -221,3 +223,42 @@ row: read-only text, hidden fields, and a Locked marker in place of the minus.
 It stays visible, because a grant naming someone else's group tells the
 depositor who can reach their material. The template's inline comments give the
 reason for each part of a locked row; read them before you change one.
+
+## The visibility control
+
+`Cerberus::VisibilityControlComponent` draws the Public/Private control on the
+Work, Collection and Community forms and the deposit metadata step.
+[`authorization.md`](authorization.md) and [`narrowing.md`](narrowing.md) cover
+the rules behind it.
+
+```haml
+= render Cerberus::VisibilityControlComponent.new(resource: 'collection', **visibility_state)
+```
+
+`visibility_state` is a helper method from `PermissionsForm`. It gathers the
+four facts the form setup assigned: whether the resource is public, whether
+Public may be offered, whether this user may narrow it, and the private parent.
+Pass `creating: true` on a create form, which has no request form below it yet.
+
+The control offers only a choice the user can carry out:
+
+- **Parent private.** Public is not offered, because Atlas refuses a resource
+  more visible than its container. A hidden `mass` still submits; the template
+  says why.
+- **Narrowing not allowed.** A public community, or a collection that holds
+  other people's material, stays public for a user who cannot narrow it. The
+  page points at the request form instead.
+- **Otherwise** the select offers both. A community gets its own copy, because
+  its Private hides only its own page.
+
+## The derivative tier
+
+`Cerberus::DerivativeTierComponent` draws one tier row of a Sentinel form's
+derivative ladder: the open option, Restrict, and the group picker Restrict
+reveals. The Collection and Set Sentinel tabs render it for every tier in
+`Sentinel::TIERS`, and `META` names each one.
+
+`open_label:` says what the unrestricted option inherits from, and the
+difference matters. On a Collection it is the collection, because a rendition
+is never more visible than its container. On a Set it is each Work's own
+visibility, because a Set's ACL governs the Set, not the Works in it.

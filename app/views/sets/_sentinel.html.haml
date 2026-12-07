@@ -66,11 +66,11 @@
         %h6.derivative-group-heading Images
         %ol.derivative-ladder.list-unstyled.mb-4
           - Sentinel::IMAGE_LADDER.each do |tier|
-            = render 'shared/derivative_tier', tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work'
+            = render Cerberus::DerivativeTierComponent.new(tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work')
         %h6.derivative-group-heading Files by type
         %ul.derivative-independent.list-unstyled.mb-0
           - Sentinel::INDEPENDENT.each do |tier|
-            = render 'shared/derivative_tier', tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work'
+            = render Cerberus::DerivativeTierComponent.new(tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work')
 
     .well.p-3.my-3.rounded-3
       = f.button 'Save', type: :submit, class: 'btn btn-success'
