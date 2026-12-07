@@ -70,7 +70,7 @@
       = link_to 'Show all rows', loader_load_path(loader, load_report), class: 'btn btn-tonal-secondary btn-sm', data: { turbo_frame: '_top' }
 
   - if ingests.any?
-    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Source file', 'Work ID', ''], table_class: 'ingest-table') do
+    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Source file', 'Work ID', { label: 'Actions', hidden: true }], table_class: 'ingest-table') do
       = render partial: 'ingest_row',
                collection: ingests,
                as: :ingest

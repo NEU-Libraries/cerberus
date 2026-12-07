@@ -4,7 +4,7 @@
                                        count: (pluralize(@loaders.size, 'loader') if @loaders.any?)) do
 
   - if @loaders.any?
-    = render Cerberus::RegistryTableComponent.new(columns: ['Loader', 'Type', 'Root collection', '']) do
+    = render Cerberus::RegistryTableComponent.new(columns: ['Loader', 'Type', 'Root collection', { label: 'Actions', hidden: true }]) do
       - @loaders.each do |loader|
         %tr
           %td

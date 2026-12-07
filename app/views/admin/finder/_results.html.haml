@@ -1,5 +1,5 @@
 - if results.documents.any?
-  = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'Type', 'PID', '']) do
+  = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'Type', 'PID', { label: 'Actions', hidden: true }]) do
     - results.documents.each do |doc|
       %tr
         %td

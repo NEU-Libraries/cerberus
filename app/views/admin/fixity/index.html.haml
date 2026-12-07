@@ -29,7 +29,7 @@
         No file in any of these Works has been checked yet.
 
   - if documents.any?
-    = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'PID', 'Oldest check', 'Files checked', '']) do
+    = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'PID', 'Oldest check', 'Files checked', { label: 'Actions', hidden: true }]) do
       - documents.each do |doc|
         %tr
           %td

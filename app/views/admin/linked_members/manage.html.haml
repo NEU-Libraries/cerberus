@@ -30,7 +30,7 @@
     = render 'admin/finder/search_form', url: admin_linked_members_manage_path, q: params[:q], hidden: { work_id: params[:work_id] }, placeholder: 'Search collections to add…'
 
   - if @results
-    = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'Type', 'PID', '']) do
+    = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'Type', 'PID', { label: 'Actions', hidden: true }]) do
       - @results.documents.each do |doc|
         %tr
           %td

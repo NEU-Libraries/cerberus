@@ -8,7 +8,7 @@
       New upload
 
   - if @load_reports.any?
-    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Archive', 'Submitted by', 'Destination', 'Progress', 'Started', 'Finished', '']) do
+    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Archive', 'Submitted by', 'Destination', 'Progress', 'Started', 'Finished', { label: 'Actions', hidden: true }]) do
       - @load_reports.each do |lr|
         %tr
           %td
