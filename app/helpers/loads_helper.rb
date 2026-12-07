@@ -76,19 +76,46 @@ module LoadsHelper
     end
   end
 
-  def load_report_progress_summary(load_report)
+  # The load history's Progress cell: completed rows over the total, then a
+  # line in its status tone for each kind of row that needs a look. A load
+  # with no row finished yet reads "N pending".
+  def load_report_progress(load_report)
     total = load_report.total_ingests
     return '—' if total.zero?
 
+    notes = { 'completed_with_warnings' => [load_report.warning_ingests, 'with warnings'],
+              'failed'                  => [load_report.failed_ingests, 'failed'] }
+    lines = notes.filter_map do |status, (count, label)|
+      tag.div("#{count} #{label}", class: "ingest-note ingest-note--#{status}") if count.positive?
+    end
     completed = load_report.completed_ingests
-    warnings  = load_report.warning_ingests
-    failed    = load_report.failed_ingests
+    return "#{total} pending" if completed.zero? && lines.empty?
 
-    parts = []
-    parts << "#{completed} of #{total} completed" if completed.positive?
-    parts << "#{warnings} with warnings"          if warnings.positive?
-    parts << "#{failed} failed"                   if failed.positive?
-    parts.any? ? parts.join(' · ') : "#{total} pending"
+    safe_join([tag.div("#{completed} of #{total}"), *lines])
+  end
+
+  # The load history's Ran cell: the day, then the times. A run that ends on a
+  # later day names that day on the date line, so the times never read
+  # backwards and the time line keeps its width.
+  def load_report_ran(load_report)
+    started  = load_report.started_at
+    finished = load_report.finished_at
+    return '—' unless started || finished
+    return load_report_ran_cell(finished.strftime('%Y-%m-%d'), "ended #{finished.strftime('%H:%M %Z')}") unless started
+    return load_report_ran_cell(started.strftime('%Y-%m-%d'), "from #{started.strftime('%H:%M %Z')}") unless finished
+
+    load_report_ran_cell(load_report_ran_days(started, finished),
+                         "#{started.strftime('%H:%M')} – #{finished.strftime('%H:%M %Z')}")
+  end
+
+  def load_report_ran_cell(days, times)
+    safe_join([tag.div(days), tag.div(times, class: 'small text-subtle')])
+  end
+
+  def load_report_ran_days(started, finished)
+    return started.strftime('%Y-%m-%d') if finished.to_date == started.to_date
+
+    "#{started.strftime('%Y-%m-%d')} – #{finished.strftime(finished.year == started.year ? '%m-%d' : '%Y-%m-%d')}"
   end
 
   def load_report_duration(load_report)

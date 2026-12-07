@@ -66,6 +66,37 @@ RSpec.describe LoadsHelper do
   end
   # The librarians asked for the collection's name, with its PID in brackets,
   # where the report showed only the PID.
+  describe '#load_report_ran' do
+    def ran(started, finished)
+      cell = helper.load_report_ran(LoadReport.new(started_at: started, finished_at: finished))
+      Capybara.string(cell.to_s).all('div').map(&:text)
+    end
+
+    let(:start) { Time.zone.local(2026, 12, 1, 23, 50) }
+
+    it 'reads a run still going as from its start time' do
+      expect(ran(start, nil)).to eq(['2026-12-01', 'from 23:50 EST'])
+    end
+
+    # A range that crossed midnight would read backwards as bare times.
+    it 'names the finishing day on the date line when a run ends on a later day' do
+      expect(ran(start, start + 30.minutes)).to eq(['2026-12-01 – 12-02', '23:50 – 00:20 EST'])
+    end
+
+    it 'names the finishing year too when a run crosses into a new year' do
+      new_year = Time.zone.local(2026, 12, 31, 23, 50)
+      expect(ran(new_year, new_year + 30.minutes)).to eq(['2026-12-31 – 2027-01-01', '23:50 – 00:20 EST'])
+    end
+
+    it 'reads a run that failed before it started as when it ended' do
+      expect(ran(nil, start)).to eq(['2026-12-01', 'ended 23:50 EST'])
+    end
+
+    it 'shows a dash for a run that has not started' do
+      expect(helper.load_report_ran(LoadReport.new)).to eq('—')
+    end
+  end
+
   describe '#load_destination' do
     before { Rails.cache.clear }
 

@@ -47,7 +47,9 @@ RSpec.describe 'Accessibility', :browser, type: :system do
     @message&.destroy
   end
 
-  # One row past a page, so the report renders its pager.
+  # One row past a page, so the report renders its pager, plus a row with
+  # warnings and a failed row, so the history's progress notes render in
+  # their tones.
   def create_paged_load_report
     loader = Loader.create!(slug: 'axe-audit', display_name: 'Axe Audit Loader',
                             group: 'northeastern:drs:repository:loaders:axe-audit', root_collection: 'neu:root')
@@ -55,6 +57,9 @@ RSpec.describe 'Accessibility', :browser, type: :system do
       (LoadReportRows::PER_PAGE + 1).times do |n|
         report.iptc_ingests.create!(source_filename: format('img_%04d.jpg', n), status: :completed,
                                     idempotency_key: SecureRandom.uuid)
+      end
+      %w[completed_with_warnings failed].each do |status|
+        report.iptc_ingests.create!(source_filename: "#{status}.jpg", status: status, idempotency_key: SecureRandom.uuid)
       end
     end
   end
@@ -166,6 +171,7 @@ RSpec.describe 'Accessibility', :browser, type: :system do
     'fixity'              => -> { '/admin/fixity?state=never' },
     'work health'         => -> { "/admin/work_health?noid=#{@work.id}" },
     'a set Sentinel'      => -> { "/sets/#{@set['id']}/edit?tab=sentinel" },
+    'the load history'    => -> { '/loaders/axe-audit/loads' },
     'a paged load report' => -> { "/loaders/axe-audit/loads/#{@load_report.id}" },
     'a filtered report'   => -> { "/loaders/axe-audit/loads/#{@load_report.id}?status=completed" }
   }

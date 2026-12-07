@@ -112,7 +112,47 @@ RSpec.describe 'Loads', type: :request do
 
       get loader_loads_path(marcom_loader)
 
-      expect(response.body).to include('4 of 6 completed', '1 with warnings', '1 failed')
+      progress = response.parsed_body.at_css('tbody td:nth-child(5)')
+      expect(progress.at_xpath('./div[1]').text).to eq('4 of 6')
+      expect(progress.at_css('.ingest-note--completed_with_warnings').text).to eq('1 with warnings')
+      expect(progress.at_css('.ingest-note--failed').text).to eq('1 failed')
+    end
+
+    # Started and Finished share one column: the day, then the times.
+    it 'shows when each run started and finished in one Ran column' do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1',
+                         status: :completed, started_at: Time.zone.local(2026, 12, 1, 15, 19),
+                         finished_at: Time.zone.local(2026, 12, 1, 15, 21))
+
+      get loader_loads_path(marcom_loader)
+
+      headers = response.parsed_body.css('thead th').map { |th| th.text.strip }
+      expect(headers).to include('Ran')
+      expect(headers).not_to include('Started', 'Finished')
+      ran = response.parsed_body.at_css('tbody td:nth-child(6)')
+      expect(ran.css('div').map(&:text)).to eq(['2026-12-01', '15:19 – 15:21 EST'])
+    end
+
+    # break-all split a file name mid-word; the chip now ends in an ellipsis
+    # and keeps the whole name in its title.
+    it 'keeps a long archive name on one line, with the whole name in its title' do
+      name = 'marcom_fall_2026_batch_03_with_a_long_name.zip'
+      LoadReport.create!(loader: marcom_loader, source_filename: name, parent_collection_id: 'neu:c1', status: :completed)
+
+      get loader_loads_path(marcom_loader)
+
+      chip = response.parsed_body.at_css('.admin-registry-table__id--truncate')
+      expect(chip['title']).to eq(name)
+      expect(chip.text).to eq(name)
+    end
+
+    it 'keeps Open and Delete together in one row action group' do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1', status: :completed)
+
+      get loader_loads_path(marcom_loader)
+
+      group = response.parsed_body.at_css('td.text-nowrap .admin-registry-table__actions')
+      expect(group.css('.admin-registry-table__edit').map { |el| el.text.strip }).to eq(%w[Open Delete])
     end
 
     it 'names who submitted each run and where it went' do
