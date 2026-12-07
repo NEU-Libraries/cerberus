@@ -2,17 +2,17 @@
   - if @report.scoped?
     .usage-scope__active
       - if @report.scope.item_label
-        %span.usage-scope__chip
-          %i.fa-solid.fa-thumbtack.me-1{'aria-hidden' => 'true'}
+        = render Cerberus::ChipComponent.new(css_class: 'usage-scope__chip', icon: 'fa-thumbtack', icon_class: 'me-1') do |chip|
+          - chip.with_clear do
+            = link_to usage_clear_item_path, class: 'usage-scope__chip-clear', 'aria-label' => 'Clear item scope' do
+              %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
           Scoped to: #{@report.scope.item_label}
-          = link_to usage_clear_item_path, class: 'usage-scope__chip-clear', 'aria-label' => 'Clear item scope' do
-            %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
       - if @report.scope.facet_label
-        %span.usage-scope__chip
-          %i.fa-solid.fa-filter.me-1{'aria-hidden' => 'true'}
+        = render Cerberus::ChipComponent.new(css_class: 'usage-scope__chip', icon: 'fa-filter', icon_class: 'me-1') do |chip|
+          - chip.with_clear do
+            = link_to usage_clear_facet_path, class: 'usage-scope__chip-clear', 'aria-label' => 'Clear filter' do
+              %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
           Filtered by: #{@report.scope.facet_label}
-          = link_to usage_clear_facet_path, class: 'usage-scope__chip-clear', 'aria-label' => 'Clear filter' do
-            %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
 
   .usage-scope__controls
     .usage-scope__item-picker

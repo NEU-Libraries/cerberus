@@ -12,10 +12,7 @@ module AdminFinderHelper
 
   def finder_type_chip(klass)
     icon = RESOURCE_ICONS.fetch(klass.to_s, 'fa-cube')
-    content_tag(:span, class: 'reparent-type') do
-      concat content_tag(:i, '', class: "fa-solid #{icon}", 'aria-hidden' => 'true')
-      concat " #{klass}"
-    end
+    render(Cerberus::ChipComponent.new(css_class: 'reparent-type', icon: icon)) { klass.to_s }
   end
 
   # Plain text, because most callers put the title where markup cannot render —

@@ -10,6 +10,7 @@ Source files:
 - `app/components/cerberus/registry_card_component.rb` and its template
 - `app/components/cerberus/registry_table_component.rb` and its template
 - `app/components/cerberus/empty_state_component.rb` and its template
+- `app/components/cerberus/chip_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -104,3 +105,28 @@ optional icon, a bold title, a muted hint, and an optional action.
 
 Use it for an empty registry card. A search with no results in the catalog
 uses `.empty-container-state` instead; see [`design.md`](design.md).
+
+## Chips
+
+`Cerberus::ChipComponent` draws a chip's markup: a span, a decorative solid
+icon and a label, and an optional `clear` link after it.
+
+```haml
+= render Cerberus::ChipComponent.new(css_class: 'usage-scope__chip', icon: 'fa-filter', icon_class: 'me-1') do |chip|
+  - chip.with_clear do
+    = link_to clear_path, class: 'usage-scope__chip-clear', 'aria-label' => 'Clear filter' do
+      %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
+  Filtered by: #{label}
+```
+
+The chips do not share a look. `css_class:` names the chip's own class, and that
+class decides its shape and tone: `ledger-chip` is tinted by kind, `prov` is a
+pill, `reparent-type` is plain grey text. So use the component for the markup,
+and do not expect it to make two chips look alike.
+
+A space separates the icon from the label. Most chip classes set a flex `gap`,
+which absorbs it. Pass `icon_class: 'me-1'` only for a chip whose class sets no
+gap and needs more than a space.
+
+`finder_type_chip`, `ledger_kind_chip`, `message_group_chip` and
+`set_provenance_badge` render it, so their callers need not change.

@@ -91,13 +91,10 @@ module SetsHelper
   def set_provenance_badge(provenance, recipe_titles)
     case provenance
     when :direct
-      tag.span(class: 'prov prov-direct') do
-        safe_join([tag.i(nil, class: 'fa-solid fa-thumbtack', 'aria-hidden': 'true'), ' added directly'])
-      end
+      render(Cerberus::ChipComponent.new(css_class: 'prov prov-direct', icon: 'fa-thumbtack')) { 'added directly' }
     when String
-      tag.span(class: 'prov prov-via') do
-        safe_join([tag.i(nil, class: 'fa-solid fa-folder-open', 'aria-hidden': 'true'),
-                   " via #{set_noun_label(provenance, recipe_titles)}"])
+      render(Cerberus::ChipComponent.new(css_class: 'prov prov-via', icon: 'fa-folder-open')) do
+        "via #{set_noun_label(provenance, recipe_titles)}"
       end
     end
   end
