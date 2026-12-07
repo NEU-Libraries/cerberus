@@ -20,6 +20,41 @@ module Rack
 end
 
 class Rack::Attack::Request < ::Rack::Request
+  DATASET_PATH = %r{\A/(downloads|files)/(neu:[A-Za-z0-9]+)\z}
+
+  # True for a core file show page, or a /downloads request for one of its
+  # content objects, when the core file is in the Datasets category. One or
+  # two Solr hits on a miss; the verdict sits in Redis for a day after that.
+  def dataset_request?
+    return @dataset_request unless @dataset_request.nil?
+
+    m = DATASET_PATH.match(path)
+    return @dataset_request = false if m.nil?
+
+    route, pid = m[1], m[2]
+
+    # Cached as "yes"/"no" so a negative verdict is a non-nil cache hit.
+    verdict = Rails.cache.fetch("dataset #{route} #{pid}", expires_in: 1.day) do
+      core = pid
+      if route == "downloads"
+        doc = ActiveFedora::SolrService.query("id:\"#{pid}\"", fl: "is_part_of_ssim", rows: 1).first
+        core = doc && Array(doc["is_part_of_ssim"]).first.to_s.split("/").last
+      end
+
+      if core.blank?
+        "no"
+      elsif ActiveFedora::SolrService.count("id:\"#{core}\" AND drs_category_ssim:\"Datasets\"") > 0
+        "yes"
+      else
+        "no"
+      end
+    end
+
+    @dataset_request = (verdict == "yes")
+  rescue StandardError
+    @dataset_request = false
+  end
+
   def fullpath
     @fullpath ||= super
   end
@@ -134,6 +169,12 @@ end
 
 Rack::Attack.safelist("mark any devise user safe") do |request|
   !request.session["warden.user.user.key"].blank?
+end
+
+Rack::Attack.safelist("Datasets when load is low") do |req|
+  (req.path.start_with?("/downloads/") || req.path.start_with?("/files/")) &&
+    File.read("/proc/loadavg").split[2].to_f < 4 &&
+    req.dataset_request?
 end
 
 Rack::Attack.safelist("KAUST") do |req|
