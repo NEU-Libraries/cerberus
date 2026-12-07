@@ -401,6 +401,15 @@ RSpec.describe 'Sets', type: :request do
         expect(response.parsed_body.css('#add-page-to-set input[name="work_ids[]"]').pluck('value')).to include(work_one.id)
       end
 
+      # The modal holds back until its frame has loaded, so it opens at its
+      # final size rather than growing as the sets arrive.
+      it 'holds the modal back until its set list has loaded' do
+        get "/collections/#{collection.id}"
+        modal = response.parsed_body.at_css('#add-page-to-set')
+        expect(modal['data-controller']).to eq('lazy-modal')
+        expect(modal.at_css('turbo-frame#set-picker-page[data-lazy-modal-target="frame"]')).to be_present
+      end
+
       it 'leaves the button off a page with no works on it' do
         get "/communities/#{community.id}"
         expect(response.body).not_to include('Add page to set')

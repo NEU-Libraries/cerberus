@@ -9,7 +9,8 @@
     %i.fa-solid.fa-layer-group.me-1{'aria-hidden' => 'true'}
     Add page to set
 
-  = render Cerberus::ModalComponent.new(id: 'add-page-to-set', title: 'Add page to set', scrollable: true, content_class: 'text-start set-picker') do
+  = render Cerberus::ModalComponent.new(id: 'add-page-to-set', title: 'Add page to set', scrollable: true, content_class: 'text-start set-picker',
+                                        lazy_url_key: true) do
     .modal-body
       %p.small.text-muted.mb-2
         Choose a set for the #{pluralize(work_ids.size, 'work')} on this page.
@@ -23,7 +24,8 @@
         %input.form-control{type: 'search', name: 'q', placeholder: 'Filter your sets by title…',
                             'aria-label' => 'Filter your sets by title', autocomplete: 'off',
                             data: { action: 'input->picker-search#search' }}
-      = turbo_frame_tag 'set-picker-page', src: page_picker_sets_path(work_ids: work_ids), loading: :lazy do
+      = turbo_frame_tag 'set-picker-page', src: page_picker_sets_path(work_ids: work_ids), loading: :lazy,
+                                         data: { 'lazy-modal-target' => 'frame' } do
         .py-2.small.text-muted Loading your sets…
     .modal-footer
       %button.btn.btn-tonal-secondary.btn-sm{type: 'button', data: { 'bs-dismiss': 'modal' }} Done

@@ -405,7 +405,7 @@ controller from its `lazy_url_key:` argument. The controller has two modes:
 | Mode | How to set it | Used by |
 |---|---|---|
 | Load on every open | `data-lazy-modal-url-key-value` names the trigger's data attribute holding the URL (`downloadsUrl` reads `data-downloads-url`). Closing resets the frame, so the next open asks again. | Downloads, Why this result? |
-| Load once | No url key. The frame's own lazy `src` loads on the first open and stays. | Add to set |
+| Load once | No url key. The frame's own lazy `src` loads on the first open and stays. | Add to set, Add page to set |
 
 While the frame loads, the cursor shows progress and the trigger carries
 `aria-busy`. A response slower than a second opens the modal on its
