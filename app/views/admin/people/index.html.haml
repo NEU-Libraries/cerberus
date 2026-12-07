@@ -27,42 +27,34 @@
           #{pluralize(count, 'match')} for “#{@q}”
         - else
           = pluralize(count, 'person')
-      .table-responsive
-        %table.table.table-borderless.admin-registry-table
-          %thead
-            %tr
-              %th{scope: 'col'} Display name
-              %th{scope: 'col'} NUID
-              %th{scope: 'col'}
-                %span.visually-hidden Actions
-          %tbody
-            - @people.each do |person|
-              - groups_id = "person-groups-row-#{person['id']}"
-              %tr
-                %td.admin-registry-table__name
-                  %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
-                  = person['display_name'].presence || '(no name)'
-                %td
-                  %span.admin-registry-table__id= person['nuid']
-                %td.text-end.text-nowrap
-                  - if person['nuid'].present?
-                    %button.btn.btn-sm.btn-tonal-secondary.person-groups-toggle.me-2{type: 'button',
-                      data: { 'bs-toggle': 'collapse', 'bs-target': "##{groups_id}" },
-                      'aria-expanded' => 'false', 'aria-controls' => groups_id}
-                      %i.fa-solid.fa-user-group.me-1{'aria-hidden' => 'true'}
-                      Groups
-                      %i.fa-solid.fa-chevron-down.person-groups-toggle__chevron.ms-1{'aria-hidden' => 'true'}
-                  -# _top: Manage leaves the registry, so it must not load into the frame.
-                  = link_to edit_admin_person_path(person['id']), class: 'admin-registry-table__edit', data: { turbo_frame: '_top' } do
-                    Manage
-                    %i.fa-solid.fa-arrow-right{'aria-hidden' => 'true'}
+      = render Cerberus::RegistryTableComponent.new(columns: ['Display name', 'NUID', { label: 'Actions', hidden: true }]) do
+        - @people.each do |person|
+          - groups_id = "person-groups-row-#{person['id']}"
+          %tr
+            %td.admin-registry-table__name
+              %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
+              = person['display_name'].presence || '(no name)'
+            %td
+              %span.admin-registry-table__id= person['nuid']
+            %td.text-end.text-nowrap
               - if person['nuid'].present?
-                -# Lazy: the frame loads when the row opens and first shows, so the
-                -# index costs no per-person Atlas read.
-                %tr.collapse.person-groups-row{id: groups_id}
-                  %td{colspan: 3}
-                    = turbo_frame_tag "person-groups-#{person['id']}", src: groups_admin_person_path(person['id']), loading: :lazy do
-                      .py-2.px-2.small.text-muted Loading groups…
+                %button.btn.btn-sm.btn-tonal-secondary.person-groups-toggle.me-2{type: 'button',
+                  data: { 'bs-toggle': 'collapse', 'bs-target': "##{groups_id}" },
+                  'aria-expanded' => 'false', 'aria-controls' => groups_id}
+                  %i.fa-solid.fa-user-group.me-1{'aria-hidden' => 'true'}
+                  Groups
+                  %i.fa-solid.fa-chevron-down.person-groups-toggle__chevron.ms-1{'aria-hidden' => 'true'}
+              -# _top: Manage leaves the registry, so it must not load into the frame.
+              = link_to edit_admin_person_path(person['id']), class: 'admin-registry-table__edit', data: { turbo_frame: '_top' } do
+                Manage
+                %i.fa-solid.fa-arrow-right{'aria-hidden' => 'true'}
+          - if person['nuid'].present?
+            -# Lazy: the frame loads when the row opens and first shows, so the
+            -# index costs no per-person Atlas read.
+            %tr.collapse.person-groups-row{id: groups_id}
+              %td{colspan: 3}
+                = turbo_frame_tag "person-groups-#{person['id']}", src: groups_admin_person_path(person['id']), loading: :lazy do
+                  .py-2.px-2.small.text-muted Loading groups…
       - if pages > 1
         %nav.px-3.pb-3{'aria-label' => 'People pages'}
           %ul.pagination.pagination-sm.mb-0

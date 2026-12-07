@@ -70,18 +70,10 @@
       = link_to 'Show all rows', loader_load_path(loader, load_report), class: 'btn btn-tonal-secondary btn-sm', data: { turbo_frame: '_top' }
 
   - if ingests.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table.ingest-table
-        %thead
-          %tr
-            %th{scope: 'col'} Status
-            %th{scope: 'col'} Source file
-            %th{scope: 'col'} Work ID
-            %th{scope: 'col'}
-        %tbody
-          = render partial: 'ingest_row',
-                   collection: ingests,
-                   as: :ingest
+    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Source file', 'Work ID', ''], table_class: 'ingest-table') do
+      = render partial: 'ingest_row',
+               collection: ingests,
+               as: :ingest
     - if rows.pager.total_pages > 1
       %nav.paginate-section{'aria-label' => 'Report pages'}
         = paginate rows.pager, theme: 'blacklight'

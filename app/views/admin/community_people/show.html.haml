@@ -20,60 +20,45 @@
 
   - if @q
     - if @person_results.present?
-      .table-responsive
-        %table.table.table-borderless.admin-registry-table
+      = render Cerberus::RegistryTableComponent.new(columns: ['Name', 'NUID', { label: 'Actions', hidden: true }]) do |table|
+        - table.with_caption do
           %caption.px-3.small.text-muted Matches for “#{@q}”
-          %thead
-            %tr
-              %th{scope: 'col'} Name
-              %th{scope: 'col'} NUID
-              %th{scope: 'col'}
-                %span.visually-hidden Actions
-          %tbody
-            - @person_results.each do |person|
-              %tr
-                %td.admin-registry-table__name
-                  %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
-                  = person['display_name'].presence || '(no name)'
-                %td
-                  %span.admin-registry-table__id= person['nuid']
-                %td.text-end.text-nowrap
-                  - if affiliated.include?(person['id'])
-                    %span.small.text-muted Already in this community
-                  - else
-                    = button_to admin_community_people_path(params[:noid]), params: { person_id: person['id'] },
-                                class: 'btn btn-sm btn-tonal-primary', form: { class: 'd-inline' } do
-                      %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
-                      Add
+        - @person_results.each do |person|
+          %tr
+            %td.admin-registry-table__name
+              %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
+              = person['display_name'].presence || '(no name)'
+            %td
+              %span.admin-registry-table__id= person['nuid']
+            %td.text-end.text-nowrap
+              - if affiliated.include?(person['id'])
+                %span.small.text-muted Already in this community
+              - else
+                = button_to admin_community_people_path(params[:noid]), params: { person_id: person['id'] },
+                            class: 'btn btn-sm btn-tonal-primary', form: { class: 'd-inline' } do
+                  %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
+                  Add
     - else
       %p.px-3.small.text-muted
         No people match “#{@q}”. A person needs a record in the People registry before they can be added.
 
   %h2.linked-members__subhead.px-3.mt-2 In this community
   - if people.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Name
-            %th{scope: 'col'} NUID
-            %th{scope: 'col'}
-              %span.visually-hidden Actions
-        %tbody
-          - people.each do |doc|
-            %tr
-              %td.admin-registry-table__name
-                %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
-                = link_to doc['display_name_ssi'].presence || '(no name)', edit_admin_person_path(doc['noid_ssi'])
-              %td
-                %span.admin-registry-table__id= doc['nuid_ssi']
-              %td.text-end.text-nowrap
-                = button_to admin_community_person_path(params[:noid], doc['noid_ssi']), method: :delete,
-                            class: 'btn btn-sm btn-tonal-danger', form: { class: 'd-inline',
-                            data: { turbo_confirm: "Remove #{doc['display_name_ssi']} from this community? They leave its Faculty & Staff list. Their record and works are not changed.",
-                                    turbo_confirm_title: 'Remove from community', turbo_confirm_button: 'Remove' } } do
-                  %i.fa-solid.fa-xmark.me-1{'aria-hidden' => 'true'}
-                  Remove
+    = render Cerberus::RegistryTableComponent.new(columns: ['Name', 'NUID', { label: 'Actions', hidden: true }]) do
+      - people.each do |doc|
+        %tr
+          %td.admin-registry-table__name
+            %i.fa-solid.fa-user.text-primary.me-2{'aria-hidden' => 'true'}
+            = link_to doc['display_name_ssi'].presence || '(no name)', edit_admin_person_path(doc['noid_ssi'])
+          %td
+            %span.admin-registry-table__id= doc['nuid_ssi']
+          %td.text-end.text-nowrap
+            = button_to admin_community_person_path(params[:noid], doc['noid_ssi']), method: :delete,
+                        class: 'btn btn-sm btn-tonal-danger', form: { class: 'd-inline',
+                        data: { turbo_confirm: "Remove #{doc['display_name_ssi']} from this community? They leave its Faculty & Staff list. Their record and works are not changed.",
+                                turbo_confirm_title: 'Remove from community', turbo_confirm_button: 'Remove' } } do
+              %i.fa-solid.fa-xmark.me-1{'aria-hidden' => 'true'}
+              Remove
     - if @affiliates.total > people.size
       %p.px-3.small.text-muted
         Showing the first #{people.size} of #{@affiliates.total}, by name.

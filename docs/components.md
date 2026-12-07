@@ -8,6 +8,7 @@ to use them.
 Source files:
 
 - `app/components/cerberus/registry_card_component.rb` and its template
+- `app/components/cerberus/registry_table_component.rb` and its template
 - `app/components/cerberus/empty_state_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
@@ -56,6 +57,29 @@ the body. Draw every registry card with it rather than by hand.
 
 The body is not wrapped. A form page puts it in `.admin-registry__body`, and a
 registry page uses `.p-3` sections and a full-width table.
+
+## The registry table
+
+`Cerberus::RegistryTableComponent` draws the `.table-responsive` wrapper, the
+`table-borderless admin-registry-table` table and its header row. The block is
+the body rows, which it wraps in `tbody`.
+
+```haml
+= render Cerberus::RegistryTableComponent.new(columns: ['Title', { label: 'Views', class: 'text-end' }, { label: 'Actions', hidden: true }]) do
+  - @rows.each do |row|
+    %tr
+      …
+```
+
+- Each column is a label, or a hash of `label:`, `class:` and `hidden:`.
+  `hidden: true` puts the label in `.visually-hidden`. Give an action column a
+  hidden label rather than an empty one, so a screen reader can name it.
+- The `head` slot takes header cells written by hand, and replaces `columns:`.
+  Use it for a select-all checkbox, a column that shows only sometimes, or a
+  legend in a header cell.
+- The `caption` slot takes the whole `%caption` element.
+- `table_class:`, `wrapper_class:` and `html:` add classes to the table and the
+  wrapper, and attributes such as an `aria-label` to the table.
 
 ## The empty state
 

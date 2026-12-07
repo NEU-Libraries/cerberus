@@ -27,41 +27,38 @@
         These files are published and readable, but a background job ended before completing them. Each file must be replaced or resubmitted to complete it.
 
   - if documents.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Title
-            %th{scope: 'col'} Depositor
-            %th{scope: 'col'} PID
-            %th{scope: 'col'}= unconfirmed ? 'Last change' : 'What is missing'
-            %th{scope: 'col'}
-        %tbody
-          - documents.each do |doc|
-            %tr
-              %td
-                .admin-registry-table__name= finder_doc_heading(doc)
-              %td= audit_event_actor(doc['depositor_ssi'])
-              %td
-                %span.admin-registry-table__id= doc.to_param
-              %td.small.text-muted
+    = render Cerberus::RegistryTableComponent.new() do |table|
+      - table.with_head do
+        %th{scope: 'col'} Title
+        %th{scope: 'col'} Depositor
+        %th{scope: 'col'} PID
+        %th{scope: 'col'}= unconfirmed ? 'Last change' : 'What is missing'
+        %th{scope: 'col'}
+      - documents.each do |doc|
+        %tr
+          %td
+            .admin-registry-table__name= finder_doc_heading(doc)
+          %td= audit_event_actor(doc['depositor_ssi'])
+          %td
+            %span.admin-registry-table__id= doc.to_param
+          %td.small.text-muted
+            - if unconfirmed
+              = deposit_last_change(doc)
+            - else
+              = IncompleteReasons.describe(doc.incomplete_reason)
+          %td.text-end
+            .d-inline-flex.align-items-center.justify-content-end.gap-3
+              = link_to(unconfirmed ? metadata_work_path(doc) : work_path(doc),
+                class: 'admin-registry-table__edit') do
                 - if unconfirmed
-                  = deposit_last_change(doc)
+                  %i.fa-solid.fa-pen-to-square{'aria-hidden' => 'true'}
+                  Finish deposit
                 - else
-                  = IncompleteReasons.describe(doc.incomplete_reason)
-              %td.text-end
-                .d-inline-flex.align-items-center.justify-content-end.gap-3
-                  = link_to(unconfirmed ? metadata_work_path(doc) : work_path(doc),
-                    class: 'admin-registry-table__edit') do
-                    - if unconfirmed
-                      %i.fa-solid.fa-pen-to-square{'aria-hidden' => 'true'}
-                      Finish deposit
-                    - else
-                      %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
-                      Open
-                  - if unconfirmed
-                    = render 'shared/cancel_deposit_button', work_id: doc.to_param,
-                             return_to: admin_deposit_triage_path(state: @state, page: params[:page])
+                  %i.fa-solid.fa-arrow-right-long{'aria-hidden' => 'true'}
+                  Open
+              - if unconfirmed
+                = render 'shared/cancel_deposit_button', work_id: doc.to_param,
+                         return_to: admin_deposit_triage_path(state: @state, page: params[:page])
 
     - if @response.respond_to?(:total_pages) && @response.total_pages > 1
       .px-3.pt-2

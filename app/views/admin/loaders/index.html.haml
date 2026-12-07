@@ -10,36 +10,26 @@
       New loader
 
   - if @loaders.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Slug
-            %th{scope: 'col'} Display name
-            %th{scope: 'col'} Type
-            %th{scope: 'col'} Grouper group
-            %th{scope: 'col'} Root collection
-            %th.text-end{scope: 'col'} Actions
-        %tbody
-          - @loaders.each do |loader|
-            %tr
-              %td
-                %span.admin-registry-table__id= loader.slug
-              %td
-                .admin-registry-table__name= loader.display_name
-              %td
-                %span.badge.text-bg-light.text-uppercase= loader.kind
-              %td
-                %span.admin-registry-table__id= loader.group
-              %td
-                - if loader.root_collection.present?
-                  %span.admin-registry-table__id= loader.root_collection
-                - else
-                  %span.text-muted —
-              %td.text-end
-                = link_to edit_admin_loader_path(loader), class: 'admin-registry-table__edit' do
-                  %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
-                  Edit
+    = render Cerberus::RegistryTableComponent.new(columns: ['Slug', 'Display name', 'Type', 'Grouper group', 'Root collection', { label: 'Actions', class: 'text-end' }]) do
+      - @loaders.each do |loader|
+        %tr
+          %td
+            %span.admin-registry-table__id= loader.slug
+          %td
+            .admin-registry-table__name= loader.display_name
+          %td
+            %span.badge.text-bg-light.text-uppercase= loader.kind
+          %td
+            %span.admin-registry-table__id= loader.group
+          %td
+            - if loader.root_collection.present?
+              %span.admin-registry-table__id= loader.root_collection
+            - else
+              %span.text-muted —
+          %td.text-end
+            = link_to edit_admin_loader_path(loader), class: 'admin-registry-table__edit' do
+              %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
+              Edit
   - else
     = render Cerberus::EmptyStateComponent.new(icon: 'fa-file-import', title: 'No loaders registered') do |empty|
       - empty.with_action do

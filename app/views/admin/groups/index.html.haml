@@ -19,30 +19,23 @@
                                            placeholder: 'Search by group identifier or display name…'
 
   - if @groups.total_count.positive?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Grouper group
-            %th{scope: 'col'} Display name
-            %th.text-end{scope: 'col'} Actions
-        %tbody
-          - @groups.each do |group|
-            %tr
-              %td
-                %span.admin-registry-table__id= group.raw
-              %td
-                .admin-registry-table__name= group.cosmetic
-              %td.text-end
-                .d-inline-flex.gap-3.align-items-center
-                  = link_to edit_admin_group_path(group), class: 'admin-registry-table__edit' do
-                    %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
-                    Edit
-                  = button_to admin_group_path(group), method: :delete,
-                              class: 'admin-registry-table__edit admin-registry-table__edit--danger',
-                              form: { class: 'd-inline', data: { turbo_confirm: "Remove the display name for #{group.raw}? It will fall back to the raw group string." } } do
-                    %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
-                    Delete
+    = render Cerberus::RegistryTableComponent.new(columns: ['Grouper group', 'Display name', { label: 'Actions', class: 'text-end' }]) do
+      - @groups.each do |group|
+        %tr
+          %td
+            %span.admin-registry-table__id= group.raw
+          %td
+            .admin-registry-table__name= group.cosmetic
+          %td.text-end
+            .d-inline-flex.gap-3.align-items-center
+              = link_to edit_admin_group_path(group), class: 'admin-registry-table__edit' do
+                %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
+                Edit
+              = button_to admin_group_path(group), method: :delete,
+                          class: 'admin-registry-table__edit admin-registry-table__edit--danger',
+                          form: { class: 'd-inline', data: { turbo_confirm: "Remove the display name for #{group.raw}? It will fall back to the raw group string." } } do
+                %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
+                Delete
     - if @groups.total_pages > 1
       %nav.paginate-section{ 'aria-label' => 'Group names pages' }
         = paginate @groups, theme: 'blacklight'

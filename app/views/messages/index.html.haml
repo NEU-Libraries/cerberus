@@ -19,39 +19,36 @@
         New message
 
     - if @messages.any?
-      .table-responsive
-        %table.table.table-borderless.admin-registry-table.inbox-table
-          %thead
-            %tr
-              - if markable
-                %th.bulk-select-cell{scope: 'col'}
-                  = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input',
-                                  'aria-label' => 'Select every message on this page',
-                                  data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
-              %th{scope: 'col'} From
-              %th{scope: 'col'} Subject
-              %th{scope: 'col'} To
-              %th{scope: 'col'} Sent
-          %tbody
-            - @messages.each do |message|
-              - unread = @receipts[message.id]&.read_at.blank?
-              %tr{class: ('inbox-row--unread' if unread)}
-                - if markable
-                  %td.bulk-select-cell
-                    = check_box_tag 'ids[]', message.id, false, id: "select_#{message.id}", form: 'inbox-bulk',
-                                    class: 'form-check-input', 'aria-label' => "Select “#{message.subject}”",
-                                    data: { bulk_select_target: 'item', action: 'bulk-select#update' }
-                %td= message_sender(message, @sender_names)
-                %td
-                  = link_to message.subject, message_path(message), class: 'inbox-subject'
-                  - if unread
-                    %span.visually-hidden (unread)
-                %td
-                  - if message.group_addressed?
-                    = message_group_chip(message)
-                  - else
-                    %span.text-muted You
-                %td.text-nowrap= message_timestamp(message.created_at)
+      = render Cerberus::RegistryTableComponent.new(table_class: 'inbox-table') do |table|
+        - table.with_head do
+          - if markable
+            %th.bulk-select-cell{scope: 'col'}
+              = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input',
+                              'aria-label' => 'Select every message on this page',
+                              data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
+          %th{scope: 'col'} From
+          %th{scope: 'col'} Subject
+          %th{scope: 'col'} To
+          %th{scope: 'col'} Sent
+        - @messages.each do |message|
+          - unread = @receipts[message.id]&.read_at.blank?
+          %tr{class: ('inbox-row--unread' if unread)}
+            - if markable
+              %td.bulk-select-cell
+                = check_box_tag 'ids[]', message.id, false, id: "select_#{message.id}", form: 'inbox-bulk',
+                                class: 'form-check-input', 'aria-label' => "Select “#{message.subject}”",
+                                data: { bulk_select_target: 'item', action: 'bulk-select#update' }
+            %td= message_sender(message, @sender_names)
+            %td
+              = link_to message.subject, message_path(message), class: 'inbox-subject'
+              - if unread
+                %span.visually-hidden (unread)
+            %td
+              - if message.group_addressed?
+                = message_group_chip(message)
+              - else
+                %span.text-muted You
+            %td.text-nowrap= message_timestamp(message.created_at)
     - else
       = render Cerberus::EmptyStateComponent.new(icon: 'fa-envelope-open', title: 'No messages') do |empty|
         - empty.with_action do

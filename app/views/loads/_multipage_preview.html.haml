@@ -64,19 +64,14 @@
           %span.fw-semibold.text-body= first.label
 
       - if first.pages.any?
-        .table-responsive
-          %table.table.table-borderless.admin-registry-table.ingest-table
+        = render Cerberus::RegistryTableComponent.new(columns: ['Sequence', 'Page file'], table_class: 'ingest-table') do |table|
+          - table.with_caption do
             %caption.visually-hidden Pages of the first item, in the order they will attach to its Work
-            %thead
-              %tr
-                %th{scope: 'col'} Sequence
-                %th{scope: 'col'} Page file
-            %tbody
-              - first.pages.each do |page|
-                %tr
-                  %td= page.sequence
-                  %td
-                    %code.admin-registry-table__id= page.file_name
+          - first.pages.each do |page|
+            %tr
+              %td= page.sequence
+              %td
+                %code.admin-registry-table__id= page.file_name
 
       - if preview.mods_xml.present?
         / The first item's MODS, two-up: raw document beside Atlas's rendered

@@ -14,16 +14,10 @@
       Works with something missing
     %p.small.text-muted.mb-0
       These files are published and readable, but a background job ended before completing them. Contact DRS staff to have them completed.
-  .table-responsive
-    %table.table.table-borderless.admin-registry-table
-      %thead
-        %tr
-          %th{ scope: 'col' } Work
-          %th{ scope: 'col' } What is missing
-      %tbody
-        - incomplete.each do |work|
-          %tr
-            %td.admin-registry-table__name
-              %i.fa-regular.fa-file.text-muted.me-2{ 'aria-hidden' => 'true' }
-              = link_to finder_doc_heading(work), work_path(work)
-            %td.text-muted.small= IncompleteReasons.describe(work.incomplete_reason)
+  = render Cerberus::RegistryTableComponent.new(columns: ['Work', 'What is missing']) do
+    - incomplete.each do |work|
+      %tr
+        %td.admin-registry-table__name
+          %i.fa-regular.fa-file.text-muted.me-2{ 'aria-hidden' => 'true' }
+          = link_to finder_doc_heading(work), work_path(work)
+        %td.text-muted.small= IncompleteReasons.describe(work.incomplete_reason)

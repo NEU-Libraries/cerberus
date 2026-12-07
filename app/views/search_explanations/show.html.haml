@@ -32,39 +32,32 @@
         %h3.h6.mt-3 What matched
         %p.small.text-muted
           For each word, the field it matched best counts in full, and every other field adds only a hundredth of its own score.
-        .table-responsive
-          %table.table.table-borderless.admin-registry-table.mb-2
-            %thead
-              %tr
-                %th{scope: 'col'} Field
-                %th{scope: 'col'} In the record
-                %th.text-end{scope: 'col'} Points
-            %tbody
-              - strongest = explanation.strongest
-              - @rows.each do |field, line|
-                %tr
-                  %td.text-nowrap
-                    = line.label
-                    - if field.match.form_note
-                      .small.text-muted (#{field.match.form_note})
-                  %td.small
-                    - line.excerpts.each do |excerpt|
-                      -# One line, so no whitespace lands between a word and its punctuation.
-                      - words = safe_join(excerpt.segments.map { |segment| segment.matched ? tag.strong(segment.text) : segment.text })
-                      %p.mb-1
-                        - if line.labelled_excerpts?
-                          %span.text-muted #{excerpt.source_label}:
-                        = words
-                    - if line.reason
-                      %p.text-muted.mb-1= line.reason
-                  %td.text-end
-                    - field.scores.each do |score|
-                      - term = "“#{explanation.typed(score.term)}”"
-                      .text-nowrap
-                        %span.small= score.phrase? ? "#{term} together" : term
-                        %span.tnum.ms-1= number_with_precision(score.match.points, precision: 2)
-                      - if score.match.equal?(strongest)
-                        %span.badge.text-bg-light counts most
+        = render Cerberus::RegistryTableComponent.new(columns: ['Field', 'In the record', { label: 'Points', class: 'text-end' }], table_class: 'mb-2') do
+          - strongest = explanation.strongest
+          - @rows.each do |field, line|
+            %tr
+              %td.text-nowrap
+                = line.label
+                - if field.match.form_note
+                  .small.text-muted (#{field.match.form_note})
+              %td.small
+                - line.excerpts.each do |excerpt|
+                  -# One line, so no whitespace lands between a word and its punctuation.
+                  - words = safe_join(excerpt.segments.map { |segment| segment.matched ? tag.strong(segment.text) : segment.text })
+                  %p.mb-1
+                    - if line.labelled_excerpts?
+                      %span.text-muted #{excerpt.source_label}:
+                    = words
+                - if line.reason
+                  %p.text-muted.mb-1= line.reason
+              %td.text-end
+                - field.scores.each do |score|
+                  - term = "“#{explanation.typed(score.term)}”"
+                  .text-nowrap
+                    %span.small= score.phrase? ? "#{term} together" : term
+                    %span.tnum.ms-1= number_with_precision(score.match.points, precision: 2)
+                  - if score.match.equal?(strongest)
+                    %span.badge.text-bg-light counts most
       - if explanation.forms.any? || explanation.skipped_words?
         .small.text-muted.mb-3
           - if explanation.forms.any?

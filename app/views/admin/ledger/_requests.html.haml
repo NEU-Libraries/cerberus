@@ -23,17 +23,9 @@
 = render 'admin/ledger/day_filter'
 
 - if @notices.any?
-  .table-responsive
-    %table.table.table-borderless.admin-registry-table.ledger-table
-      %thead
-        %tr
-          %th.text-nowrap{scope: 'col'} Asked
-          %th{scope: 'col'} For
-          %th{scope: 'col'} About
-          %th{scope: 'col'} Who asked
-      %tbody
-        - @notices.each do |notice|
-          = render partial: 'admin/ledger/request', locals: { notice: notice }
+  = render Cerberus::RegistryTableComponent.new(columns: [{ label: 'Asked', class: 'text-nowrap' }, 'For', 'About', 'Who asked'], table_class: 'ledger-table') do
+    - @notices.each do |notice|
+      = render partial: 'admin/ledger/request', locals: { notice: notice }
   - if @notices.total_pages > 1
     %nav.paginate-section{ 'aria-label' => 'Request pages' }
       = paginate @notices, theme: 'blacklight'

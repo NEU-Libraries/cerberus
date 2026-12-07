@@ -37,37 +37,34 @@
             Search
 
     - if documents.any?
-      .table-responsive
-        %table.table.table-borderless.admin-registry-table
-          %thead
-            %tr
-              %th.bulk-select-cell{scope: 'col'}
-                = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input', 'aria-label' => 'Select every item on this page', data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
-              %th{scope: 'col'} Title
-              %th{scope: 'col'} Parent
-              %th{scope: 'col'} Type
-              %th{scope: 'col'} PID
-              %th{scope: 'col'}
-          %tbody
-            - documents.each do |doc|
-              %tr
-                %td.bulk-select-cell
-                  = check_box_tag 'ids[]', doc.to_param, false, id: "select_#{doc.to_param}", form: 'tombstone-bulk', class: 'form-check-input', 'aria-label' => "Select #{finder_doc_title(doc)}", data: { bulk_select_target: 'item', action: 'bulk-select#update' }
-                %td
-                  .admin-registry-table__name= finder_doc_heading(doc)
-                %td= tombstone_parent_cell(@parents[StructuralParents.parent_uuid(doc)])
-                %td= finder_type_chip(doc.klass_type)
-                %td
-                  %span.admin-registry-table__id= doc.to_param
-                %td.text-end
-                  .d-inline-flex.gap-3.align-items-center
-                    = button_to restore_admin_tombstone_path(doc.to_param), params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--restore', form: { class: 'd-inline', data: { turbo_confirm: "Restore “#{finder_doc_title(doc)}”? It will be discoverable again.", turbo_confirm_title: 'Confirm restore', turbo_confirm_button: 'Restore', turbo_confirm_variant: 'primary' } } do
-                      %i.fa-solid.fa-rotate-left{'aria-hidden' => 'true'}
-                      Restore
-                    - if current_user&.admin?
-                      = button_to admin_tombstone_path(doc.to_param), method: :delete, params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--purge', form: { class: 'd-inline', data: { turbo_confirm: tombstone_purge_confirm(doc), turbo_confirm_title: 'Confirm permanent deletion', turbo_confirm_button: 'Delete permanently' } } do
-                        %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
-                        Delete permanently
+      = render Cerberus::RegistryTableComponent.new() do |table|
+        - table.with_head do
+          %th.bulk-select-cell{scope: 'col'}
+            = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input', 'aria-label' => 'Select every item on this page', data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
+          %th{scope: 'col'} Title
+          %th{scope: 'col'} Parent
+          %th{scope: 'col'} Type
+          %th{scope: 'col'} PID
+          %th{scope: 'col'}
+        - documents.each do |doc|
+          %tr
+            %td.bulk-select-cell
+              = check_box_tag 'ids[]', doc.to_param, false, id: "select_#{doc.to_param}", form: 'tombstone-bulk', class: 'form-check-input', 'aria-label' => "Select #{finder_doc_title(doc)}", data: { bulk_select_target: 'item', action: 'bulk-select#update' }
+            %td
+              .admin-registry-table__name= finder_doc_heading(doc)
+            %td= tombstone_parent_cell(@parents[StructuralParents.parent_uuid(doc)])
+            %td= finder_type_chip(doc.klass_type)
+            %td
+              %span.admin-registry-table__id= doc.to_param
+            %td.text-end
+              .d-inline-flex.gap-3.align-items-center
+                = button_to restore_admin_tombstone_path(doc.to_param), params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--restore', form: { class: 'd-inline', data: { turbo_confirm: "Restore “#{finder_doc_title(doc)}”? It will be discoverable again.", turbo_confirm_title: 'Confirm restore', turbo_confirm_button: 'Restore', turbo_confirm_variant: 'primary' } } do
+                  %i.fa-solid.fa-rotate-left{'aria-hidden' => 'true'}
+                  Restore
+                - if current_user&.admin?
+                  = button_to admin_tombstone_path(doc.to_param), method: :delete, params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--purge', form: { class: 'd-inline', data: { turbo_confirm: tombstone_purge_confirm(doc), turbo_confirm_title: 'Confirm permanent deletion', turbo_confirm_button: 'Delete permanently' } } do
+                    %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
+                    Delete permanently
 
       - if @response.respond_to?(:total_pages) && @response.total_pages > 1
         .px-3.pt-2
