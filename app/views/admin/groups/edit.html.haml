@@ -1,10 +1,7 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
-      Edit group name
-      %span.admin-registry-table__id.ms-2= @group.raw
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-pen', title: 'Edit group name') do |card|
+  - card.with_meta do
+    %span.admin-registry-table__id.ms-2= @group.raw
   .admin-registry__body
     = render 'form'

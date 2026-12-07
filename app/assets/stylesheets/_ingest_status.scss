@@ -21,7 +21,8 @@ $ingest-tone-failed:     #a73a31;
 // retune is a single SCSS edit, not a sweep.
 .ingest-status,
 .ingest-summary__tile,
-.ingest-row {
+.ingest-row,
+.ingest-note {
   &--pending                 { --ingest-tone: #{$ingest-tone-pending}; }
   &--processing              { --ingest-tone: #{$ingest-tone-processing}; }
   &--completed               { --ingest-tone: #{$ingest-tone-completed}; }
@@ -52,6 +53,14 @@ $ingest-tone-failed:     #a73a31;
     font-size: 0.85em;
     line-height: 1;
   }
+}
+
+// A count line in a status's tone, such as "2 failed" under a load's
+// progress. The label darkens the tone as the chip's does, which clears
+// 4.5:1 on white as well as on the tint.
+.ingest-note {
+  font-size: 0.875em;
+  color: color-mix(in srgb, var(--ingest-tone, #{$ingest-tone-pending}) calc(80% * var(--drs-shade-keep)), var(--drs-shade-base));
 }
 
 // Summary strip — horizontal row of count tiles for the LoadReport

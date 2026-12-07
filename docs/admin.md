@@ -23,6 +23,7 @@ Source files:
 - `app/controllers/admin/linked_members_controller.rb`
 - `app/controllers/histories_controller.rb`
 - `app/helpers/admin_finder_helper.rb`
+- `app/components/cerberus/tombstone_modal_component.rb`
 - `app/helpers/admin/digest_helper.rb`
 
 The role predicates these gates ask about — `admin?` and `admin_delegate?` — are
@@ -181,7 +182,7 @@ same list and answers `422 invalid_reason` for any other value. So a change to
 the wording needs an Atlas release as well.
 
 The note is chosen in the Delete dialog on the show pages
-(`shared/_tombstone_modal`):
+(`Cerberus::TombstoneModalComponent`):
 
 - **An admin or a delegated admin** chooses from all five. The choice is
   required.
@@ -213,7 +214,7 @@ everything live beneath it.
 | The devolved-admin tier | Collection only. A community holds other people's collections and showcases |
 | Anyone else with tombstone rights | Neither, so they keep the empty-only Delete |
 
-The confirmation (`shared/_tombstone_modal` with `cascade:`) counts what it will
+The confirmation (`Cerberus::TombstoneModalComponent` with `cascade:`) counts what it will
 tombstone by type, through `TombstoneTargets#counts`. It asks for the removal
 reason, says there is no one-step restore, and keeps its button disabled until
 the title is typed (`confirm-title` Stimulus controller). Formatting and spacing

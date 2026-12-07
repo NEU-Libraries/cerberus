@@ -112,7 +112,6 @@ fa-screwdriver-wrench
 fa-shield-halved
 fa-signature
 fa-sitemap
-fa-square-caret-up
 fa-square-minus
 fa-square-plus
 fa-star

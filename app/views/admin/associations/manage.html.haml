@@ -1,10 +1,6 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-diagram-project{'aria-hidden' => 'true'}
-      Associated works
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-diagram-project', title: 'Associated works') do
 
   .p-3
     .reparent-node-summary
@@ -19,33 +15,25 @@
     = render 'admin/finder/search_form', url: admin_associations_manage_path, q: params[:q], hidden: { work_id: params[:work_id] }, placeholder: 'Search by title or ID…'
 
   - if @results
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Title
-            %th{scope: 'col'} Type
-            %th{scope: 'col'} PID
-            %th{scope: 'col'} Relationship
-        %tbody
-          - @results.documents.each do |doc|
-            %tr
-              %td
-                .admin-registry-table__name= finder_doc_heading(doc)
-              %td= finder_type_chip(doc.klass_type)
-              %td
-                %span.admin-registry-table__id= doc.to_param
-              %td.text-end
-                -# A form per row rather than a button_to: the predicate is a
-                -# choice made at the moment of adding, and button_to carries
-                -# only fixed params.
-                = form_with url: admin_associations_add_path, method: :post, class: 'work-association-add' do |form|
-                  = form.hidden_field :work_id, value: params[:work_id]
-                  = form.hidden_field :target_id, value: doc.to_param
-                  = form.label :type, 'It is the', class: 'work-association-add__label', for: "type_#{doc.to_param}"
-                  = form.select :type, association_type_options, {}, class: 'form-select form-select-sm work-association-add__select', id: "type_#{doc.to_param}"
-                  %span.work-association-add__label this work
-                  = form.submit 'Add', class: 'linked-members__btn linked-members__btn--add'
+    = render Cerberus::RegistryTableComponent.new(columns: ['Title', 'Type', 'PID', 'Relationship']) do
+      - @results.documents.each do |doc|
+        %tr
+          %td
+            .admin-registry-table__name= finder_doc_heading(doc)
+          %td= finder_type_chip(doc.klass_type)
+          %td
+            %span.admin-registry-table__id= doc.to_param
+          %td.text-end
+            -# A form per row rather than a button_to: the predicate is a
+            -# choice made at the moment of adding, and button_to carries
+            -# only fixed params.
+            = form_with url: admin_associations_add_path, method: :post, class: 'work-association-add' do |form|
+              = form.hidden_field :work_id, value: params[:work_id]
+              = form.hidden_field :target_id, value: doc.to_param
+              = form.label :type, 'It is the', class: 'work-association-add__label', for: "type_#{doc.to_param}"
+              = form.select :type, association_type_options, {}, class: 'form-select form-select-sm work-association-add__select', id: "type_#{doc.to_param}"
+              %span.work-association-add__label this work
+              = form.submit 'Add', class: 'linked-members__btn linked-members__btn--add'
 
   .px-3.pb-3
     %h2.linked-members__subhead.mt-4 Current relationships

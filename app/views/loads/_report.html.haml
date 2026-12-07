@@ -6,18 +6,12 @@
 -# The poll URL carries the page and the filter, so a reload mid-load keeps the
 -# reader where they are rather than sending them back to every row on page 1.
 - poll_page = rows.pager.current_page if rows.pager.current_page > 1
-.admin-registry.my-3{data: { controller: 'load-poll', 'load-poll-terminal-value' => load_report.terminal?.to_s, 'load-poll-url-value' => loader_load_path(loader, load_report, page: poll_page, status: filter) }}
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = load_report.source_filename
-      %span.ingest-status.ms-2{class: "ingest-status--#{load_report.status}"}
-        %i.fa-solid{class: [load_report_status_icon(load_report.status), ('fa-spin' if load_report.processing?)], 'aria-hidden' => 'true'}
-        = load_report.status.humanize
-    %span.admin-registry__subtitle
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
-
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: load_report.source_filename,
+                                       html: { data: { controller: 'load-poll', 'load-poll-terminal-value' => load_report.terminal?.to_s, 'load-poll-url-value' => loader_load_path(loader, load_report, page: poll_page, status: filter) } }) do |card|
+  - card.with_meta do
+    %span.ingest-status.ms-2{class: "ingest-status--#{load_report.status}"}
+      %i.fa-solid{class: [load_report_status_icon(load_report.status), ('fa-spin' if load_report.processing?)], 'aria-hidden' => 'true'}
+      = load_report.status.humanize
   .admin-registry__body
     .load-report-overview
       .load-report-overview__top
@@ -72,53 +66,31 @@
       = link_to 'Show all rows', loader_load_path(loader, load_report), class: 'btn btn-tonal-secondary btn-sm', data: { turbo_frame: '_top' }
 
   - if ingests.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table.ingest-table
-        %thead
-          %tr
-            %th{scope: 'col'} Status
-            %th{scope: 'col'} Source file
-            %th{scope: 'col'} Work ID
-            %th{scope: 'col'}
-        %tbody
-          = render partial: 'ingest_row',
-                   collection: ingests,
-                   as: :ingest
+    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Source file', 'Work ID', { label: 'Actions', hidden: true }], table_class: 'ingest-table') do
+      = render partial: 'ingest_row',
+               collection: ingests,
+               as: :ingest
     - if rows.pager.total_pages > 1
       %nav.paginate-section{'aria-label' => 'Report pages'}
         = paginate rows.pager, theme: 'blacklight'
   - elsif filter
     -# Only mid-load: a status's last row moved on between the tile click and
     -# this render. A finished load never offers an empty tile.
-    .admin-registry__empty
-      %i.fa-solid.fa-circle-question.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body= "No rows are #{filter.humanize.downcase} now"
-      %p.mb-0.small.text-muted Rows change status while the load runs.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-circle-question', title: "No rows are #{filter.humanize.downcase} now") do
+      Rows change status while the load runs.
   - elsif load_report.in_progress?
-    .admin-registry__empty
-      %i.fa-solid.fa-arrows-rotate.fa-spin.admin-registry__empty-icon.admin-registry__empty-icon--processing{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body Extraction in progress
-      %p.mb-0.small.text-muted
-        The archive is being unpacked. This page updates automatically as files are processed.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-arrows-rotate fa-spin', icon_class: 'admin-registry__empty-icon--processing', title: 'Extraction in progress') do
+      The archive is being unpacked. This page updates automatically as files are processed.
   - elsif loader.multipage?
-    .admin-registry__empty
-      %i.fa-solid.fa-circle-question.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No pages ingested
-      %p.mb-0.small.text-muted
-        This batch finished without producing any page entries. Check that the
-        %code.admin-registry-table__id manifest.xlsx
-        has a Sequence 0 MODS row and pages numbered 1 and up.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-circle-question', title: 'No pages ingested') do
+      This batch finished without producing any page entries. Check that the
+      %code.admin-registry-table__id manifest.xlsx
+      has a Sequence 0 MODS row and pages numbered 1 and up.
   - elsif loader.xml?
-    .admin-registry__empty
-      %i.fa-solid.fa-circle-question.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No rows ingested
-      %p.mb-0.small.text-muted
-        This batch finished without producing any entries. Check that the
-        %code.admin-registry-table__id manifest.xlsx
-        lists rows with a PID (update) or a File Name (create).
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-circle-question', title: 'No rows ingested') do
+      This batch finished without producing any entries. Check that the
+      %code.admin-registry-table__id manifest.xlsx
+      lists rows with a PID (update) or a File Name (create).
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-circle-question.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No images ingested
-      %p.mb-0.small.text-muted
-        This batch finished without producing any image entries. If the archive should have contained JPEGs, check that the file extensions are <code class="admin-registry-table__id">.jpg</code> or <code class="admin-registry-table__id">.jpeg</code>.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-circle-question', title: 'No images ingested') do
+      This batch finished without producing any image entries. If the archive should have contained JPEGs, check that the file extensions are <code class="admin-registry-table__id">.jpg</code> or <code class="admin-registry-table__id">.jpeg</code>.

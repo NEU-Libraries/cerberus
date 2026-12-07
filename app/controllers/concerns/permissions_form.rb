@@ -9,6 +9,19 @@ module PermissionsForm
 
   DESTINATION_TITLE_UNKNOWN = 'The destination container'
 
+  # Guarded: the concern's specs include it in a plain class, not a controller.
+  included do
+    helper_method :visibility_state if respond_to?(:helper_method)
+  end
+
+  # The visibility control's arguments, from what the form setup assigned.
+  # A Works controller never sets @narrowing_allowed: a Work has nothing to
+  # cascade to, so nil leaves Private on offer. See docs/components.md.
+  def visibility_state
+    { public: @public, public_allowed: @public_allowed, narrowing_allowed: @narrowing_allowed,
+      parent: @visibility_parent }
+  end
+
   def pretty_resource_permissions(perms)
     return [] if perms.blank?
 

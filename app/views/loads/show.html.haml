@@ -1,3 +1,6 @@
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
+
 / The report body lives in a turbo-frame with no markup src — so it never
 / eager-loads and never self-references (a frame whose src is its own page
 / is rejected by Turbo). While the report is in progress the load-poll
@@ -5,9 +8,8 @@
 / tick and reload()s it thereafter, replacing the body with freshly
 / rendered content until the report reaches a terminal status.
 /
-/ target: '_top' makes descendant links (the per-row "Work" links, the
-/ loader subtitle link) drive a full-page visit rather than navigating
-/ inside the frame — without it Turbo looks for a matching load_report
+/ target: '_top' makes descendant links, such as the per-row "Work" links,
+/ drive a full-page visit rather than navigating inside the frame — without it Turbo looks for a matching load_report
 / frame in the linked page, doesn't find one, and renders "content
 / missing". The poller is unaffected: it calls reload()/src= on the frame
 / element directly, which target does not govern.

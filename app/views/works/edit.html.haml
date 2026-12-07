@@ -64,7 +64,7 @@
       = bootstrap_form_tag(url: work_path(params[:id]), method: :patch, multipart: true) do |f|
         .row
           .col-sm
-            = render 'shared/visibility_control', resource: 'work'
+            = render Cerberus::VisibilityControlComponent.new(resource: 'work', **visibility_state)
           .col-sm
             %h5.pb-2 Embargo Release Date
             %input.form-select.form-select-sm#embargo{name: "work[permissions][embargo]", type: "date", value: @embargo, min: @embargo_min}/
@@ -78,7 +78,7 @@
                 %i.fa-solid.fa-lock-open.me-1{'aria-hidden' => 'true'}
                 Remove embargo
         %hr.section-divider.my-3
-        = render 'shared/group_permissions', resource: 'work'
+        = render Cerberus::GroupPermissionsComponent.new(resource: 'work', grants: @permissions, groups: @groups)
         %hr.section-divider.my-3
         = render 'works/download_access', policy: @work&.dig('derivative_permissions')
         - if @streaming_only_offered

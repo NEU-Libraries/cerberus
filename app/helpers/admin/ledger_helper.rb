@@ -47,9 +47,7 @@ module Admin
 
     def ledger_kind_chip(notice)
       descriptor = KINDS.fetch(notice.kind, { label: notice.kind.to_s.humanize, icon: 'fa-circle-dot' })
-      tag.span(class: 'ledger-chip') do
-        safe_join([tag.i(class: "fa-solid #{descriptor[:icon]}", 'aria-hidden': 'true'), descriptor[:label]])
-      end
+      render(Cerberus::ChipComponent.new(css_class: 'ledger-chip', icon: descriptor[:icon])) { descriptor[:label] }
     end
 
     # A refusal is a failure, not an association, so it takes the breach tone

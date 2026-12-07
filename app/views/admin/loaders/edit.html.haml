@@ -1,11 +1,8 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
-      Edit loader
-      %span.admin-registry-table__id.ms-2= @loader.slug
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-pen', title: 'Edit loader') do |card|
+  - card.with_meta do
+    %span.admin-registry-table__id.ms-2= @loader.slug
   .admin-registry__body
     = render 'form'
 

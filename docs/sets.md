@@ -348,9 +348,9 @@ private Work in the sweep.
 `SentinelForm#sentinel_work_access_from_params` builds `work_access`. The Set
 and Collection tabs share it. The grant rows submit whatever the mode, so a list
 hidden by "keep" survives a re-render; they are read only under "replace". The
-grant rows reuse `shared/_group_permissions` under the `work_access` param key.
-The Set page renders that partial twice, with Sharing, which is why the partial
-takes its rows and groups as locals and prefixes its row ids with the resource.
+grant rows reuse `Cerberus::GroupPermissionsComponent` under the `work_access`
+param key. The Set page renders the editor twice, with Sharing, which is why it
+takes its rows and groups as arguments and prefixes its row ids with the resource.
 
 A rejected policy re-renders the edit page holding the *submitted* policy, with
 the Sentinel pane open (`@open_tab`). A redirect would discard every

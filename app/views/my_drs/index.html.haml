@@ -55,22 +55,16 @@
         -# Registry ledger (admin-registry-table). The showcase category is promoted
         -# from a section header to a real grouped column (rowspan), so the grouping
         -# is table structure rather than decoration — Category | Work.
-        .table-responsive
-          %table.table.table-borderless.admin-registry-table
-            %thead
+        = render Cerberus::RegistryTableComponent.new(columns: ['Category', 'Work']) do
+          - @published.each do |label, works|
+            - works.each_with_index do |work, i|
               %tr
-                %th{ scope: 'col' } Category
-                %th{ scope: 'col' } Work
-            %tbody
-              - @published.each do |label, works|
-                - works.each_with_index do |work, i|
-                  %tr
-                    - if i.zero?
-                      %td.align-top{ rowspan: works.size }
-                        %span.text-uppercase.small.text-muted.fw-semibold= label
-                    %td.admin-registry-table__name
-                      %i.fa-regular.fa-file.text-muted.me-2{ 'aria-hidden' => 'true' }
-                      = link_to finder_doc_heading(work), work_path(work)
+                - if i.zero?
+                  %td.align-top{ rowspan: works.size }
+                    %span.text-uppercase.small.text-muted.fw-semibold= label
+                %td.admin-registry-table__name
+                  %i.fa-regular.fa-file.text-muted.me-2{ 'aria-hidden' => 'true' }
+                  = link_to finder_doc_heading(work), work_path(work)
       - else
         .p-3
           %p.text-muted.mb-0
@@ -93,25 +87,19 @@
         -# microcopy, warm hover, monospace-grade tabular chrome. Visibility is
         -# the meaningful second column: workspace collections are "discoverable
         -# by their own visibility", so it carries real information here.
-        .table-responsive
-          %table.table.table-borderless.admin-registry-table
-            %thead
-              %tr
-                %th{ scope: 'col' } Collection
-                %th{ scope: 'col' } Visibility
-            %tbody
-              - @workspace_collections.each do |coll|
-                %tr
-                  %td.admin-registry-table__name
-                    %i.fa-regular.fa-folder-open.text-muted.me-2{ 'aria-hidden' => 'true' }
-                    = link_to finder_doc_heading(coll), collection_path(coll)
-                  %td.text-muted.small.text-nowrap
-                    - if Array(coll['read_access_group_ssim']).include?('public')
-                      %i.fa-solid.fa-globe.me-1{ 'aria-hidden' => 'true' }
-                      Public
-                    - else
-                      %i.fa-solid.fa-lock.me-1{ 'aria-hidden' => 'true' }
-                      Private
+        = render Cerberus::RegistryTableComponent.new(columns: ['Collection', 'Visibility']) do
+          - @workspace_collections.each do |coll|
+            %tr
+              %td.admin-registry-table__name
+                %i.fa-regular.fa-folder-open.text-muted.me-2{ 'aria-hidden' => 'true' }
+                = link_to finder_doc_heading(coll), collection_path(coll)
+              %td.text-muted.small.text-nowrap
+                - if Array(coll['read_access_group_ssim']).include?('public')
+                  %i.fa-solid.fa-globe.me-1{ 'aria-hidden' => 'true' }
+                  Public
+                - else
+                  %i.fa-solid.fa-lock.me-1{ 'aria-hidden' => 'true' }
+                  Private
       - else
         .p-3
           %p.text-muted.mb-0

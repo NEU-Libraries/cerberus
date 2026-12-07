@@ -5,6 +5,13 @@ require 'rails_helper'
 RSpec.describe 'Loads', type: :request do
   include Devise::Test::IntegrationHelpers
 
+  # Each crumb's text, and whether it is a link or the current page.
+  def crumbs
+    response.parsed_body.css('nav[aria-label="breadcrumb"] li').map do |li|
+      [li.text.strip, li.at_css('a') ? :link : :current]
+    end
+  end
+
   let!(:marcom_loader) do
     Loader.create!(
       slug:            'marcom',
@@ -112,7 +119,47 @@ RSpec.describe 'Loads', type: :request do
 
       get loader_loads_path(marcom_loader)
 
-      expect(response.body).to include('4 of 6 completed', '1 with warnings', '1 failed')
+      progress = response.parsed_body.at_css('tbody td:nth-child(5)')
+      expect(progress.at_xpath('./div[1]').text).to eq('4 of 6')
+      expect(progress.at_css('.ingest-note--completed_with_warnings').text).to eq('1 with warnings')
+      expect(progress.at_css('.ingest-note--failed').text).to eq('1 failed')
+    end
+
+    # Started and Finished share one column: the day, then the times.
+    it 'shows when each run started and finished in one Ran column' do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1',
+                         status: :completed, started_at: Time.zone.local(2026, 12, 1, 15, 19),
+                         finished_at: Time.zone.local(2026, 12, 1, 15, 21))
+
+      get loader_loads_path(marcom_loader)
+
+      headers = response.parsed_body.css('thead th').map { |th| th.text.strip }
+      expect(headers).to include('Ran')
+      expect(headers).not_to include('Started', 'Finished')
+      ran = response.parsed_body.at_css('tbody td:nth-child(6)')
+      expect(ran.css('div').map(&:text)).to eq(['2026-12-01', '15:19 – 15:21 EST'])
+    end
+
+    # break-all split a file name mid-word; the chip now ends in an ellipsis
+    # and keeps the whole name in its title.
+    it 'keeps a long archive name on one line, with the whole name in its title' do
+      name = 'marcom_fall_2026_batch_03_with_a_long_name.zip'
+      LoadReport.create!(loader: marcom_loader, source_filename: name, parent_collection_id: 'neu:c1', status: :completed)
+
+      get loader_loads_path(marcom_loader)
+
+      chip = response.parsed_body.at_css('.admin-registry-table__id--truncate')
+      expect(chip['title']).to eq(name)
+      expect(chip.text).to eq(name)
+    end
+
+    it 'keeps Open and Delete together in one row action group' do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1', status: :completed)
+
+      get loader_loads_path(marcom_loader)
+
+      group = response.parsed_body.at_css('td.text-nowrap .admin-registry-table__actions')
+      expect(group.css('.admin-registry-table__edit').map { |el| el.text.strip }).to eq(%w[Open Delete])
     end
 
     it 'names who submitted each run and where it went' do
@@ -227,6 +274,15 @@ RSpec.describe 'Loads', type: :request do
       expect(UnzipJob).not_to have_received(:perform_later)
     end
 
+    # A re-render from a POST marks no crumb current, so the form's own crumb
+    # stays a link back to a fresh form.
+    it 'keeps the trail on a refused upload, every crumb a link' do
+      post '/loaders/marcom/loads',
+           params: { load_report: { archive: archive, parent_collection_id: 'neu:elsewhere' } }
+
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['New upload', :link]])
+    end
+
     it 'refuses a blank destination' do
       post '/loaders/marcom/loads', params: { load_report: { archive: archive, parent_collection_id: '' } }
 
@@ -332,6 +388,51 @@ RSpec.describe 'Loads', type: :request do
                                         parent_collection_id: 'c')
       get "/loaders/marcom/loads/#{other_report.id}"
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'the loader trail' do
+    let!(:load_report) do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1',
+                         status: :completed)
+    end
+
+    before { sign_in marcom_user }
+
+    it 'ends the history on the loader' do
+      get loader_loads_path(marcom_loader)
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :current]])
+    end
+
+    it 'keeps the loader current after a canceled upload' do
+      get loader_loads_path(marcom_loader, canceled: 1)
+      expect(crumbs.last).to eq(['Marketing and Communications', :current])
+    end
+
+    it 'ends a report on its archive, under a link back to the history' do
+      get loader_load_path(marcom_loader, load_report)
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['jpgs.zip', :current]])
+    end
+
+    # The card head once linked the loader too; the trail is now the one way up.
+    it 'links back to the history from the trail alone' do
+      get loader_load_path(marcom_loader, load_report)
+      links = response.parsed_body.css("a[href='#{loader_loads_path(marcom_loader)}']")
+      expect(links.map { |a| a.ancestors('nav').any? }).to eq([true])
+    end
+
+    it 'keeps the report current under a status filter' do
+      get loader_load_path(marcom_loader, load_report, status: 'failed')
+      expect(crumbs.last).to eq(['jpgs.zip', :current])
+    end
+
+    it 'ends the upload form on New upload' do
+      allow(AtlasRb::Collection).to receive(:children).and_return([])
+      allow(AtlasRb::Resource).to receive(:find_many).and_return([])
+
+      get new_loader_load_path(marcom_loader)
+
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['New upload', :current]])
     end
   end
 

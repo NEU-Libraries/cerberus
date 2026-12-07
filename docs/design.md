@@ -36,7 +36,9 @@ bracketing.
 | An empty state: nothing found, or nothing here yet | `.empty-container-state`, bare and centred: a muted icon, a title, a hint, and for a search a `__steps` list of only the next steps that apply, each with its link | `catalog/_zero_results` |
 
 `.admin-registry` is shared chrome despite its name: the impersonation form, My
-DRS and the Inbox all reuse it on surfaces that are not admin pages.
+DRS and the Inbox all reuse it on surfaces that are not admin pages. Draw it
+with `Cerberus::RegistryCardComponent`, and its empty state with
+`Cerberus::EmptyStateComponent`; [`components.md`](components.md) covers both.
 
 ### The edit pane insets plain content
 
@@ -165,7 +167,7 @@ the page it opens show the same icon.
 | The Group names feature | `fa-tags` | Its dashboard card, registry and form: the labels it manages, not a group |
 | A Set | `fa-layer-group` | Every Set page, the My Sets menu entry |
 | My DRS | `fa-folder-tree` | The My DRS page and its menu entry |
-| A loader | `fa-file-import` | Its dashboard card, the Loader registry, the loader chip on load pages |
+| A loader | `fa-file-import` | Its dashboard card, the Loader registry, My Loaders and its menu entry, the loader chip on load pages |
 | Move (reparent) | `fa-sitemap` | Its dashboard card and pages, the audit "Reparented" row, the Requests "Move" row |
 | Health: of the system, or of one Work | `fa-heart-pulse` | The System health and Work health dashboard cards and pages, the grade chip on a Work's Health tab |
 | Fixity | `fa-fingerprint` | The Fixity dashboard card and report |
@@ -397,12 +399,13 @@ A modal whose body loads into a turbo-frame must not open until that frame has
 loaded. Otherwise the content arrives mid-animation, and the modal visibly
 jumps or its text reflows as it grows. `lazy_modal_controller.js` handles
 this. Put `data-controller="lazy-modal"` on the `.modal`, and mark the frame
-with `data-lazy-modal-target="frame"`. The controller has two modes:
+with `data-lazy-modal-target="frame"`. `Cerberus::ModalComponent` sets the
+controller from its `lazy_url_key:` argument. The controller has two modes:
 
 | Mode | How to set it | Used by |
 |---|---|---|
 | Load on every open | `data-lazy-modal-url-key-value` names the trigger's data attribute holding the URL (`downloadsUrl` reads `data-downloads-url`). Closing resets the frame, so the next open asks again. | Downloads, Why this result? |
-| Load once | No url key. The frame's own lazy `src` loads on the first open and stays. | Add to set |
+| Load once | No url key. The frame's own lazy `src` loads on the first open and stays. | Add to set, Add page to set |
 
 While the frame loads, the cursor shows progress and the trigger carries
 `aria-busy`. A response slower than a second opens the modal on its
@@ -461,9 +464,10 @@ surface, start from the Audit History tab. It is a forensic ledger that sits
 beside Blacklight's search UI without looking like a different product.
 
 - `app/views/audit_events/_history.html.haml`: the card shell with a header
-  strip, a gated render, and partial dispatch.
-- `app/views/audit_events/_event_*.html.haml`: per-action partials that share
-  helper-rendered cells and vary only the action chip's class.
+  strip and a gated render.
+- `app/components/cerberus/audit_event_row_component.rb`: one row per event.
+  Its `MODIFIERS` map picks the row's tone class from the action, with a
+  generic fallback, and the cells come from the shared helpers.
 - `app/helpers/audit_events_helper.rb`: the formatting helpers (the timestamp
   split, the NUID chip, and the action table with a generic fallback for an
   unknown verb).

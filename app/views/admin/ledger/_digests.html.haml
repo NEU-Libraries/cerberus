@@ -12,8 +12,5 @@
     %nav.paginate-section{ 'aria-label' => 'Digest pages' }
       = paginate @notices, theme: 'blacklight'
 - else
-  .admin-registry__empty
-    %i.fa-solid.fa-book.admin-registry__empty-icon{'aria-hidden' => 'true'}
-    %p.mb-1.fw-semibold.text-body No digests yet
-    %p.mb-0.small.text-muted
-      A digest is written each morning for the day before, whenever there was something to report.
+  = render Cerberus::EmptyStateComponent.new(icon: 'fa-book', title: 'No digests yet') do
+    A digest is written each morning for the day before, whenever there was something to report.

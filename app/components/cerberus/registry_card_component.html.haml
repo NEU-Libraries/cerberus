@@ -1,0 +1,15 @@
+%div{card_attributes}
+  - if title
+    %header.admin-registry__head
+      = title_element do
+        - if icon?
+          %i{class: icon_classes, 'aria-hidden' => 'true'}
+        = title
+        - if count?
+          %span.admin-registry__count= count
+        = meta
+      - if subtitle?
+        %span.admin-registry__subtitle= subtitle
+      - if actions?
+        .admin-registry__head-actions= actions
+  = content

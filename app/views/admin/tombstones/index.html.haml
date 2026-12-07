@@ -5,13 +5,10 @@
 -# The bulk well sits below the card, as a page-level form footer, so the
 -# checkbox controller wraps both.
 %div{data: { controller: 'bulk-select' }}
-  .admin-registry.my-3
-    %header.admin-registry__head
-      %span.admin-registry__title
-        %i.fa-solid.fa-trash-can-arrow-up{'aria-hidden' => 'true'}
-        Suppressed items
-        - if documents.any?
-          %span.admin-registry__count= pluralize(@response.total, 'item')
+  = render Cerberus::RegistryCardComponent.new(icon: 'fa-trash-can-arrow-up', title: 'Suppressed items') do |card|
+    - card.with_meta do
+      - if documents.any?
+        %span.admin-registry__count= pluralize(@response.total, 'item')
 
     .p-3
       %p.text-muted.small.mb-0
@@ -40,51 +37,47 @@
             Search
 
     - if documents.any?
-      .table-responsive
-        %table.table.table-borderless.admin-registry-table
-          %thead
-            %tr
-              %th.bulk-select-cell{scope: 'col'}
-                = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input', 'aria-label' => 'Select every item on this page', data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
-              %th{scope: 'col'} Title
-              %th{scope: 'col'} Parent
-              %th{scope: 'col'} Type
-              %th{scope: 'col'} PID
-              %th{scope: 'col'}
-          %tbody
-            - documents.each do |doc|
-              %tr
-                %td.bulk-select-cell
-                  = check_box_tag 'ids[]', doc.to_param, false, id: "select_#{doc.to_param}", form: 'tombstone-bulk', class: 'form-check-input', 'aria-label' => "Select #{finder_doc_title(doc)}", data: { bulk_select_target: 'item', action: 'bulk-select#update' }
-                %td
-                  .admin-registry-table__name= finder_doc_heading(doc)
-                %td= tombstone_parent_cell(@parents[StructuralParents.parent_uuid(doc)])
-                %td= finder_type_chip(doc.klass_type)
-                %td
-                  %span.admin-registry-table__id= doc.to_param
-                %td.text-end
-                  .d-inline-flex.gap-3.align-items-center
-                    = button_to restore_admin_tombstone_path(doc.to_param), params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--restore', form: { class: 'd-inline', data: { turbo_confirm: "Restore “#{finder_doc_title(doc)}”? It will be discoverable again.", turbo_confirm_title: 'Confirm restore', turbo_confirm_button: 'Restore', turbo_confirm_variant: 'primary' } } do
-                      %i.fa-solid.fa-rotate-left{'aria-hidden' => 'true'}
-                      Restore
-                    - if current_user&.admin?
-                      = button_to admin_tombstone_path(doc.to_param), method: :delete, params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--purge', form: { class: 'd-inline', data: { turbo_confirm: tombstone_purge_confirm(doc), turbo_confirm_title: 'Confirm permanent deletion', turbo_confirm_button: 'Delete permanently' } } do
-                        %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
-                        Delete permanently
+      = render Cerberus::RegistryTableComponent.new() do |table|
+        - table.with_head do
+          %th.bulk-select-cell{scope: 'col'}
+            = check_box_tag 'select_all', '1', false, id: 'select_all', class: 'form-check-input', 'aria-label' => 'Select every item on this page', data: { bulk_select_target: 'all', action: 'bulk-select#toggleAll' }
+          %th{scope: 'col'} Title
+          %th{scope: 'col'} Parent
+          %th{scope: 'col'} Type
+          %th{scope: 'col'} PID
+          %th{scope: 'col'}
+            %span.visually-hidden Actions
+        - documents.each do |doc|
+          %tr
+            %td.bulk-select-cell
+              = check_box_tag 'ids[]', doc.to_param, false, id: "select_#{doc.to_param}", form: 'tombstone-bulk', class: 'form-check-input', 'aria-label' => "Select #{finder_doc_title(doc)}", data: { bulk_select_target: 'item', action: 'bulk-select#update' }
+            %td
+              .admin-registry-table__name= finder_doc_heading(doc)
+            %td= tombstone_parent_cell(@parents[StructuralParents.parent_uuid(doc)])
+            %td= finder_type_chip(doc.klass_type)
+            %td
+              %span.admin-registry-table__id= doc.to_param
+            %td.text-end
+              .d-inline-flex.gap-3.align-items-center
+                = button_to restore_admin_tombstone_path(doc.to_param), params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--restore', form: { class: 'd-inline', data: { turbo_confirm: "Restore “#{finder_doc_title(doc)}”? It will be discoverable again.", turbo_confirm_title: 'Confirm restore', turbo_confirm_button: 'Restore', turbo_confirm_variant: 'primary' } } do
+                  %i.fa-solid.fa-rotate-left{'aria-hidden' => 'true'}
+                  Restore
+                - if current_user&.admin?
+                  = button_to admin_tombstone_path(doc.to_param), method: :delete, params: { type: doc.klass_type }, class: 'admin-registry-table__edit admin-registry-table__edit--purge', form: { class: 'd-inline', data: { turbo_confirm: tombstone_purge_confirm(doc), turbo_confirm_title: 'Confirm permanent deletion', turbo_confirm_button: 'Delete permanently' } } do
+                    %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
+                    Delete permanently
 
       - if @response.respond_to?(:total_pages) && @response.total_pages > 1
         .px-3.pt-2
           = paginate @response
     - elsif params[:q].present? || @from || @to
-      .admin-registry__empty
-        %p.mb-2.text-muted No suppressed items match these filters.
-        = link_to 'Show all suppressed items', admin_tombstones_path, class: 'btn btn-tonal-secondary btn-sm'
+      = render Cerberus::EmptyStateComponent.new do |empty|
+        - empty.with_action do
+          = link_to 'Show all suppressed items', admin_tombstones_path, class: 'btn btn-tonal-secondary btn-sm'
+        No suppressed items match these filters.
     - else
-      .admin-registry__empty
-        %i.fa-solid.fa-trash-can-arrow-up.admin-registry__empty-icon{'aria-hidden' => 'true'}
-        %p.mb-1.fw-semibold.text-body Nothing is suppressed
-        %p.mb-0.small.text-muted
-          When a Work, Collection or Community is deleted, it appears here so it can be restored.
+      = render Cerberus::EmptyStateComponent.new(icon: 'fa-trash-can-arrow-up', title: 'Nothing is suppressed') do
+        When a Work, Collection or Community is deleted, it appears here so it can be restored.
 
   - if documents.any?
     = form_with url: bulk_admin_tombstones_path, id: 'tombstone-bulk', class: 'well p-3 my-3 rounded-3 bulk-actions', data: { bulk_select_target: 'well' }, html: { hidden: true } do

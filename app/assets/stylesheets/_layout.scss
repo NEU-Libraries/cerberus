@@ -490,6 +490,14 @@ ol.breadcrumb {
   color: var(--drs-gray-800);
 }
 
+// A card that opens the page's content sits 16px under the trail, as a heading
+// well does. The layout's .row is a flex container, so the card's top margin
+// cannot collapse into the trail's bottom margin and would double the gap.
+// !important because the card's margin is Bootstrap's my-3, itself !important.
+#main-container > nav:has(> .breadcrumb) + .row > * > .admin-registry:first-child {
+  margin-top: 0 !important;
+}
+
 // Bootstrap paints the active tab, and the bottom edge it lays over the tab
 // line, with --bs-body-bg. That stays white while the page is $gray-100, so set
 // both to the surface the tabs actually sit on.

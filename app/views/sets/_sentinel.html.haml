@@ -44,8 +44,8 @@
           %input#work-grants-replace.form-check-input{ type: 'radio', name: 'work_access[grants_mode]', value: 'replace', checked: grants_mode == 'replace', data: { action: 'change->reveal#sync' } }
           %label.form-check-label{ for: 'work-grants-replace' } Replace each work’s groups with these
       .mt-3{ hidden: grants_mode != 'replace', data: { 'reveal-target': 'section', controller: 'group-permissions', 'group-permissions-resource-value': 'work_access' } }
-        = render 'shared/group_permissions', resource: 'work_access', noun: 'work', heading: nil,
-                                             grants: sentinel_grant_rows(sentinel, groups), groups: groups
+        = render Cerberus::GroupPermissionsComponent.new(resource: 'work_access', noun: 'work', heading: nil,
+                                                       grants: sentinel_grant_rows(sentinel, groups), groups: groups)
 
     %hr.section-divider.my-3
 
@@ -66,11 +66,11 @@
         %h6.derivative-group-heading Images
         %ol.derivative-ladder.list-unstyled.mb-4
           - Sentinel::IMAGE_LADDER.each do |tier|
-            = render 'shared/derivative_tier', tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work'
+            = render Cerberus::DerivativeTierComponent.new(tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work')
         %h6.derivative-group-heading Files by type
         %ul.derivative-independent.list-unstyled.mb-0
           - Sentinel::INDEPENDENT.each do |tier|
-            = render 'shared/derivative_tier', tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work'
+            = render Cerberus::DerivativeTierComponent.new(tier: tier, sentinel: sentinel, groups: groups, open_label: 'Inherit from the work')
 
     .well.p-3.my-3.rounded-3
       = f.button 'Save', type: :submit, class: 'btn btn-success'

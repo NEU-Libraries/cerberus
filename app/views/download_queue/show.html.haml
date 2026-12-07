@@ -1,69 +1,52 @@
 - content_for :page_title, 'Download Queue'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-download{'aria-hidden' => 'true'}
-      Download Queue
-      - if @queue.count.positive?
-        %span.admin-registry__count= pluralize(@queue.count, 'file')
-    - if @queue.count.positive?
-      .admin-registry__head-actions
-        = link_to download_queue_archive_path, class: 'btn btn-primary btn-sm', data: { turbo: false } do
-          %i.fa-solid.fa-file-zipper.me-1{'aria-hidden' => 'true'}
-          Download all
-        = button_to download_queue_path, method: :delete, class: 'btn btn-tonal-secondary btn-sm',
-            form: { class: 'd-inline' }, data: { turbo_confirm: 'Clear all files from your download queue?' } do
-          %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
-          Clear queue
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-download', title: 'Download Queue',
+                                       count: (pluralize(@queue.count, 'file') if @queue.count.positive?)) do |card|
+  - if @queue.count.positive?
+    - card.with_actions do
+      = link_to download_queue_archive_path, class: 'btn btn-primary btn-sm', data: { turbo: false } do
+        %i.fa-solid.fa-file-zipper.me-1{'aria-hidden' => 'true'}
+        Download all
+      = button_to download_queue_path, method: :delete, class: 'btn btn-tonal-secondary btn-sm',
+          form: { class: 'd-inline' }, data: { turbo_confirm: 'Clear all files from your download queue?' } do
+        %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
+        Clear queue
 
   - if @queue.count.positive?
     -# Files grouped by parent work (mirrors the zip's per-work folders). A
     -# work's first row links its title; later rows repeat the title as plain
     -# muted text, so no Work cell reads as missing data.
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
+    = render Cerberus::RegistryTableComponent.new(columns: ['Work', 'File', 'Identifier', { label: 'Remove', class: 'text-end', hidden: true }]) do
+      - @queue.items.group_by { |item| item['w'] }.each do |work_noid, entries|
+        - work_title = @titles.dig(work_noid, 'title').presence || 'Untitled work'
+        - entries.each_with_index do |entry, index|
+          -# Two kinds of queued item: a content Blob (identified by its noid)
+          -# or a derivative (identified by its role token, since derivatives
+          -# carry no persistent identifier, so its Identifier cell names the work
+          -# it derives from). Both take their label from the work's assets; a
+          -# role falls back to its titleized token.
+          - derivative = entry['d'].present?
+          - file_label = derivative ? (@labels.dig(work_noid, entry['d']).presence || entry['d'].titleize) : (@labels.dig(work_noid, entry['b']).presence || 'File')
+          - remove_params = derivative ? { work_noid: work_noid, role: entry['d'] } : { work_noid: work_noid, blob_noid: entry['b'] }
           %tr
-            %th{scope: 'col'} Work
-            %th{scope: 'col'} File
-            %th{scope: 'col'} Identifier
-            %th.text-end{scope: 'col'}
-              %span.visually-hidden Remove
-        %tbody
-          - @queue.items.group_by { |item| item['w'] }.each do |work_noid, entries|
-            - work_title = @titles.dig(work_noid, 'title').presence || 'Untitled work'
-            - entries.each_with_index do |entry, index|
-              -# Two kinds of queued item: a content Blob (identified by its noid)
-              -# or a derivative (identified by its role token, since derivatives
-              -# carry no persistent identifier, so its Identifier cell names the work
-              -# it derives from). Both take their label from the work's assets; a
-              -# role falls back to its titleized token.
-              - derivative = entry['d'].present?
-              - file_label = derivative ? (@labels.dig(work_noid, entry['d']).presence || entry['d'].titleize) : (@labels.dig(work_noid, entry['b']).presence || 'File')
-              - remove_params = derivative ? { work_noid: work_noid, role: entry['d'] } : { work_noid: work_noid, blob_noid: entry['b'] }
-              %tr
-                %td
-                  - if index.zero?
-                    = link_to enhanced_text(work_title), work_path(work_noid), class: 'admin-registry-table__name fw-semibold'
-                    %span.admin-registry-table__id.ms-2= work_noid
-                  - else
-                    %span.admin-registry-table__repeat{title: plain_text(work_title)}= enhanced_text(work_title)
-                %td.admin-registry-table__name= file_label
-                %td
-                  - if derivative
-                    %span.text-muted.small derivative of
-                    %span.admin-registry-table__id= work_noid
-                  - else
-                    %span.admin-registry-table__id= entry['b']
-                %td.text-end
-                  = button_to download_queue_item_path(remove_params), method: :delete,
-                      class: 'btn btn-tonal-danger btn-sm', form: { class: 'd-inline' },
-                      'aria-label' => "Remove #{file_label} from the queue" do
-                    %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
+            %td
+              - if index.zero?
+                = link_to enhanced_text(work_title), work_path(work_noid), class: 'admin-registry-table__name fw-semibold'
+                %span.admin-registry-table__id.ms-2= work_noid
+              - else
+                %span.admin-registry-table__repeat{title: plain_text(work_title)}= enhanced_text(work_title)
+            %td.admin-registry-table__name= file_label
+            %td
+              - if derivative
+                %span.text-muted.small derivative of
+                %span.admin-registry-table__id= work_noid
+              - else
+                %span.admin-registry-table__id= entry['b']
+            %td.text-end
+              = button_to download_queue_item_path(remove_params), method: :delete,
+                  class: 'btn btn-tonal-danger btn-sm', form: { class: 'd-inline' },
+                  'aria-label' => "Remove #{file_label} from the queue" do
+                %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-download.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold Your download queue is empty.
-      %p.text-muted.small.mb-0
-        Click “Downloads” then “Add to queue” for any work to add its files to your download queue.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-download', title: 'Your download queue is empty.') do
+      Click “Downloads” then “Add to queue” for any work to add its files to your download queue.

@@ -3,11 +3,7 @@
 - content_for(:container_header) do
   = render 'shared/breadcrumbs', show_add: false
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-arrow-up-from-bracket{'aria-hidden' => 'true'}
-      Upload a file
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-arrow-up-from-bracket', title: 'Upload a file') do
   .p-3
     %p.text-muted.small.mb-3
       Add a file to

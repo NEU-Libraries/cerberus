@@ -4,18 +4,15 @@
 -# registries: header strip carrying the subject and the one action, bordered
 -# card beneath. It previously sat in a flat .well, which read as a different
 -# product from the table the reader had just clicked out of.
-.admin-registry.my-3.inbox-message
-  %header.admin-registry__head
-    %h1.admin-registry__title.h6.mb-0
-      %i.fa-solid.fa-envelope-open{'aria-hidden' => 'true'}
-      = @message.subject
-    -# Dismissing is the target's own choice, so an impersonating admin reads only.
-    - unless impersonating?
-      .admin-registry__head-actions
-        = button_to message_path(@message), method: :delete, class: 'btn btn-tonal-danger btn-sm',
-          form: { data: { turbo_confirm: 'Dismiss this message from your inbox?' } } do
-          %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
-          Dismiss
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-envelope-open', title: @message.subject, title_tag: :h1, title_class: 'h6 mb-0',
+                                       html: { class: 'inbox-message' }) do |card|
+  -# Dismissing is the target's own choice, so an impersonating admin reads only.
+  - unless impersonating?
+    - card.with_actions do
+      = button_to message_path(@message), method: :delete, class: 'btn btn-tonal-danger btn-sm',
+        form: { data: { turbo_confirm: 'Dismiss this message from your inbox?' } } do
+        %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
+        Dismiss
 
   .admin-registry__body
     .inbox-message__meta.text-muted

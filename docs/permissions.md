@@ -33,7 +33,7 @@ created it, or to whoever ran the seed.
 ## `GrantRow`, and why a row knows if it is revocable
 
 `GrantRow` is one group grant as the permissions editor renders it, in
-`shared/_group_permissions`.
+`Cerberus::GroupPermissionsComponent`.
 
 `ability` holds the wire token Atlas expects, `read` or `edit`. The human label
 ("View" or "Manage") comes from `ability_label`. So a row round-trips through

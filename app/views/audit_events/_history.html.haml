@@ -4,9 +4,8 @@
 -#   resource_id — the Atlas resource ID to fetch history for
 -#
 -# Gated by `can?(:read, :audit_event)`, which admins and delegated admins hold,
--# so the audience is one Ability rule rather than a view hunt. Per-event
--# rendering dispatches to `_event_<action>` partials with `_event_generic` as
--# the fallback — adding a new action type is a new file, not a case-statement edit.
+-# so the audience is one Ability rule rather than a view hunt. Each row is a
+-# Cerberus::AuditEventRowComponent; a new action's tone is one MODIFIERS entry.
 -#
 -# Performance trade-off (acceptable for the admin tiers alone): fires an inline
 -# HTTP request to Atlas on every edit-page render. Opening the tab to editors
@@ -52,7 +51,4 @@
             -# resolves per row off Rails.cache, so priming here is the
             -# difference between one batch and a request per distinct NUID.
             - NuidResolver.names_for(events.flat_map { |e| [e['actor_nuid'], e['on_behalf_of_nuid']] })
-            - events.each do |event|
-              - action_partial = "audit_events/event_#{event['action']}"
-              - resolved = lookup_context.exists?(action_partial, [], true) ? action_partial : 'audit_events/event_generic'
-              = render partial: resolved, locals: { event: event, resource_id: resource_id }
+            = render Cerberus::AuditEventRowComponent.with_collection(events, resource_id: resource_id)

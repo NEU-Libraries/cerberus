@@ -1,12 +1,8 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-sitemap{'aria-hidden' => 'true'}
-      Confirm move
-    .admin-registry__head-actions
-      = render 'steps', step: 3
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-sitemap', title: 'Confirm move') do |card|
+  - card.with_actions do
+    = render 'steps', step: 3
 
   .p-3
     .reparent-preview

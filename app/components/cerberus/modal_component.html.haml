@@ -1,0 +1,7 @@
+%div{modal_attributes}
+  %div{class: dialog_classes}
+    %div{class: content_classes}
+      .modal-header
+        %h2.modal-title.h5{id: label_id}= title
+        %button.btn-close{type: 'button', 'aria-label' => 'Close', data: { 'bs-dismiss' => 'modal' }}
+      = content

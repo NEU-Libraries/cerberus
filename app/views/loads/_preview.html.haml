@@ -12,20 +12,13 @@
     -# opts out of the cache, as the XML editor does.
     = javascript_import_module_tag "preview_application"
     = tag.meta(name: "turbo-cache-control", content: "no-cache")
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-eye{'aria-hidden' => 'true'}
-      Preview
-      %span.text-muted.fw-normal= load_report.source_filename
-      - if load_report.failed?
-        %span.ingest-status.ingest-status--failed.ms-2
-          %i.fa-solid{class: load_report_status_icon('failed'), 'aria-hidden' => 'true'}
-          Failed
-    %span.admin-registry__subtitle
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
-
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-eye', title: 'Preview') do |card|
+  - card.with_meta do
+    %span.text-muted.fw-normal= load_report.source_filename
+    - if load_report.failed?
+      %span.ingest-status.ingest-status--failed.ms-2
+        %i.fa-solid{class: load_report_status_icon('failed'), 'aria-hidden' => 'true'}
+        Failed
   .admin-registry__body
     - if preview.blocked?
       .alert.alert-danger.d-flex.gap-2.mb-0

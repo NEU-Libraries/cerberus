@@ -21,8 +21,8 @@
     %h4.pt-4.pb-2 Permissions
     .row
       .col-sm
-        = render 'shared/visibility_control', resource: 'collection'
-    = render 'shared/group_permissions', resource: 'collection'
+        = render Cerberus::VisibilityControlComponent.new(resource: 'collection', **visibility_state)
+    = render Cerberus::GroupPermissionsComponent.new(resource: 'collection', grants: @permissions, groups: @groups)
 
     .well.p-3.my-3.rounded-3
       = f.button :submit, class: "btn btn-primary"

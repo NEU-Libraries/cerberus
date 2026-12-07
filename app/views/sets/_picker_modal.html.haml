@@ -10,37 +10,30 @@
 -# Locals:
 -#   kind — 'work' or 'collection'
 -#   noid — the item's NOID
-- modal_id = "add-to-set-#{noid}"
-- label_id = "add-to-set-label-#{noid}"
 - frame_id = "set-picker-#{noid}"
 
-.modal.fade{id: modal_id, tabindex: '-1', 'aria-labelledby' => label_id, 'aria-hidden' => 'true',
-             data: { controller: 'lazy-modal' }}
-  .modal-dialog.modal-dialog-centered.modal-dialog-scrollable
-    -# `text-start` defends against `.text-end` ancestors in the host row
-    -# (the icon rail) bleeding into the modal contents.
-    .modal-content.text-start.set-picker
-      .modal-header
-        %h5.modal-title{id: label_id} Add to set
-        %button.btn-close{type: 'button', 'aria-label': 'Close', data: { 'bs-dismiss': 'modal' }}
-      .modal-body
-        - if kind == 'collection'
-          %p.small.text-muted.mb-2
-            Every work in this collection will be added to the Set, including any new works added to the collection in the future.
-        %form.mb-2{action: picker_sets_path, method: 'get',
-                   data: { controller: 'picker-search', turbo_frame: frame_id }}
-          %input{type: 'hidden', name: "#{kind}_id", value: noid}
-          %input.form-control{type: 'search', name: 'q', placeholder: 'Filter your sets by title…',
-                              'aria-label' => 'Filter your sets by title', autocomplete: 'off',
-                              data: { action: 'input->picker-search#search' }}
-        = turbo_frame_tag frame_id, src: picker_sets_path(:"#{kind}_id" => noid), loading: :lazy,
-                                    data: { 'lazy-modal-target' => 'frame' } do
-          .py-2.small.text-muted Loading your sets…
-      .modal-footer.justify-content-between
-        -# Carries the item and this page, so the new set is created with the item
-        -# already in it and the user lands back here, as an add from a row would.
-        = link_to new_set_path(:"#{kind}_id" => noid, return_to: request.fullpath),
-                  class: 'small text-decoration-none', data: { turbo_frame: '_top' } do
-          %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-          New set
-        %button.btn.btn-secondary.btn-sm{type: 'button', data: { 'bs-dismiss': 'modal' }} Done
+-# `text-start` defends against `.text-end` ancestors in the host row
+-# (the icon rail) bleeding into the modal contents.
+= render Cerberus::ModalComponent.new(id: "add-to-set-#{noid}", title: 'Add to set', scrollable: true,
+                                      content_class: 'text-start set-picker', lazy_url_key: true) do
+  .modal-body
+    - if kind == 'collection'
+      %p.small.text-muted.mb-2
+        Every work in this collection will be added to the Set, including any new works added to the collection in the future.
+    %form.mb-2{action: picker_sets_path, method: 'get',
+               data: { controller: 'picker-search', turbo_frame: frame_id }}
+      %input{type: 'hidden', name: "#{kind}_id", value: noid}
+      %input.form-control{type: 'search', name: 'q', placeholder: 'Filter your sets by title…',
+                          'aria-label' => 'Filter your sets by title', autocomplete: 'off',
+                          data: { action: 'input->picker-search#search' }}
+    = turbo_frame_tag frame_id, src: picker_sets_path(:"#{kind}_id" => noid), loading: :lazy,
+                                data: { 'lazy-modal-target' => 'frame' } do
+      .py-2.small.text-muted Loading your sets…
+  .modal-footer.justify-content-between
+    -# Carries the item and this page, so the new set is created with the item
+    -# already in it and the user lands back here, as an add from a row would.
+    = link_to new_set_path(:"#{kind}_id" => noid, return_to: request.fullpath),
+              class: 'small text-decoration-none', data: { turbo_frame: '_top' } do
+      %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+      New set
+    %button.btn.btn-tonal-secondary.btn-sm{type: 'button', data: { 'bs-dismiss': 'modal' }} Done

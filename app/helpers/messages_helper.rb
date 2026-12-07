@@ -23,9 +23,8 @@ module MessagesHelper
   end
 
   def message_group_chip(message)
-    tag.span(class: 'inbox-group-chip') do
-      safe_join([tag.i(class: 'fa-solid fa-user-group me-1', 'aria-hidden': 'true'),
-                 pretty_group_name(message.recipient_group)])
+    render(Cerberus::ChipComponent.new(css_class: 'inbox-group-chip', icon: 'fa-user-group')) do
+      pretty_group_name(message.recipient_group)
     end
   end
 

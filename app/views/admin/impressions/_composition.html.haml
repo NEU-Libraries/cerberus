@@ -32,6 +32,5 @@
   - if composition.classification_counts.any?
     .usage-chart{data: {controller: 'usage-chart', 'usage-chart-kind-value' => 'pie', 'usage-chart-dataset-value' => composition.classification_counts.to_json, 'usage-chart-colors-value' => usage_composition_colors.to_json}}
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-chart-simple.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.text-muted.mb-0 No classified content yet.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-chart-simple') do
+      No classified content yet.

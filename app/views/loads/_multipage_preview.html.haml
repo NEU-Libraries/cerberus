@@ -5,20 +5,13 @@
 / anything is minted. Per-item validation is the run-time job's work, not the
 / preview's. Reuses the .admin-registry / .load-report-overview /
 / .ingest-status chrome — no bespoke CSS.
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-eye{'aria-hidden' => 'true'}
-      Preview
-      %span.text-muted.fw-normal= load_report.source_filename
-      - if load_report.failed?
-        %span.ingest-status.ingest-status--failed.ms-2
-          %i.fa-solid{class: load_report_status_icon('failed'), 'aria-hidden' => 'true'}
-          Failed
-    %span.admin-registry__subtitle
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
-
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-eye', title: 'Preview') do |card|
+  - card.with_meta do
+    %span.text-muted.fw-normal= load_report.source_filename
+    - if load_report.failed?
+      %span.ingest-status.ingest-status--failed.ms-2
+        %i.fa-solid{class: load_report_status_icon('failed'), 'aria-hidden' => 'true'}
+        Failed
   .admin-registry__body
     - if preview.structural_errors.any?
       .alert.alert-danger.d-flex.gap-2.mb-0
@@ -67,19 +60,14 @@
           %span.fw-semibold.text-body= first.label
 
       - if first.pages.any?
-        .table-responsive
-          %table.table.table-borderless.admin-registry-table.ingest-table
+        = render Cerberus::RegistryTableComponent.new(columns: ['Sequence', 'Page file'], table_class: 'ingest-table') do |table|
+          - table.with_caption do
             %caption.visually-hidden Pages of the first item, in the order they will attach to its Work
-            %thead
-              %tr
-                %th{scope: 'col'} Sequence
-                %th{scope: 'col'} Page file
-            %tbody
-              - first.pages.each do |page|
-                %tr
-                  %td= page.sequence
-                  %td
-                    %code.admin-registry-table__id= page.file_name
+          - first.pages.each do |page|
+            %tr
+              %td= page.sequence
+              %td
+                %code.admin-registry-table__id= page.file_name
 
       - if preview.mods_xml.present?
         / The first item's MODS, two-up: raw document beside Atlas's rendered

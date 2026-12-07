@@ -1,64 +1,49 @@
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
+
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: @loader.display_name) do |card|
+  - card.with_actions do
+    %span.admin-registry__subtitle
       %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = @loader.display_name
-    .admin-registry__head-actions
-      %span.admin-registry__subtitle
-        %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-        = @loader.slug
-      = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
-        New upload
+      = @loader.slug
+    = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
+      %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
+      New upload
 
   - if @load_reports.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table
-        %thead
-          %tr
-            %th{scope: 'col'} Status
-            %th{scope: 'col'} Archive
-            %th{scope: 'col'} Submitted by
-            %th{scope: 'col'} Destination
-            %th{scope: 'col'} Progress
-            %th{scope: 'col'} Started
-            %th{scope: 'col'} Finished
-            %th{scope: 'col'}
-        %tbody
-          - @load_reports.each do |lr|
-            %tr
-              %td
-                %span.ingest-status{class: "ingest-status--#{lr.status}"}
-                  %i.fa-solid{class: load_report_status_icon(lr.status), 'aria-hidden' => 'true'}
-                  = lr.status.humanize
-              %td
-                %span.admin-registry-table__id= lr.source_filename
-              %td
-                - if lr.creator_nuid.present?
-                  %span.admin-registry-table__id= lr.creator_nuid
-                - else
-                  %span.text-muted —
-              %td
-                - if lr.parent_collection_id.present?
-                  = load_destination(lr.parent_collection_id)
-                - else
-                  %span.text-muted —
-              %td.text-muted= load_report_progress_summary(lr)
-              %td= lr.started_at&.strftime('%Y-%m-%d %H:%M %Z') || '—'
-              %td= lr.finished_at&.strftime('%Y-%m-%d %H:%M %Z') || '—'
-              %td.text-end
-                = link_to loader_load_path(@loader, lr), class: 'admin-registry-table__edit' do
-                  %i.fa-solid.fa-arrow-right{'aria-hidden' => 'true'}
-                  Open
-                = button_to loader_load_path(@loader, lr), method: :delete, class: 'admin-registry-table__edit admin-registry-table__edit--danger ms-2', form: { class: 'd-inline', data: { turbo_confirm: 'Delete this load run? The run record is removed; any Works it already ingested are not affected.' } } do
-                  %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
-                  Delete
+    = render Cerberus::RegistryTableComponent.new(columns: ['Status', 'Archive', 'Submitted by', { label: 'Destination', class: 'admin-registry-table__title-col' }, 'Progress', 'Ran', { label: 'Actions', hidden: true }]) do
+      - @load_reports.each do |lr|
+        %tr
+          %td
+            %span.ingest-status{class: "ingest-status--#{lr.status}"}
+              %i.fa-solid{class: load_report_status_icon(lr.status), 'aria-hidden' => 'true'}
+              = lr.status.humanize
+          %td
+            %span.admin-registry-table__id.admin-registry-table__id--truncate{title: lr.source_filename}= lr.source_filename
+          %td
+            - if lr.creator_nuid.present?
+              %span.admin-registry-table__id= lr.creator_nuid
+            - else
+              %span.text-muted —
+          %td
+            - if lr.parent_collection_id.present?
+              = load_destination(lr.parent_collection_id)
+            - else
+              %span.text-muted —
+          %td.text-nowrap= load_report_progress(lr)
+          %td.text-nowrap.admin-registry-table__when= load_report_ran(lr)
+          %td.text-end.text-nowrap
+            .admin-registry-table__actions
+              = link_to loader_load_path(@loader, lr), class: 'admin-registry-table__edit' do
+                %i.fa-solid.fa-arrow-right{'aria-hidden' => 'true'}
+                Open
+              = button_to loader_load_path(@loader, lr), method: :delete, class: 'admin-registry-table__edit admin-registry-table__edit--danger', form: { class: 'd-inline', data: { turbo_confirm: 'Delete this load run? The run record is removed; any Works it already ingested are not affected.' } } do
+                %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
+                Delete
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-file-import.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No past uploads
-      %p.mb-3.small.text-muted
-        This loader takes #{loader_intake_description(@loader)}.
-      = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
-        Begin first upload
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-file-import', title: 'No past uploads') do |empty|
+      - empty.with_action do
+        = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
+          %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
+          Begin first upload
+      This loader takes #{loader_intake_description(@loader)}.

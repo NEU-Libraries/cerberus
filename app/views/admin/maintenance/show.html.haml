@@ -3,16 +3,13 @@
 - unreachable = @window.unreachable.present?
 - open_now    = @window.read_only.present? && !unreachable
 - source      = @window.source.presence
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-screwdriver-wrench{'aria-hidden' => 'true'}
-      Maintenance window
-      %span.admin-registry__count
-        - if unreachable
-          Atlas not answering
-        - else
-          = open_now ? 'Read-only' : 'Accepting writes'
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-screwdriver-wrench', title: 'Maintenance window') do |card|
+  - card.with_meta do
+    %span.admin-registry__count
+      - if unreachable
+        Atlas not answering
+      - else
+        = open_now ? 'Read-only' : 'Accepting writes'
 
   .p-3
     %p.text-body-secondary

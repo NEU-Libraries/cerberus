@@ -170,6 +170,35 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
     word-break: break-all;
+
+    // A file name stays on one line and ends in an ellipsis, where break-all
+    // would split it mid-word. The element's title carries the whole name.
+    &--truncate {
+      max-width: 9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+      word-break: normal;
+    }
+  }
+
+  // The one column left to wrap in a table whose other cells keep to one
+  // line. Without a floor it takes whatever width is left, down to a word.
+  &__title-col {
+    min-width: 11rem;
+  }
+
+  // A row's actions side by side at one width, so they line up from row to
+  // row. Their cell takes text-nowrap, and a narrow screen scrolls the table.
+  &__actions {
+    display: inline-flex;
+    gap: 0.5rem;
+
+    .admin-registry-table__edit {
+      justify-content: center;
+      min-width: 4.75rem;
+    }
   }
 
   // A date in a ledger column. Tabular figures so the column scans vertically:

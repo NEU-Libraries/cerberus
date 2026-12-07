@@ -23,29 +23,18 @@
 = render 'admin/ledger/day_filter'
 
 - if @notices.any?
-  .table-responsive
-    %table.table.table-borderless.admin-registry-table.ledger-table
-      %thead
-        %tr
-          %th.text-nowrap{scope: 'col'} Asked
-          %th{scope: 'col'} For
-          %th{scope: 'col'} About
-          %th{scope: 'col'} Who asked
-      %tbody
-        - @notices.each do |notice|
-          = render partial: 'admin/ledger/request', locals: { notice: notice }
+  = render Cerberus::RegistryTableComponent.new(columns: [{ label: 'Asked', class: 'text-nowrap' }, 'For', 'About', 'Who asked'], table_class: 'ledger-table') do
+    - @notices.each do |notice|
+      = render partial: 'admin/ledger/request', locals: { notice: notice }
   - if @notices.total_pages > 1
     %nav.paginate-section{ 'aria-label' => 'Request pages' }
       = paginate @notices, theme: 'blacklight'
 - else
-  .admin-registry__empty
-    %i.fa-solid.fa-clipboard-check.admin-registry__empty-icon{'aria-hidden' => 'true'}
-    -# Say which emptiness this is. Narrowed to a day, "nothing asked for yet"
-    -# would be a plain lie about the repository.
+  -# Say which emptiness this is. Narrowed to a day, "nothing asked for yet"
+  -# would be a plain lie about the repository.
+  - empty_title = @on ? "Nothing asked for on #{@on.strftime('%B %-d, %Y')}" : 'Nothing asked for yet'
+  = render Cerberus::EmptyStateComponent.new(icon: 'fa-clipboard-check', title: empty_title) do
     - if @on
-      %p.mb-1.fw-semibold.text-body= "Nothing asked for on #{@on.strftime('%B %-d, %Y')}"
-      %p.mb-0.small.text-muted= link_to 'Show every day', admin_ledger_path(tab: 'requests')
+      = link_to 'Show every day', admin_ledger_path(tab: 'requests')
     - else
-      %p.mb-1.fw-semibold.text-body Nothing asked for yet
-      %p.mb-0.small.text-muted
-        Requests to delete or move a work, and to restrict a collection or community, appear here.
+      Requests to delete or move a work, and to restrict a collection or community, appear here.

@@ -1,12 +1,8 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-sitemap{'aria-hidden' => 'true'}
-      Choose a new parent
-    .admin-registry__head-actions
-      = render 'steps', step: 2
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-sitemap', title: 'Choose a new parent') do |card|
+  - card.with_actions do
+    = render 'steps', step: 2
 
   .p-3
     .reparent-node-summary

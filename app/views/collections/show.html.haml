@@ -4,38 +4,18 @@
   = render 'shared/breadcrumbs'
   -# = breadcrumbs
 
-  .container.p-4.my-3.well.rounded-3
-    .row
-      = render partial: "shared/thumbnail", locals: {src: @collection.thumbnail, src_2x: @collection.thumbnail_2x, type: "Collection"} if !@collection.thumbnail.blank?
-      .col
-        - if @response.documents.present? || params[:q].present?
-          .scoped-search-wrap.float-md-end.ms-md-3.mb-3.mb-md-0
-            = render 'shared/scoped_search', path: collection_path(@collection.id), label: 'Search this collection'
-        %h3.d-inline
-          = enhanced_text(@collection.title)
-        %h5.d-inline.text-subtle
-          %span.fa-solid.fa-folder-open.ps-2.pe-1{'aria-hidden' => 'true'}
-          Collection
-        .clearfix.pt-3
-        .container-description
-          = enhanced_paragraphs(@collection.description)
-        .clearfix.pt-3
-          - if user_signed_in?
-            .float-end
-              - if @can_edit
-                -# Full reload rather than a Turbo visit: the edit page picks its active
-                -# tab from the URL fragment after the document loads, so a Turbo swap can
-                -# show the previous pane for a frame before tab-hash corrects it.
-                = link_to "Edit", edit_collection_path(@collection.id), class: "px-3", data: { turbo: false }
-              -# A collection that holds items is offered the cascading delete,
-              -# to whom CascadeTombstoning allows it (@cascade_targets).
-              - if @can_tombstone && (@response.documents.empty? || @cascade_targets)
-                = render 'shared/tombstone_modal',
-                         id:      @collection.id,
-                         kind:    'collection',
-                         path:    tombstone_collection_path(@collection.id),
-                         cascade: @cascade_targets,
-                         title:   @collection.title
+  = render Cerberus::ContainerHeaderComponent.new(resource: @collection, kind: 'Collection',
+                                                  path: collection_path(@collection.id),
+                                                  edit_path: (edit_collection_path(@collection.id) if @can_edit),
+                                                  searchable: @response.documents.present? || params[:q].present?) do |header|
+    -# A collection that holds items is offered the cascading delete,
+    -# to whom CascadeTombstoning allows it (@cascade_targets).
+    - if @can_tombstone && (@response.documents.empty? || @cascade_targets)
+      - header.with_delete do
+        = render Cerberus::TombstoneModalComponent.new(id: @collection.id, kind: 'collection',
+                                                       path: tombstone_collection_path(@collection.id),
+                                                       choose_reason: chooses_removal_reason?,
+                                                       cascade: @cascade_targets, title: @collection.title)
 
 -# Only mount the facet sidebar when the collection has children. An empty
 -# collection falls through to catalog/_zero_results' calm empty state and goes

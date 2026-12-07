@@ -1,19 +1,14 @@
 - titles = { nil => 'My Sets', 'shared' => 'Shared with me', 'editable' => 'Editable by me' }
 - content_for :page_title, titles[@scope]
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-layer-group{'aria-hidden' => 'true'}
-      = titles[@scope]
-      - if @sets.any? && @pagination
-        -# Atlas paginates with Pagy: the grand total is 'count' (not 'total').
-        %span.admin-registry__count= pluralize(@pagination['count'], 'set')
-    - if @scope.nil?
-      .admin-registry__head-actions
-        = link_to new_set_path, class: 'btn btn-primary btn-sm' do
-          %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-          New set
+-# Atlas paginates with Pagy: the grand total is 'count' (not 'total').
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-layer-group', title: titles[@scope],
+                                       count: (pluralize(@pagination['count'], 'set') if @sets.any? && @pagination)) do |card|
+  - if @scope.nil?
+    - card.with_actions do
+      = link_to new_set_path, class: 'btn btn-primary btn-sm' do
+        %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+        New set
 
   -# My Sets (owned) · Shared with me (read+edit grants) · Editable by me (edit grants).
   %ul.nav.nav-tabs.mb-3
@@ -26,40 +21,37 @@
         = link_to 'Editable by me', sets_path(scope: 'editable'), class: "nav-link #{'active' if @scope == 'editable'}"
 
   - if @sets.any?
-    .table-responsive
-      %table.table.table-borderless.admin-registry-table.sets-table
-        %thead
-          %tr
-            %th{scope: 'col'} Set name
-            %th{scope: 'col'} Contents
-            %th{scope: 'col'} Works
-            - if @scope
-              %th{scope: 'col'} Owner
-            %th{scope: 'col'} Created
-        %tbody
-          - @sets.each do |set|
-            %tr
-              %td
-                = link_to set['title'], set_path(set['id']), class: 'fw-semibold'
-                - if set['description'].present?
-                  .small.text-muted= truncate(set['description'], length: 90)
-              %td.small.text-muted
-                - parts = []
-                - parts << pluralize(Array(set['included_collections']).size, 'collection') if Array(set['included_collections']).any?
-                - parts << pluralize(Array(set['included_works']).size, 'item') if Array(set['included_works']).any?
-                - parts << "#{Array(set['excluded_works']).size} hidden" if Array(set['excluded_works']).any?
-                = parts.any? ? parts.join(' · ') : 'empty'
-              %td.small.text-muted
-                -# Resolved tally arrives lazily — recipe resolution is several
-                -# Solr round-trips per set, so the table never pays it inline.
-                -# (The count is gated per-viewer, so a shared set shows only
-                -# what the current user may see — never the owner's superset.)
-                = turbo_frame_tag "set-works-count-#{set['id']}", src: works_count_set_path(set['id']), loading: :lazy do
-                  %span.text-muted …
-              - if @scope
-                %td.small.text-muted= @owner_names[set['depositor']] || set['depositor']
-              %td.small.text-muted.tnum
-                = set['created_at'].present? ? l(Time.zone.parse(set['created_at']), format: :short) : '—'
+    = render Cerberus::RegistryTableComponent.new(table_class: 'sets-table') do |table|
+      - table.with_head do
+        %th{scope: 'col'} Set name
+        %th{scope: 'col'} Contents
+        %th{scope: 'col'} Works
+        - if @scope
+          %th{scope: 'col'} Owner
+        %th{scope: 'col'} Created
+      - @sets.each do |set|
+        %tr
+          %td
+            = link_to set['title'], set_path(set['id']), class: 'fw-semibold'
+            - if set['description'].present?
+              .small.text-muted= truncate(set['description'], length: 90)
+          %td.small.text-muted
+            - parts = []
+            - parts << pluralize(Array(set['included_collections']).size, 'collection') if Array(set['included_collections']).any?
+            - parts << pluralize(Array(set['included_works']).size, 'item') if Array(set['included_works']).any?
+            - parts << "#{Array(set['excluded_works']).size} hidden" if Array(set['excluded_works']).any?
+            = parts.any? ? parts.join(' · ') : 'empty'
+          %td.small.text-muted
+            -# Resolved tally arrives lazily — recipe resolution is several
+            -# Solr round-trips per set, so the table never pays it inline.
+            -# (The count is gated per-viewer, so a shared set shows only
+            -# what the current user may see — never the owner's superset.)
+            = turbo_frame_tag "set-works-count-#{set['id']}", src: works_count_set_path(set['id']), loading: :lazy do
+              %span.text-muted …
+          - if @scope
+            %td.small.text-muted= @owner_names[set['depositor']] || set['depositor']
+          %td.small.text-muted.tnum
+            = set['created_at'].present? ? l(Time.zone.parse(set['created_at']), format: :short) : '—'
 
     - if @pagination && @pagination['pages'].to_i > 1
       %nav{'aria-label' => 'Sets pages'}
