@@ -18,7 +18,7 @@
     .row
       .col-sm
         = render 'shared/visibility_control', resource: 'community', creating: true
-    = render 'shared/group_permissions', resource: 'community'
+    = render Cerberus::GroupPermissionsComponent.new(resource: 'community', grants: @permissions, groups: @groups)
 
     .well.p-3.my-3.rounded-3
       = f.button :submit, class: "btn btn-primary"

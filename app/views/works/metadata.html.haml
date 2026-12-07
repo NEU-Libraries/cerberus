@@ -44,7 +44,7 @@
         %input.form-select.form-select-sm#embargo{name: "work[permissions][embargo]", type: "date", value: @embargo, min: @embargo_min}/
         %label.small.py-3{for: "embargo"} If an embargo is required, select the release date for the file. Release dates are in Eastern time.
 
-    = render 'shared/group_permissions', resource: 'work'
+    = render Cerberus::GroupPermissionsComponent.new(resource: 'work', grants: @permissions, groups: @groups)
 
     - if @streaming_only_offered
       = render 'works/streaming_only', enabled: @streaming_only, audio: @streaming_only_audio

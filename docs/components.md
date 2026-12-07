@@ -14,6 +14,7 @@ Source files:
 - `app/components/cerberus/audit_event_row_component.rb` and its template
 - `app/components/cerberus/container_header_component.rb` and its template
 - `app/components/cerberus/tombstone_modal_component.rb` and its template
+- `app/components/cerberus/group_permissions_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -188,3 +189,35 @@ cascade do; this is how to place one.
 - `cascade:` and `title:` go together, for a container that still holds items.
 - `trigger_class:` matches the Edit link beside the trigger: `px-3` on the
   container pages, `px-2` on a Work.
+
+## The group permissions editor
+
+`Cerberus::GroupPermissionsComponent` draws the group grant editor on the Work,
+Collection, Community and Set forms, and on the Sentinel work-access lists.
+[`permissions.md`](permissions.md) covers `GrantRow` and what a grant means.
+
+```haml
+%div{data: { controller: 'group-permissions', 'group-permissions-resource-value': 'work' }}
+  = render Cerberus::GroupPermissionsComponent.new(resource: 'work', grants: @permissions, groups: @groups)
+```
+
+- `grants:` and `groups:` are required. A page with two editors, such as a
+  Set's Sharing tab beside its Sentinel tab, passes each its own, so no editor
+  reads another's instance variables.
+- `resource:` is the param key the rows submit under. `noun:` names the thing in
+  the sentences when that differs, as `work_access` reads "this work".
+- `heading: nil` omits the heading, for a host whose legend already names the
+  section.
+- The host sets the Stimulus scope on a wrapper, as above.
+
+The editor stacks its rows the way the keyword editor does. Each committed grant
+is a row with a red minus. The last row is the entry row: its green plus
+promotes the selected group and ability into a new committed row. The entry row
+also submits, under the index `new`, so a choice made without pressing plus is
+not lost. The server skips a row without a group.
+
+A grant the user may not revoke (`GrantRow#revocable?`) renders as a locked
+row: read-only text, hidden fields, and a Locked marker in place of the minus.
+It stays visible, because a grant naming someone else's group tells the
+depositor who can reach their material. The template's inline comments give the
+reason for each part of a locked row; read them before you change one.

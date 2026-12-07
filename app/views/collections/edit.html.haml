@@ -43,7 +43,7 @@
           .col-sm
             = render 'shared/visibility_control', resource: 'collection'
         %hr.section-divider.my-3
-        = render 'shared/group_permissions', resource: 'collection'
+        = render Cerberus::GroupPermissionsComponent.new(resource: 'collection', grants: @permissions, groups: @groups)
         %div
           .well.p-3.my-3.rounded-3
             = f.button :submit, class: "btn btn-success"

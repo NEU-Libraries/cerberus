@@ -17,7 +17,7 @@
   %hr.section-divider.my-3
 
   %div{data: { controller: 'group-permissions', 'group-permissions-resource-value': 'set' }}
-    = render 'shared/group_permissions', resource: 'set'
+    = render Cerberus::GroupPermissionsComponent.new(resource: 'set', grants: @permissions, groups: @groups)
 
   %hr.section-divider.my-3
 

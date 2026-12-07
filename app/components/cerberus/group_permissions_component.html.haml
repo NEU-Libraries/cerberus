@@ -1,34 +1,3 @@
--# locals: resource (String) — e.g. 'work', 'collection', 'community'; the
--#           param key the rows submit under
--#         grants (Array<Permissions::GrantRow>) — defaults to @permissions
--#         groups (Array<[id, name]>) — defaults to @groups
--#         noun (String) — what the sentences name; defaults to the resource
--#         heading (String|nil) — defaults to "Group Permissions"; nil omits it,
--#           for a host whose own legend already names the section
--#
--# The locals exist for a page that renders two grant editors, such as a Set's
--# Sharing tab beside its Sentinel tab: one pair of ivars cannot serve
--# both.
--#
--# Host view sets the Stimulus scope on a wrapper:
--#   data-controller="group-permissions" data-group-permissions-resource-value="<resource>"
--#
--# Stacked-input pattern (mirrors the keyword editor): each committed grant is a
--# row with a red "−"; the final entry row's green "+" promotes the selected
--# group + ability into a new committed row. The entry row also submits (index
--# "new"), so a selection made but not "+"-ed is not lost; blank entries are
--# skipped server-side (form_group_permissions ignores rows without a group_id).
--#
--# A grant the acting user may not revoke (Permissions::GrantRow#revocable?)
--# renders as a locked, read-only row instead. Unlike the repository staff group
--# — which is filtered out of the list entirely — a grant naming someone else's
--# group is information the depositor needs, since it says who can reach their
--# material. So the row stays visible and loses its controls, rather than
--# vanishing.
-- noun = local_assigns.fetch(:noun) { resource.to_s.humanize(capitalize: false) }
-- grants = local_assigns.fetch(:grants) { @permissions }
-- groups = local_assigns.fetch(:groups) { @groups }
-- heading = local_assigns.fetch(:heading, 'Group Permissions')
 - if heading
   %h5.pb-2= heading
 %p.form-text.text-muted.mt-0
@@ -127,6 +96,6 @@
 .form-text.text-muted Press + to add a group permission.
 -# Grouped with the hint above rather than injected after the locked row, so the
 -# grant rows and the entry row stay one uninterrupted stack.
-- if grants.any? { |grant| !grant.revocable? }
+- if any_locked?
   .form-text.text-muted
     Some groups above were granted access by someone else. Only a member of that group — or an administrator — can remove it.
