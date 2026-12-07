@@ -15,12 +15,10 @@
     -# (@cascade_targets, from CascadeTombstoning).
     - if @can_tombstone && (@deletable || @cascade_targets)
       - header.with_delete do
-        = render 'shared/tombstone_modal',
-                 id:      @community.id,
-                 kind:    'community',
-                 path:    tombstone_community_path(@community.id),
-                 cascade: @cascade_targets,
-                 title:   @community.title
+        = render Cerberus::TombstoneModalComponent.new(id: @community.id, kind: 'community',
+                                                       path: tombstone_community_path(@community.id),
+                                                       choose_reason: chooses_removal_reason?,
+                                                       cascade: @cascade_targets, title: @community.title)
 
 -# Only mount the facet sidebar when the community has children. An empty
 -# community falls through to catalog/_zero_results' calm empty state and goes

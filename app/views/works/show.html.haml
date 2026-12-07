@@ -33,11 +33,8 @@
               -# show the previous pane for a frame before tab-hash corrects it.
               = link_to "Edit", edit_work_path(@work.id), class: "px-2", data: { turbo: false }
             - if @can_tombstone
-              = render 'shared/tombstone_modal',
-                       id:            @work.id,
-                       kind:          'work',
-                       path:          tombstone_work_path(@work.id),
-                       trigger_class: 'px-2'
+              = render Cerberus::TombstoneModalComponent.new(id: @work.id, kind: 'work', path: tombstone_work_path(@work.id),
+                                                             choose_reason: chooses_removal_reason?, trigger_class: 'px-2')
             -# Rebuilds this work's search record from Atlas. Solr-only and
             -# idempotent, so it is safe to offer as a one-click repair for a
             -# record that has gone stale against a changed indexer.

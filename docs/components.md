@@ -13,6 +13,7 @@ Source files:
 - `app/components/cerberus/chip_component.rb` and its template
 - `app/components/cerberus/audit_event_row_component.rb` and its template
 - `app/components/cerberus/container_header_component.rb` and its template
+- `app/components/cerberus/tombstone_modal_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -174,3 +175,16 @@ description, the scoped search, and the Edit and Delete controls.
 
 The controls show only to a signed-in user. The breadcrumbs stay in the page's
 `:container_header`, above the component.
+
+## The delete confirmation
+
+`Cerberus::TombstoneModalComponent` draws a show page's Delete link and the
+confirmation it opens. [`admin.md`](admin.md) covers what a tombstone and a
+cascade do; this is how to place one.
+
+- `choose_reason:` takes the page's `chooses_removal_reason?`. It is a
+  controller helper that only the tombstoning controllers define, so the page
+  passes it in rather than the component reaching for it.
+- `cascade:` and `title:` go together, for a container that still holds items.
+- `trigger_class:` matches the Edit link beside the trigger: `px-3` on the
+  container pages, `px-2` on a Work.

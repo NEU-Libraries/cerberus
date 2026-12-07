@@ -12,12 +12,10 @@
     -# to whom CascadeTombstoning allows it (@cascade_targets).
     - if @can_tombstone && (@response.documents.empty? || @cascade_targets)
       - header.with_delete do
-        = render 'shared/tombstone_modal',
-                 id:      @collection.id,
-                 kind:    'collection',
-                 path:    tombstone_collection_path(@collection.id),
-                 cascade: @cascade_targets,
-                 title:   @collection.title
+        = render Cerberus::TombstoneModalComponent.new(id: @collection.id, kind: 'collection',
+                                                       path: tombstone_collection_path(@collection.id),
+                                                       choose_reason: chooses_removal_reason?,
+                                                       cascade: @cascade_targets, title: @collection.title)
 
 -# Only mount the facet sidebar when the collection has children. An empty
 -# collection falls through to catalog/_zero_results' calm empty state and goes
