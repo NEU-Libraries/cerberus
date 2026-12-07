@@ -8,9 +8,8 @@
 / tick and reload()s it thereafter, replacing the body with freshly
 / rendered content until the report reaches a terminal status.
 /
-/ target: '_top' makes descendant links (the per-row "Work" links, the
-/ loader subtitle link) drive a full-page visit rather than navigating
-/ inside the frame — without it Turbo looks for a matching load_report
+/ target: '_top' makes descendant links, such as the per-row "Work" links,
+/ drive a full-page visit rather than navigating inside the frame — without it Turbo looks for a matching load_report
 / frame in the linked page, doesn't find one, and renders "content
 / missing". The poller is unaffected: it calls reload()/src= on the frame
 / element directly, which target does not govern.

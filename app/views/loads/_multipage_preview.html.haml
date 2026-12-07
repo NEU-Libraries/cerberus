@@ -12,10 +12,6 @@
       %span.ingest-status.ingest-status--failed.ms-2
         %i.fa-solid{class: load_report_status_icon('failed'), 'aria-hidden' => 'true'}
         Failed
-  - card.with_subtitle do
-    %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-    = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
-
   .admin-registry__body
     - if preview.structural_errors.any?
       .alert.alert-danger.d-flex.gap-2.mb-0

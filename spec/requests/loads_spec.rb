@@ -414,6 +414,13 @@ RSpec.describe 'Loads', type: :request do
       expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['jpgs.zip', :current]])
     end
 
+    # The card head once linked the loader too; the trail is now the one way up.
+    it 'links back to the history from the trail alone' do
+      get loader_load_path(marcom_loader, load_report)
+      links = response.parsed_body.css("a[href='#{loader_loads_path(marcom_loader)}']")
+      expect(links.map { |a| a.ancestors('nav').any? }).to eq([true])
+    end
+
     it 'keeps the report current under a status filter' do
       get loader_load_path(marcom_loader, load_report, status: 'failed')
       expect(crumbs.last).to eq(['jpgs.zip', :current])
