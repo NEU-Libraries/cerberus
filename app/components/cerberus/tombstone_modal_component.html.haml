@@ -5,7 +5,8 @@
 -# `text-wrap` defend against the `.text-end` and `.text-nowrap` ancestors on
 -# the host page (e.g. works/show) bleeding into the modal contents.
 = render Cerberus::ModalComponent.new(id: modal_id, title: 'Confirm deletion', size: ('lg' if cascade),
-                                      content_class: 'text-start text-wrap') do
+                                      content_class: 'text-start text-wrap',
+                                      html: { data: { controller: 'modal-focus' } }) do
   -# The reason is what the item's removal page shows. Its wording is fixed
   -# by the removal policy, and Atlas refuses anything else.
   = form_with url: path, method: :post, data: form_data do
@@ -39,7 +40,7 @@
         = text_field_tag :confirm_title, nil, id: confirm_id, class: 'form-control', autocomplete: 'off',
                          spellcheck: false, data: { 'confirm-title-target': 'input', action: 'input->confirm-title#sync' }
     .modal-footer
-      %button.btn.btn-secondary{type: 'button', data: { 'bs-dismiss': 'modal' }} Cancel
+      %button.btn.btn-secondary{type: 'button', data: { 'bs-dismiss': 'modal', 'modal-focus-target': 'initial' }} Cancel
       - if confirmable?
         %button.btn.btn-danger{type: 'submit', data: (cascade ? { 'confirm-title-target': 'submit' } : {})}
           = cascade ? "Delete this #{kind} and everything in it" : 'Delete'

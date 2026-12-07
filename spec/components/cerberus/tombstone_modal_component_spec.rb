@@ -20,6 +20,13 @@ RSpec.describe Cerberus::TombstoneModalComponent, type: :component do
     expect(page).to have_css('.modal.fade#tombstone-modal-c1[aria-labelledby="tombstone-modal-c1-label"]', visible: :all)
   end
 
+  it 'marks Cancel as the button the dialog focuses on open' do
+    render_modal
+
+    expect(page).to have_css('.modal[data-controller="modal-focus"]', visible: :all)
+    expect(page).to have_css('.modal-footer button[data-modal-focus-target="initial"]', text: 'Cancel', visible: :all)
+  end
+
   it 'asks the plain question when nothing is cascaded' do
     render_modal
 

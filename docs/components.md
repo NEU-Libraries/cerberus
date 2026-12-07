@@ -192,6 +192,11 @@ cascade do; this is how to place one.
 - `cascade:` and `title:` go together, for a container that still holds items.
 - `trigger_class:` matches the Edit link beside the trigger: `px-3` on the
   container pages, `px-2` on a Work.
+- The dialog opens with Cancel focused, as the design page requires of a
+  destructive confirmation. `modal_focus_controller.js` moves the focus once
+  Bootstrap has shown the modal, because Bootstrap focuses the modal element
+  itself on open. Another modal can use the controller the same way: mark the
+  button with `data-modal-focus-target="initial"`.
 
 ## The group permissions editor
 
