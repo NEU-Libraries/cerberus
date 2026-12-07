@@ -399,7 +399,8 @@ A modal whose body loads into a turbo-frame must not open until that frame has
 loaded. Otherwise the content arrives mid-animation, and the modal visibly
 jumps or its text reflows as it grows. `lazy_modal_controller.js` handles
 this. Put `data-controller="lazy-modal"` on the `.modal`, and mark the frame
-with `data-lazy-modal-target="frame"`. The controller has two modes:
+with `data-lazy-modal-target="frame"`. `Cerberus::ModalComponent` sets the
+controller from its `lazy_url_key:` argument. The controller has two modes:
 
 | Mode | How to set it | Used by |
 |---|---|---|

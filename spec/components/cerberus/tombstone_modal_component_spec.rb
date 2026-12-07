@@ -17,7 +17,7 @@ RSpec.describe Cerberus::TombstoneModalComponent, type: :component do
     render_modal
 
     expect(page).to have_css('a.px-3[href="#tombstone-modal-c1"][data-bs-toggle="modal"]', text: 'Delete')
-    expect(page).to have_css('.modal.fade#tombstone-modal-c1[aria-labelledby="tombstone-label-c1"]', visible: :all)
+    expect(page).to have_css('.modal.fade#tombstone-modal-c1[aria-labelledby="tombstone-modal-c1-label"]', visible: :all)
   end
 
   it 'asks the plain question when nothing is cascaded' do

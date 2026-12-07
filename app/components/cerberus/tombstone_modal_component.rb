@@ -32,7 +32,6 @@ module Cerberus
     end
 
     def modal_id   = "tombstone-modal-#{@id}"
-    def label_id   = "tombstone-label-#{@id}"
     def reason_id  = "tombstone-reason-#{@id}"
     def confirm_id = "tombstone-confirm-#{@id}"
 

@@ -17,6 +17,7 @@ Source files:
 - `app/components/cerberus/group_permissions_component.rb` and its template
 - `app/components/cerberus/visibility_control_component.rb` and its template
 - `app/components/cerberus/derivative_tier_component.rb` and its template
+- `app/components/cerberus/modal_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -262,3 +263,27 @@ reveals. The Collection and Set Sentinel tabs render it for every tier in
 difference matters. On a Collection it is the collection, because a rendition
 is never more visible than its container. On a Set it is each Work's own
 visibility, because a Set's ACL governs the Set, not the Works in it.
+
+## The modal shell
+
+`Cerberus::ModalComponent` draws a Bootstrap modal's shell: the faded, centred
+dialog, its content box, and a header with the title and a close button. The
+block supplies the `.modal-body` and any `.modal-footer`, so a form can wrap
+both, as the delete confirmation's does.
+
+```haml
+= render Cerberus::ModalComponent.new(id: 'downloadsModal', title: 'Downloads', size: 'lg', lazy_url_key: 'downloadsUrl') do
+  .modal-body
+    %turbo-frame#downloads-modal-frame{data: { 'lazy-modal-target' => 'frame' }}
+      …
+```
+
+- The title is an `h2` styled `.h5`, so the page's heading order holds. Its id
+  is the modal's id with `-label` after it.
+- `size:` is `'sm'`, `'lg'` or `'xl'`; `scrollable: true` scrolls the body.
+- `lazy_url_key:` wires `lazy_modal_controller.js`, which
+  [`design.md`](design.md) describes. Pass the trigger's data key for a modal
+  that loads on every open, or `true` for one whose frame loads once. Mark the
+  frame with `data-lazy-modal-target="frame"` yourself.
+- `content_class:` adds classes to the content box, such as `text-start` where
+  the host row is right-aligned.
