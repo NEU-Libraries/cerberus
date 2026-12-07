@@ -1,3 +1,6 @@
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
+
 = render Cerberus::RegistryCardComponent.new(icon: 'fa-cloud-arrow-up', title: 'New upload') do |card|
   - card.with_meta do
     %span.text-muted.fw-normal to #{@loader.display_name}

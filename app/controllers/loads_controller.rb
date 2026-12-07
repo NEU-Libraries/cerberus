@@ -9,6 +9,7 @@ class LoadsController < ApplicationController
 
   copy_blacklight_config_from(CatalogController)
   include UploadStaging
+  include LoaderBreadcrumbs
 
   # "PID" to match this field's own placeholder, the loader form's "Root collection
   # PID" label, and the manifest's PIDs column. The identifier is a NOID in v2, but
@@ -23,6 +24,7 @@ class LoadsController < ApplicationController
   before_action :require_loader_role
   before_action :require_loader_group
   before_action :set_load_report, only: [:show, :destroy, :confirm]
+  before_action :build_loader_breadcrumbs, only: [:index, :show, :new, :create]
 
   def index
     @load_reports = LoadReport.where(loader: @loader).order(created_at: :desc)

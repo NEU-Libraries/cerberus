@@ -24,6 +24,14 @@ RSpec.describe 'Loaders (My Loaders)', type: :request do
              nuid: '000000003', role: role, groups: groups)
   end
 
+  it 'starts the loader trail' do
+    sign_in user(role: 'loader', groups: [marcom.group])
+    get '/loaders'
+
+    crumbs = response.parsed_body.css('nav[aria-label="breadcrumb"] li').map { |li| li.text.strip }
+    expect(crumbs).to eq(['My Loaders'])
+  end
+
   it 'redirects anonymous visitors to sign in' do
     get '/loaders'
     expect(response).to redirect_to(new_user_session_path)

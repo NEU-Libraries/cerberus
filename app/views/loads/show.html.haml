@@ -1,3 +1,6 @@
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
+
 / The report body lives in a turbo-frame with no markup src — so it never
 / eager-loads and never self-references (a frame whose src is its own page
 / is rejected by Turbo). While the report is in progress the load-poll

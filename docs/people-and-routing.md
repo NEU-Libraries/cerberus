@@ -237,6 +237,27 @@ The profile trail is `StructuralContainers#person_trail`, which the trail under
 a personal root reuses. So a Work's trail extends its owner's profile trail
 exactly, and the two cannot drift.
 
+### The loader trail
+
+The loader pages share one trail, built by the `LoaderBreadcrumbs` concern:
+
+| Page | Trail |
+|---|---|
+| My Loaders | My Loaders |
+| A loader's history | My Loaders / *loader* |
+| A load report, or its preview | My Loaders / *loader* / *archive name* |
+| The upload form | My Loaders / *loader* / New upload |
+
+Every crumb uses `match: :exclusive`. A report keeps its crumb current under
+its `?status=` filter and `?page=`, and the history keeps its crumb current
+after a canceled upload adds `?canceled=`. A failed upload re-renders the form
+from a POST, and loaf marks no crumb current on a POST, so every crumb on that
+page is a link.
+
+The trail starts at My Loaders for an admin too, though an admin also reaches a
+loader from the admin Loaders registry. My Loaders lists every loader the
+viewer may run, so it is the one parent every loader page shares.
+
 ### Content under a personal root
 
 Atlas keeps the People Community and each personal root in every ancestor chain

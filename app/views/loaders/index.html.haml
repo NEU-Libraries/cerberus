@@ -1,4 +1,6 @@
 - content_for :page_title, 'My Loaders'
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
 
 = render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: 'My Loaders',
                                        count: (pluralize(@loaders.size, 'loader') if @loaders.any?)) do

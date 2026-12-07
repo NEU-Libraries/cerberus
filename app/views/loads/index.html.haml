@@ -1,3 +1,6 @@
+- content_for(:container_header) do
+  = render 'shared/breadcrumbs', show_add: false
+
 = render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: @loader.display_name) do |card|
   - card.with_actions do
     %span.admin-registry__subtitle

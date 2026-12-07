@@ -5,6 +5,13 @@ require 'rails_helper'
 RSpec.describe 'Loads', type: :request do
   include Devise::Test::IntegrationHelpers
 
+  # Each crumb's text, and whether it is a link or the current page.
+  def crumbs
+    response.parsed_body.css('nav[aria-label="breadcrumb"] li').map do |li|
+      [li.text.strip, li.at_css('a') ? :link : :current]
+    end
+  end
+
   let!(:marcom_loader) do
     Loader.create!(
       slug:            'marcom',
@@ -267,6 +274,15 @@ RSpec.describe 'Loads', type: :request do
       expect(UnzipJob).not_to have_received(:perform_later)
     end
 
+    # A re-render from a POST marks no crumb current, so the form's own crumb
+    # stays a link back to a fresh form.
+    it 'keeps the trail on a refused upload, every crumb a link' do
+      post '/loaders/marcom/loads',
+           params: { load_report: { archive: archive, parent_collection_id: 'neu:elsewhere' } }
+
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['New upload', :link]])
+    end
+
     it 'refuses a blank destination' do
       post '/loaders/marcom/loads', params: { load_report: { archive: archive, parent_collection_id: '' } }
 
@@ -372,6 +388,44 @@ RSpec.describe 'Loads', type: :request do
                                         parent_collection_id: 'c')
       get "/loaders/marcom/loads/#{other_report.id}"
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'the loader trail' do
+    let!(:load_report) do
+      LoadReport.create!(loader: marcom_loader, source_filename: 'jpgs.zip', parent_collection_id: 'neu:c1',
+                         status: :completed)
+    end
+
+    before { sign_in marcom_user }
+
+    it 'ends the history on the loader' do
+      get loader_loads_path(marcom_loader)
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :current]])
+    end
+
+    it 'keeps the loader current after a canceled upload' do
+      get loader_loads_path(marcom_loader, canceled: 1)
+      expect(crumbs.last).to eq(['Marketing and Communications', :current])
+    end
+
+    it 'ends a report on its archive, under a link back to the history' do
+      get loader_load_path(marcom_loader, load_report)
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['jpgs.zip', :current]])
+    end
+
+    it 'keeps the report current under a status filter' do
+      get loader_load_path(marcom_loader, load_report, status: 'failed')
+      expect(crumbs.last).to eq(['jpgs.zip', :current])
+    end
+
+    it 'ends the upload form on New upload' do
+      allow(AtlasRb::Collection).to receive(:children).and_return([])
+      allow(AtlasRb::Resource).to receive(:find_many).and_return([])
+
+      get new_loader_load_path(marcom_loader)
+
+      expect(crumbs).to eq([['My Loaders', :link], ['Marketing and Communications', :link], ['New upload', :current]])
     end
   end
 
