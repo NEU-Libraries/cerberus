@@ -12,6 +12,7 @@ Source files:
 - `app/components/cerberus/empty_state_component.rb` and its template
 - `app/components/cerberus/chip_component.rb` and its template
 - `app/components/cerberus/audit_event_row_component.rb` and its template
+- `app/components/cerberus/container_header_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
 ## Writing one
@@ -153,3 +154,23 @@ a metadata row to the MODS diff, and is empty for a row with no snapshot.
 
 `spec/components/cerberus/audit_event_row_component_spec.rb` covers a row's
 content. The history's view spec covers only the shell around the rows.
+
+## The container header
+
+`Cerberus::ContainerHeaderComponent` draws the heading plate of a Collection or
+Community page: the thumbnail, the title, the type with its catalog icon, the
+description, the scoped search, and the Edit and Delete controls.
+
+- `kind:` is `'Collection'` or `'Community'`. It names the type, picks the
+  icon through `document_type_icon`, and words the search box.
+- `edit_path:` is `nil` where the user may not edit. The page decides, from
+  `@can_edit`.
+- `searchable:` offers the scoped search. The pages offer it when the container
+  has results or a query is already running, so an empty container shows none.
+- The `delete` slot takes the page's tombstone control. Each page gates it by
+  its own rule: a community asks `@deletable`, because its empty showcases are
+  members Atlas will not tombstone around, and a collection asks whether it has
+  results. The gate and its reason stay in the page.
+
+The controls show only to a signed-in user. The breadcrumbs stay in the page's
+`:container_header`, above the component.

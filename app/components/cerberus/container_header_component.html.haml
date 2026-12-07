@@ -1,0 +1,25 @@
+.container.p-4.my-3.well.rounded-3
+  .row
+    - if resource.thumbnail.present?
+      = render partial: 'shared/thumbnail', locals: { src: resource.thumbnail, src_2x: resource.thumbnail_2x, type: kind }
+    .col
+      - if searchable?
+        .scoped-search-wrap.float-md-end.ms-md-3.mb-3.mb-md-0
+          = render 'shared/scoped_search', path: path, label: search_label
+      %h3.d-inline
+        = helpers.enhanced_text(resource.title)
+      %h5.d-inline.text-subtle
+        %span{class: type_icon_classes, 'aria-hidden' => 'true'}
+        = kind
+      .clearfix.pt-3
+      .container-description
+        = helpers.enhanced_paragraphs(resource.description)
+      .clearfix.pt-3
+        - if controls?
+          .float-end
+            - if edit_path
+              -# Full reload rather than a Turbo visit: the edit page picks its active
+              -# tab from the URL fragment after the document loads, so a Turbo swap can
+              -# show the previous pane for a frame before tab-hash corrects it.
+              = link_to 'Edit', edit_path, class: 'px-3', data: { turbo: false }
+            = delete

@@ -4,41 +4,23 @@
   = render 'shared/breadcrumbs'
   -# = breadcrumbs
 
-  .container.p-4.my-3.well.rounded-3
-    .row
-      = render partial: "shared/thumbnail", locals: {src: @community.thumbnail, src_2x: @community.thumbnail_2x, type: "Community"} if !@community.thumbnail.blank?
-      .col
-        - if @response.documents.present? || params[:q].present?
-          .scoped-search-wrap.float-md-end.ms-md-3.mb-3.mb-md-0
-            = render 'shared/scoped_search', path: community_path(@community.id), label: 'Search this community'
-        %h3.d-inline
-          = enhanced_text(@community.title)
-        %h5.d-inline.text-subtle
-          %span.fa-solid.fa-users.ps-2.pe-1{'aria-hidden' => 'true'}
-          Community
-        .clearfix.pt-3
-        .container-description
-          = enhanced_paragraphs(@community.description)
-        .clearfix.pt-3
-          - if user_signed_in?
-            .float-end
-              - if @can_edit
-                -# Full reload rather than a Turbo visit: the edit page picks its active
-                -# tab from the URL fragment after the document loads, so a Turbo swap can
-                -# show the previous pane for a frame before tab-hash corrects it.
-                = link_to "Edit", edit_community_path(@community.id), class: "px-3", data: { turbo: false }
-              -# @deletable rather than the listing: a community's empty showcases
-              -# are live members Atlas refuses to tombstone around, and they are
-              -# hidden from that listing. See CommunitiesController#deletable?.
-              -# One that holds items is offered the cascading delete, to an admin
-              -# (@cascade_targets, from CascadeTombstoning).
-              - if @can_tombstone && (@deletable || @cascade_targets)
-                = render 'shared/tombstone_modal',
-                         id:      @community.id,
-                         kind:    'community',
-                         path:    tombstone_community_path(@community.id),
-                         cascade: @cascade_targets,
-                         title:   @community.title
+  = render Cerberus::ContainerHeaderComponent.new(resource: @community, kind: 'Community',
+                                                  path: community_path(@community.id),
+                                                  edit_path: (edit_community_path(@community.id) if @can_edit),
+                                                  searchable: @response.documents.present? || params[:q].present?) do |header|
+    -# @deletable rather than the listing: a community's empty showcases
+    -# are live members Atlas refuses to tombstone around, and they are
+    -# hidden from that listing. See CommunitiesController#deletable?.
+    -# One that holds items is offered the cascading delete, to an admin
+    -# (@cascade_targets, from CascadeTombstoning).
+    - if @can_tombstone && (@deletable || @cascade_targets)
+      - header.with_delete do
+        = render 'shared/tombstone_modal',
+                 id:      @community.id,
+                 kind:    'community',
+                 path:    tombstone_community_path(@community.id),
+                 cascade: @cascade_targets,
+                 title:   @community.title
 
 -# Only mount the facet sidebar when the community has children. An empty
 -# community falls through to catalog/_zero_results' calm empty state and goes
