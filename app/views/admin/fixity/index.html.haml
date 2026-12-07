@@ -60,21 +60,12 @@
       .px-3.pt-2
         = paginate @response
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-fingerprint.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body
-        - case @state
-        - when 'failed'
-          No check has failed
-        - when 'overdue'
-          Every checked Work is verified within 12 months
-        - else
-          Every Work has had a check
-      %p.mb-0.small.text-muted
-        - case @state
-        - when 'failed'
-          A Work appears here when a recorded check of one of its files fails.
-        - when 'overdue'
-          A Work appears here when one of its files goes 12 months without a check.
-        - else
-          A newly deposited Work appears here until the checker reaches it.
+    - empty_title = { 'failed' => 'No check has failed', 'overdue' => 'Every checked Work is verified within 12 months' }.fetch(@state, 'Every Work has had a check')
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-fingerprint', title: empty_title) do
+      - case @state
+      - when 'failed'
+        A Work appears here when a recorded check of one of its files fails.
+      - when 'overdue'
+        A Work appears here when one of its files goes 12 months without a check.
+      - else
+        A newly deposited Work appears here until the checker reaches it.

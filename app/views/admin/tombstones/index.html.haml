@@ -76,15 +76,13 @@
         .px-3.pt-2
           = paginate @response
     - elsif params[:q].present? || @from || @to
-      .admin-registry__empty
-        %p.mb-2.text-muted No suppressed items match these filters.
-        = link_to 'Show all suppressed items', admin_tombstones_path, class: 'btn btn-tonal-secondary btn-sm'
+      = render Cerberus::EmptyStateComponent.new do |empty|
+        - empty.with_action do
+          = link_to 'Show all suppressed items', admin_tombstones_path, class: 'btn btn-tonal-secondary btn-sm'
+        No suppressed items match these filters.
     - else
-      .admin-registry__empty
-        %i.fa-solid.fa-trash-can-arrow-up.admin-registry__empty-icon{'aria-hidden' => 'true'}
-        %p.mb-1.fw-semibold.text-body Nothing is suppressed
-        %p.mb-0.small.text-muted
-          When a Work, Collection or Community is deleted, it appears here so it can be restored.
+      = render Cerberus::EmptyStateComponent.new(icon: 'fa-trash-can-arrow-up', title: 'Nothing is suppressed') do
+        When a Work, Collection or Community is deleted, it appears here so it can be restored.
 
   - if documents.any?
     = form_with url: bulk_admin_tombstones_path, id: 'tombstone-bulk', class: 'well p-3 my-3 rounded-3 bulk-actions', data: { bulk_select_target: 'well' }, html: { hidden: true } do

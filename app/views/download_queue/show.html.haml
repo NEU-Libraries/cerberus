@@ -62,8 +62,5 @@
                       'aria-label' => "Remove #{file_label} from the queue" do
                     %i.fa-solid.fa-xmark{'aria-hidden' => 'true'}
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-download.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold Your download queue is empty.
-      %p.text-muted.small.mb-0
-        Click “Downloads” then “Add to queue” for any work to add its files to your download queue.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-download', title: 'Your download queue is empty.') do
+      Click “Downloads” then “Add to queue” for any work to add its files to your download queue.

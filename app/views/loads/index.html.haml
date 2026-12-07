@@ -54,11 +54,9 @@
                   %i.fa-solid.fa-trash-can{'aria-hidden' => 'true'}
                   Delete
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-file-import.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No past uploads
-      %p.mb-3.small.text-muted
-        This loader takes #{loader_intake_description(@loader)}.
-      = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
-        Begin first upload
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-file-import', title: 'No past uploads') do |empty|
+      - empty.with_action do
+        = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
+          %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
+          Begin first upload
+      This loader takes #{loader_intake_description(@loader)}.

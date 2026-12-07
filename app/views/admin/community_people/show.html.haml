@@ -81,9 +81,8 @@
       %p.px-3.small.text-muted
         Showing the first #{people.size} of #{@affiliates.total}, by name.
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-user.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-0.text-muted No people are affiliated with this community yet. Search above to add someone.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-user') do
+      No people are affiliated with this community yet. Search above to add someone.
 
   .px-3.pb-3
     = link_to admin_communities_path, class: 'reparent-back' do

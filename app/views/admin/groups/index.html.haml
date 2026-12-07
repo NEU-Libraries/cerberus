@@ -50,19 +50,15 @@
       %nav.paginate-section{ 'aria-label' => 'Group names pages' }
         = paginate @groups, theme: 'blacklight'
   - elsif @query.present?
-    .admin-registry__empty
-      %i.fa-solid.fa-magnifying-glass.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-3.fw-semibold.text-body
-        = "No group names match “#{@query}”"
-      = link_to admin_groups_path, class: 'btn btn-tonal-secondary btn-sm' do
-        %i.fa-solid.fa-xmark.me-1{'aria-hidden' => 'true'}
-        Clear search
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-magnifying-glass', title: "No group names match “#{@query}”") do |empty|
+      - empty.with_action do
+        = link_to admin_groups_path, class: 'btn btn-tonal-secondary btn-sm' do
+          %i.fa-solid.fa-xmark.me-1{'aria-hidden' => 'true'}
+          Clear search
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-tags.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No group names defined
-      %p.mb-3.small.text-muted
-        A group name maps a Grouper group's raw identifier (e.g. <code class="admin-registry-table__id">northeastern:drs:repository:loaders:marcom</code>) to a friendly label shown wherever the group appears. Without one, the raw string is shown as-is.
-      = link_to new_admin_group_path, class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-        Name the first group
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-tags', title: 'No group names defined') do |empty|
+      - empty.with_action do
+        = link_to new_admin_group_path, class: 'btn btn-primary btn-sm' do
+          %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+          Name the first group
+      A group name maps a Grouper group's raw identifier (e.g. <code class="admin-registry-table__id">northeastern:drs:repository:loaders:marcom</code>) to a friendly label shown wherever the group appears. Without one, the raw string is shown as-is.

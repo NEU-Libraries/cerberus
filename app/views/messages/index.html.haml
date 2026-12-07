@@ -56,14 +56,12 @@
                     %span.text-muted You
                 %td.text-nowrap= message_timestamp(message.created_at)
     - else
-      .admin-registry__empty
-        %i.fa-solid.fa-envelope-open.admin-registry__empty-icon{'aria-hidden' => 'true'}
-        %p.mb-1.fw-semibold.text-body No messages
-        %p.mb-3.small.text-muted
-          Messages from other users — and from the system, like load reports — will appear here.
-        = link_to new_message_path, class: 'btn btn-primary btn-sm' do
-          %i.fa-solid.fa-pen-to-square.me-1{'aria-hidden' => 'true'}
-          Write the first one
+      = render Cerberus::EmptyStateComponent.new(icon: 'fa-envelope-open', title: 'No messages') do |empty|
+        - empty.with_action do
+          = link_to new_message_path, class: 'btn btn-primary btn-sm' do
+            %i.fa-solid.fa-pen-to-square.me-1{'aria-hidden' => 'true'}
+            Write the first one
+        Messages from other users — and from the system, like load reports — will appear here.
 
   - if markable && @messages.any?
     = form_with url: mark_read_messages_path, method: :patch, id: 'inbox-bulk',

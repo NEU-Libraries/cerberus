@@ -44,11 +44,9 @@
                   %i.fa-solid.fa-pen{'aria-hidden' => 'true'}
                   Edit
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-file-import.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body No loaders registered
-      %p.mb-3.small.text-muted
-        Each loader entry binds a Grouper group to a deposit destination — a registered loader is what makes a team's upload flow visible in Cerberus.
-      = link_to new_admin_loader_path, class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-        Register the first loader
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-file-import', title: 'No loaders registered') do |empty|
+      - empty.with_action do
+        = link_to new_admin_loader_path, class: 'btn btn-primary btn-sm' do
+          %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+          Register the first loader
+      Each loader entry binds a Grouper group to a deposit destination — a registered loader is what makes a team's upload flow visible in Cerberus.

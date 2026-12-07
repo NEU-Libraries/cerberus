@@ -50,10 +50,10 @@
       .px-3.pt-2
         = paginate @response
   - elsif @q
-    .admin-registry__empty
-      %p.mb-2.text-muted No communities match “#{@q}”.
-      = link_to 'Show all communities', admin_communities_path, class: 'btn btn-tonal-secondary btn-sm'
+    = render Cerberus::EmptyStateComponent.new do |empty|
+      - empty.with_action do
+        = link_to 'Show all communities', admin_communities_path, class: 'btn btn-tonal-secondary btn-sm'
+      No communities match “#{@q}”.
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-users.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-0.text-muted No communities yet.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-users') do
+      No communities yet.

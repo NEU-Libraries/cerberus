@@ -14,9 +14,8 @@
 
 - if @blobs.empty?
   .admin-registry.my-3
-    .admin-registry__empty
-      %i.fa-solid.fa-file.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-0.small.text-muted This work has no replaceable files.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-file') do
+      This work has no replaceable files.
 
 - @blobs.each do |row|
   - asset = row[:asset]

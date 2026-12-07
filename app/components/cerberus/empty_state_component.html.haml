@@ -1,0 +1,8 @@
+.admin-registry__empty
+  - if icon?
+    %i{class: icon_classes, 'aria-hidden' => 'true'}
+  - if title
+    %p.fw-semibold.text-body{class: title_margin}= title
+  - if hint?
+    %p.small.text-muted{class: hint_margin}= content
+  = action

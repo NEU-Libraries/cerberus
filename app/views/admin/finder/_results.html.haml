@@ -20,6 +20,5 @@
                 = select_label
                 %i.fa-solid.fa-arrow-right{'aria-hidden' => 'true'}
 - else
-  .admin-registry__empty
-    %i.fa-solid.fa-magnifying-glass.admin-registry__empty-icon{'aria-hidden' => 'true'}
-    %p.mb-0.small.text-muted No matches for that search. Try different words.
+  = render Cerberus::EmptyStateComponent.new(icon: 'fa-magnifying-glass') do
+    No matches for that search. Try different words.

@@ -71,15 +71,8 @@
       .px-3.pt-2
         = paginate @response
   - else
-    .admin-registry__empty
-      %i.fa-solid.fa-clipboard-check.admin-registry__empty-icon{'aria-hidden' => 'true'}
-      %p.mb-1.fw-semibold.text-body
-        - if unconfirmed
-          Every deposit has been confirmed
-        - else
-          Nothing is missing a part
-      %p.mb-0.small.text-muted
-        - if unconfirmed
-          A deposit whose metadata page is never saved appears here, so it can be finished or deleted.
-        - else
-          A work whose rendition, thumbnail or text extraction fails appears here, so it can be rebuilt.
+    = render Cerberus::EmptyStateComponent.new(icon: 'fa-clipboard-check', title: unconfirmed ? 'Every deposit has been confirmed' : 'Nothing is missing a part') do
+      - if unconfirmed
+        A deposit whose metadata page is never saved appears here, so it can be finished or deleted.
+      - else
+        A work whose rendition, thumbnail or text extraction fails appears here, so it can be rebuilt.

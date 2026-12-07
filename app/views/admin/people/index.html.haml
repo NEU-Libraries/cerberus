@@ -78,18 +78,17 @@
               = link_to 'Next', admin_people_path(q: @q, page: page + 1), class: 'page-link'
     - elsif page > 1
       -# Reached by a stale or hand-typed page past the last one.
-      .admin-registry__empty
-        %p.mb-2.text-muted No more people.
-        = link_to 'First page', admin_people_path(q: @q), class: 'btn btn-tonal-secondary btn-sm'
+      = render Cerberus::EmptyStateComponent.new do |empty|
+        - empty.with_action do
+          = link_to 'First page', admin_people_path(q: @q), class: 'btn btn-tonal-secondary btn-sm'
+        No more people.
     - elsif @q
-      .admin-registry__empty
-        %p.mb-0.text-muted No people match “#{@q}”.
+      = render Cerberus::EmptyStateComponent.new do
+        No people match “#{@q}”.
     - else
-      .admin-registry__empty
-        %i.fa-solid.fa-user.admin-registry__empty-icon{'aria-hidden' => 'true'}
-        %p.mb-1.fw-semibold.text-body No people registered
-        %p.mb-3.small.text-muted
-          Create a Person record to curate a display name and community affiliations.
-        = link_to new_admin_person_path, class: 'btn btn-primary btn-sm', data: { turbo_frame: '_top' } do
-          %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
-          New person
+      = render Cerberus::EmptyStateComponent.new(icon: 'fa-user', title: 'No people registered') do |empty|
+        - empty.with_action do
+          = link_to new_admin_person_path, class: 'btn btn-primary btn-sm', data: { turbo_frame: '_top' } do
+            %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
+            New person
+        Create a Person record to curate a display name and community affiliations.

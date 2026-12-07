@@ -36,12 +36,9 @@
     %nav.paginate-section{ 'aria-label' => 'Activity pages' }
       = paginate @notices, theme: 'blacklight'
 - else
-  .admin-registry__empty
-    %i.fa-solid.fa-book.admin-registry__empty-icon{'aria-hidden' => 'true'}
+  - empty_title = @on ? "Nothing recorded on #{@on.strftime('%B %-d, %Y')}" : 'Nothing recorded yet'
+  = render Cerberus::EmptyStateComponent.new(icon: 'fa-book', title: empty_title) do
     - if @on
-      %p.mb-1.fw-semibold.text-body= "Nothing recorded on #{@on.strftime('%B %-d, %Y')}"
-      %p.mb-0.small.text-muted= link_to 'Show every day', admin_ledger_path(tab: 'activity', kind: @kind)
+      = link_to 'Show every day', admin_ledger_path(tab: 'activity', kind: @kind)
     - else
-      %p.mb-1.fw-semibold.text-body Nothing recorded yet
-      %p.mb-0.small.text-muted
-        Loads, visibility changes, reindexes and showcase publications are recorded here as they happen.
+      Loads, visibility changes, reindexes and showcase publications are recorded here as they happen.
