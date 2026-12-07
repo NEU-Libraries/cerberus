@@ -490,11 +490,15 @@ ol.breadcrumb {
   color: var(--drs-gray-800);
 }
 
-// A card that opens the page's content sits 16px under the trail, as a heading
-// well does. The layout's .row is a flex container, so the card's top margin
-// cannot collapse into the trail's bottom margin and would double the gap.
-// !important because the card's margin is Bootstrap's my-3, itself !important.
-#main-container > nav:has(> .breadcrumb) + .row > * > .admin-registry:first-child {
+// A card or action panel that opens the page's content sits 16px under the
+// trail, as a heading well does. The layout's .row is a flex container, so its
+// top margin cannot collapse into the trail's bottom margin and would double the
+// gap. A card inside one plain wrapper, such as the load report's turbo-frame,
+// opens the content too. !important because my-3 is itself !important.
+$trail-column: '#main-container > nav:has(> .breadcrumb) + .row > *';
+
+#{$trail-column} > :is(.admin-registry, .admin-actions):first-child,
+#{$trail-column} > :first-child > .admin-registry:first-child {
   margin-top: 0 !important;
 }
 
