@@ -1,12 +1,7 @@
 - content_for :page_title, 'My Loaders'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-regular.fa-square-caret-up{'aria-hidden' => 'true'}
-      My Loaders
-      - if @loaders.any?
-        %span.admin-registry__count= pluralize(@loaders.size, 'loader')
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-regular fa-square-caret-up', title: 'My Loaders',
+                                       count: (pluralize(@loaders.size, 'loader') if @loaders.any?)) do
 
   - if @loaders.any?
     .table-responsive

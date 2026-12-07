@@ -1,12 +1,9 @@
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-cloud-arrow-up{'aria-hidden' => 'true'}
-      New upload
-      %span.text-muted.fw-normal to #{@loader.display_name}
-    %span.admin-registry__subtitle
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = @loader.slug
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-cloud-arrow-up', title: 'New upload') do |card|
+  - card.with_meta do
+    %span.text-muted.fw-normal to #{@loader.display_name}
+  - card.with_subtitle do
+    %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
+    = @loader.slug
   .admin-registry__body
     = form_with model: [@loader, @load_report], url: loader_loads_path(@loader), local: true,
                 html: { class: 'admin-registry-form', multipart: true,

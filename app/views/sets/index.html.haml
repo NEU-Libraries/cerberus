@@ -1,19 +1,14 @@
 - titles = { nil => 'My Sets', 'shared' => 'Shared with me', 'editable' => 'Editable by me' }
 - content_for :page_title, titles[@scope]
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-layer-group{'aria-hidden' => 'true'}
-      = titles[@scope]
-      - if @sets.any? && @pagination
-        -# Atlas paginates with Pagy: the grand total is 'count' (not 'total').
-        %span.admin-registry__count= pluralize(@pagination['count'], 'set')
-    - if @scope.nil?
-      .admin-registry__head-actions
-        = link_to new_set_path, class: 'btn btn-primary btn-sm' do
-          %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-          New set
+-# Atlas paginates with Pagy: the grand total is 'count' (not 'total').
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-layer-group', title: titles[@scope],
+                                       count: (pluralize(@pagination['count'], 'set') if @sets.any? && @pagination)) do |card|
+  - if @scope.nil?
+    - card.with_actions do
+      = link_to new_set_path, class: 'btn btn-primary btn-sm' do
+        %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+        New set
 
   -# My Sets (owned) · Shared with me (read+edit grants) · Editable by me (edit grants).
   %ul.nav.nav-tabs.mb-3

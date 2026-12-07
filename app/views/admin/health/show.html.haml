@@ -1,16 +1,11 @@
 = render 'admin/breadcrumb_header'
 
 - down = @results.values.reject(&:ok)
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-heart-pulse{'aria-hidden' => 'true'}
-      System health
-      %span.admin-registry__count= down.empty? ? 'All services answering' : "#{pluralize(down.size, 'service')} down"
-    .admin-registry__head-actions
-      = link_to admin_health_path, class: 'btn btn-tonal-secondary btn-sm' do
-        %i.fa-solid.fa-rotate.me-1{'aria-hidden' => 'true'}
-        Check again
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-heart-pulse', title: 'System health', count: down.empty? ? 'All services answering' : "#{pluralize(down.size, 'service')} down") do |card|
+  - card.with_actions do
+    = link_to admin_health_path, class: 'btn btn-tonal-secondary btn-sm' do
+      %i.fa-solid.fa-rotate.me-1{'aria-hidden' => 'true'}
+      Check again
 
   -# /health answers JSON, which Turbo cannot render, so a Turbo visit would
   -# fetch it and then load it again in full.
@@ -52,17 +47,14 @@
             %td.small.text-break= result.detail
 
 -# Readouts, not forms, so each is a bare card body under its header strip.
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-gears{'aria-hidden' => 'true'}
-      Background jobs
-      - if @jobs
-        %span.admin-registry__count= "#{@jobs.waiting} waiting · #{@jobs.running} running"
-    .admin-registry__head-actions
-      = link_to '/jobs', class: 'btn btn-tonal-secondary btn-sm' do
-        %i.fa-solid.fa-arrow-up-right-from-square.me-1{'aria-hidden' => 'true'}
-        Open Mission Control
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-gears', title: 'Background jobs') do |card|
+  - card.with_meta do
+    - if @jobs
+      %span.admin-registry__count= "#{@jobs.waiting} waiting · #{@jobs.running} running"
+  - card.with_actions do
+    = link_to '/jobs', class: 'btn btn-tonal-secondary btn-sm' do
+      %i.fa-solid.fa-arrow-up-right-from-square.me-1{'aria-hidden' => 'true'}
+      Open Mission Control
   - if @jobs.nil?
     %p.p-3.mb-0.text-body-secondary The job queue database did not answer.
   - else
@@ -108,12 +100,9 @@
             %td
               %span.admin-registry-table__id{class: ('text-danger' if @jobs.failed.positive?)}= @jobs.failed
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-gauge-high{'aria-hidden' => 'true'}
-      Page response times
-      %span.admin-registry__count Last #{LatencyHistogram::WINDOW_MINUTES} minutes
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-gauge-high', title: 'Page response times') do |card|
+  - card.with_meta do
+    %span.admin-registry__count Last #{LatencyHistogram::WINDOW_MINUTES} minutes
   - if @pages.nil?
     %p.p-3.mb-0.text-body-secondary Redis did not answer, so there are no figures to show.
   - elsif @pages.empty?

@@ -4,22 +4,19 @@
 - markable = !impersonating?
 
 %div{data: { controller: 'bulk-select', bulk_select_noun_value: 'message' }}
-  .admin-registry.my-3
-    %header.admin-registry__head
-      %span.admin-registry__title
-        %i.fa-solid.fa-envelope{'aria-hidden' => 'true'}
-        Inbox
-        - if @messages.total_count.positive?
-          %span.admin-registry__count= pluralize(@messages.total_count, 'message')
-      .admin-registry__head-actions
-        - if markable && unread_messages_count.positive?
-          = button_to mark_read_messages_path, method: :patch, params: { all: 1, page: params[:page] },
-                      class: 'btn btn-tonal-secondary btn-sm', form: { class: 'd-inline me-2' } do
-            %i.fa-solid.fa-envelope-open.me-1{'aria-hidden' => 'true'}
-            Mark all as read
-        = link_to new_message_path, class: 'btn btn-primary btn-sm' do
-          %i.fa-solid.fa-pen-to-square.me-1{'aria-hidden' => 'true'}
-          New message
+  = render Cerberus::RegistryCardComponent.new(icon: 'fa-envelope', title: 'Inbox') do |card|
+    - card.with_meta do
+      - if @messages.total_count.positive?
+        %span.admin-registry__count= pluralize(@messages.total_count, 'message')
+    - card.with_actions do
+      - if markable && unread_messages_count.positive?
+        = button_to mark_read_messages_path, method: :patch, params: { all: 1, page: params[:page] },
+                    class: 'btn btn-tonal-secondary btn-sm', form: { class: 'd-inline me-2' } do
+          %i.fa-solid.fa-envelope-open.me-1{'aria-hidden' => 'true'}
+          Mark all as read
+      = link_to new_message_path, class: 'btn btn-primary btn-sm' do
+        %i.fa-solid.fa-pen-to-square.me-1{'aria-hidden' => 'true'}
+        New message
 
     - if @messages.any?
       .table-responsive

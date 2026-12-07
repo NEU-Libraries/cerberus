@@ -1,20 +1,17 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-tags{'aria-hidden' => 'true'}
-      Group names
-      - if @total.positive?
-        %span.admin-registry__count
-          - if @query.present?
-            = "#{@groups.total_count} of #{pluralize(@total, 'entry')}"
-          - else
-            = pluralize(@total, 'entry')
-    .admin-registry__head-actions
-      = link_to new_admin_group_path, class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
-        New group name
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-tags', title: 'Group names') do |card|
+  - card.with_meta do
+    - if @total.positive?
+      %span.admin-registry__count
+        - if @query.present?
+          = "#{@groups.total_count} of #{pluralize(@total, 'entry')}"
+        - else
+          = pluralize(@total, 'entry')
+  - card.with_actions do
+    = link_to new_admin_group_path, class: 'btn btn-primary btn-sm' do
+      %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+      New group name
 
   - if @total.positive?
     .p-3.pb-0

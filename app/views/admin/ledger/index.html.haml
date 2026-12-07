@@ -1,11 +1,7 @@
 = render 'admin/breadcrumb_header'
 - content_for :page_title, 'Requests & activity'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-list-check{'aria-hidden' => 'true'}
-      Requests & activity
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-list-check', title: 'Requests & activity') do
 
   -# Plain links, not JS tabs — the same idiom deposit triage uses, so each list
   -# is its own GET and keeps its own paging. Both tabs read one table; the tab

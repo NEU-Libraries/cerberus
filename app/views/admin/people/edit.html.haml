@@ -2,13 +2,10 @@
 
 -# Its own card: Add and Remove act at once, so the details form's Save does
 -# not cover them. It comes first so that Save ends the page.
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-users{'aria-hidden' => 'true'}
-      Community affiliations
-      %span.admin-registry__who= @person['display_name']
-      %span.admin-registry__count= @affiliations.size
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-users', title: 'Community affiliations') do |card|
+  - card.with_meta do
+    %span.admin-registry__who= @person['display_name']
+    %span.admin-registry__count= @affiliations.size
 
   .admin-registry__body
     .admin-registry-form__section-note
@@ -60,16 +57,13 @@
                       %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
                       Add
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-user-pen{'aria-hidden' => 'true'}
-      Edit person
-      %span.admin-registry__who= @person['display_name']
-    .admin-registry__head-actions
-      = link_to admin_people_path, class: 'btn btn-tonal-secondary btn-sm' do
-        %i.fa-solid.fa-arrow-left.me-1{'aria-hidden' => 'true'}
-        All people
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-user-pen', title: 'Edit person') do |card|
+  - card.with_meta do
+    %span.admin-registry__who= @person['display_name']
+  - card.with_actions do
+    = link_to admin_people_path, class: 'btn btn-tonal-secondary btn-sm' do
+      %i.fa-solid.fa-arrow-left.me-1{'aria-hidden' => 'true'}
+      All people
 
   .admin-registry__body
     = form_with scope: :person, url: admin_person_path(@noid), method: :patch, class: 'admin-registry-form' do |f|

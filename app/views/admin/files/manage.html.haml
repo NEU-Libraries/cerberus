@@ -13,35 +13,30 @@
     Removing a file takes it off the work while the work and its other files stay up, and it can be restored at the bottom of this page.
 
 - if @blobs.empty?
-  .admin-registry.my-3
+  = render Cerberus::RegistryCardComponent.new do
     = render Cerberus::EmptyStateComponent.new(icon: 'fa-file') do
       This work has no replaceable files.
 
 - @blobs.each do |row|
   - asset = row[:asset]
   - versions = row[:versions]
-  .admin-registry.my-3
-    %header.admin-registry__head
-      %span.admin-registry__title
-        %i.fa-solid.me-1{class: file_type_icon(asset.mime_type), 'aria-hidden' => 'true'}
-        = asset.label.presence || asset[:use] || 'File'
-        - if versions.any?
-          %span.admin-registry__count= pluralize(versions.size, 'version')
-      .admin-registry__head-actions
-        - if asset[:size]
-          %span.admin-registry__subtitle= number_to_human_size(asset[:size])
-        %span.admin-registry-table__id= asset.noid
-        -# Removing tombstones the file's FileSet, so the confirm names anything
-        -# else stored with it, which leaves the work too.
-        - name = asset.label.presence || asset[:use] || 'File'
-        - siblings = @blobs.map { |other| other[:asset] }.select { |other| other.file_set == asset.file_set && other.noid != asset.noid }
-        - also = siblings.any? ? " #{siblings.map { |other| other.label.presence || other.noid }.to_sentence} #{siblings.one? ? 'is' : 'are'} stored with it and will be removed too." : ''
-        = button_to admin_files_remove_path, method: :post, params: { work_id: params[:work_id], blob_noid: asset.noid },
-                    class: 'btn btn-tonal-danger btn-sm', form_class: 'd-inline', 'aria-label' => "Remove #{name}",
-                    form: { data: { turbo_confirm: "Remove #{name} from this work?#{also} It leaves the work page and the downloads, and can be restored from this page.",
-                                    turbo_confirm_title: 'Remove file', turbo_confirm_button: 'Remove', turbo_confirm_variant: 'danger' } } do
-          %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
-          Remove
+  = render Cerberus::RegistryCardComponent.new(icon: "#{file_type_icon(asset.mime_type)} me-1", title: asset.label.presence || asset[:use] || 'File',
+                                           count: (pluralize(versions.size, 'version') if versions.any?)) do |card|
+    - card.with_actions do
+      - if asset[:size]
+        %span.admin-registry__subtitle= number_to_human_size(asset[:size])
+      %span.admin-registry-table__id= asset.noid
+      -# Removing tombstones the file's FileSet, so the confirm names anything
+      -# else stored with it, which leaves the work too.
+      - name = asset.label.presence || asset[:use] || 'File'
+      - siblings = @blobs.map { |other| other[:asset] }.select { |other| other.file_set == asset.file_set && other.noid != asset.noid }
+      - also = siblings.any? ? " #{siblings.map { |other| other.label.presence || other.noid }.to_sentence} #{siblings.one? ? 'is' : 'are'} stored with it and will be removed too." : ''
+      = button_to admin_files_remove_path, method: :post, params: { work_id: params[:work_id], blob_noid: asset.noid },
+                  class: 'btn btn-tonal-danger btn-sm', form_class: 'd-inline', 'aria-label' => "Remove #{name}",
+                  form: { data: { turbo_confirm: "Remove #{name} from this work?#{also} It leaves the work page and the downloads, and can be restored from this page.",
+                                  turbo_confirm_title: 'Remove file', turbo_confirm_button: 'Remove', turbo_confirm_variant: 'danger' } } do
+        %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
+        Remove
 
     .admin-registry__body
       = form_with url: admin_files_replace_path, method: :post, multipart: true, data: upload_progress_form_data(resumable: true) do
@@ -105,12 +100,7 @@
 -# Removed files are tombstoned, not deleted: Atlas keeps them, every version
 -# included, until someone restores them here.
 - if @removed.any?
-  .admin-registry.my-3
-    %header.admin-registry__head
-      %span.admin-registry__title
-        %i.fa-solid.fa-trash-can-arrow-up{'aria-hidden' => 'true'}
-        Removed files
-        %span.admin-registry__count= @removed.size
+  = render Cerberus::RegistryCardComponent.new(icon: 'fa-trash-can-arrow-up', title: 'Removed files', count: @removed.size) do
     .table-responsive
       %table.table.table-borderless.admin-registry-table
         %thead

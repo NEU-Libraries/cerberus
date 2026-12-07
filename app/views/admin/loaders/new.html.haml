@@ -1,9 +1,5 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-plus{'aria-hidden' => 'true'}
-      Register a new loader
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-plus', title: 'Register a new loader') do
   .admin-registry__body
     = render 'form'

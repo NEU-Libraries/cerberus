@@ -3,12 +3,9 @@
 - content_for(:container_header) do
   = render 'shared/breadcrumbs'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-user-pen{'aria-hidden' => 'true'}
-      Edit details
-      %span.admin-registry__who= @person['display_name']
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-user-pen', title: 'Edit details') do |card|
+  - card.with_meta do
+    %span.admin-registry__who= @person['display_name']
 
   .admin-registry__body
     = form_with scope: :person, url: person_path(@noid), method: :patch, class: 'admin-registry-form' do |f|

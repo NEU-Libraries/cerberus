@@ -1,14 +1,10 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-user{'aria-hidden' => 'true'}
-      People registry
-    .admin-registry__head-actions
-      = link_to new_admin_person_path, class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
-        New person
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-user', title: 'People registry') do |card|
+  - card.with_actions do
+    = link_to new_admin_person_path, class: 'btn btn-primary btn-sm' do
+      %i.fa-solid.fa-user-plus.me-1{'aria-hidden' => 'true'}
+      New person
 
   -# The form sits outside the frame it fills, so the input keeps focus and
   -# its value while the results refresh under it.

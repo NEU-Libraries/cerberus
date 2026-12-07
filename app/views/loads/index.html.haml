@@ -1,15 +1,11 @@
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: @loader.display_name) do |card|
+  - card.with_actions do
+    %span.admin-registry__subtitle
       %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = @loader.display_name
-    .admin-registry__head-actions
-      %span.admin-registry__subtitle
-        %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-        = @loader.slug
-      = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
-        %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
-        New upload
+      = @loader.slug
+    = link_to new_loader_load_path(@loader), class: 'btn btn-primary btn-sm' do
+      %i.fa-solid.fa-cloud-arrow-up.me-1{'aria-hidden' => 'true'}
+      New upload
 
   - if @load_reports.any?
     .table-responsive

@@ -4,11 +4,7 @@
 -# page (see messages/show): header strip carrying the title, bordered card
 -# beneath. A flat .well here read as a different product from the table the
 -# reader had just clicked "New message" on.
-.admin-registry.my-3
-  %header.admin-registry__head
-    %h1.admin-registry__title.h6.mb-0
-      %i.fa-solid.fa-pen-to-square{'aria-hidden' => 'true'}
-      New message
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-pen-to-square', title: 'New message', title_tag: :h1, title_class: 'h6 mb-0') do
   .admin-registry__body
     = form_with model: @message, url: messages_path,
       data: { controller: 'recipient-picker', recipient_picker_url_value: recipients_messages_path,

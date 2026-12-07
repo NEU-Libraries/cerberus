@@ -2,12 +2,8 @@
 
 - documents = @response.documents
 
-.admin-registry.my-3
-  -# No count in the head strip: each tab carries its own.
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-fingerprint{'aria-hidden' => 'true'}
-      Fixity
+-# No count in the head strip: each tab carries its own.
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-fingerprint', title: 'Fixity') do
 
   -# Plain links, not JS tabs: each list pages independently.
   %nav.px-3.pt-3{'aria-label' => 'Fixity state'}

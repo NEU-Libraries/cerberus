@@ -1,10 +1,6 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-link{'aria-hidden' => 'true'}
-      Linked collections
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-link', title: 'Linked collections') do
 
   .p-3
     .reparent-node-summary

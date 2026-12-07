@@ -1,21 +1,16 @@
 - content_for :page_title, 'Download Queue'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-download{'aria-hidden' => 'true'}
-      Download Queue
-      - if @queue.count.positive?
-        %span.admin-registry__count= pluralize(@queue.count, 'file')
-    - if @queue.count.positive?
-      .admin-registry__head-actions
-        = link_to download_queue_archive_path, class: 'btn btn-primary btn-sm', data: { turbo: false } do
-          %i.fa-solid.fa-file-zipper.me-1{'aria-hidden' => 'true'}
-          Download all
-        = button_to download_queue_path, method: :delete, class: 'btn btn-tonal-secondary btn-sm',
-            form: { class: 'd-inline' }, data: { turbo_confirm: 'Clear all files from your download queue?' } do
-          %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
-          Clear queue
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-download', title: 'Download Queue',
+                                       count: (pluralize(@queue.count, 'file') if @queue.count.positive?)) do |card|
+  - if @queue.count.positive?
+    - card.with_actions do
+      = link_to download_queue_archive_path, class: 'btn btn-primary btn-sm', data: { turbo: false } do
+        %i.fa-solid.fa-file-zipper.me-1{'aria-hidden' => 'true'}
+        Download all
+      = button_to download_queue_path, method: :delete, class: 'btn btn-tonal-secondary btn-sm',
+          form: { class: 'd-inline' }, data: { turbo_confirm: 'Clear all files from your download queue?' } do
+        %i.fa-solid.fa-trash-can.me-1{'aria-hidden' => 'true'}
+        Clear queue
 
   - if @queue.count.positive?
     -# Files grouped by parent work (mirrors the zip's per-work folders). A

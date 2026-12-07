@@ -2,13 +2,10 @@
 
 - documents = @response.documents
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-users{'aria-hidden' => 'true'}
-      Communities
-      - if documents.any?
-        %span.admin-registry__count= pluralize(@response.total, 'community', plural: 'communities')
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-users', title: 'Communities') do |card|
+  - card.with_meta do
+    - if documents.any?
+      %span.admin-registry__count= pluralize(@response.total, 'community', plural: 'communities')
 
   .p-3
     %p.text-muted.small.mb-0

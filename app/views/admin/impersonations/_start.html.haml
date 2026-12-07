@@ -1,8 +1,4 @@
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-user-secret{'aria-hidden' => 'true'}
-      Impersonation
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-user-secret', title: 'Impersonation') do
 
   .p-3
     - if current_user&.admin?

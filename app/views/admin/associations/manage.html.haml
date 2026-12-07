@@ -1,10 +1,6 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-diagram-project{'aria-hidden' => 'true'}
-      Associated works
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-diagram-project', title: 'Associated works') do
 
   .p-3
     .reparent-node-summary

@@ -36,7 +36,9 @@ bracketing.
 | An empty state: nothing found, or nothing here yet | `.empty-container-state`, bare and centred: a muted icon, a title, a hint, and for a search a `__steps` list of only the next steps that apply, each with its link | `catalog/_zero_results` |
 
 `.admin-registry` is shared chrome despite its name: the impersonation form, My
-DRS and the Inbox all reuse it on surfaces that are not admin pages.
+DRS and the Inbox all reuse it on surfaces that are not admin pages. Draw it
+with `Cerberus::RegistryCardComponent`, and its empty state with
+`Cerberus::EmptyStateComponent`; [`components.md`](components.md) covers both.
 
 ### The edit pane insets plain content
 

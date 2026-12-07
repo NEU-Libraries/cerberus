@@ -1,10 +1,6 @@
 = render 'admin/breadcrumb_header'
 
-.admin-registry.my-3
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-user-plus{'aria-hidden' => 'true'}
-      Register a person
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-user-plus', title: 'Register a person') do
   .admin-registry__body
     - pv = params[:person] || {}
     = form_with scope: :person, url: admin_people_path, method: :post, class: 'admin-registry-form' do |f|

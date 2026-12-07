@@ -3,13 +3,9 @@
 - documents = @response.documents
 - unconfirmed = @state == 'unconfirmed'
 
-.admin-registry.my-3
-  -# No count in the head strip: the tabs below carry one each, and two
-  -# comparable numbers are worth more than one that repeats the table under it.
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-clipboard-list{'aria-hidden' => 'true'}
-      Deposits needing attention
+-# No count in the head strip: the tabs below carry one each, and two
+-# comparable numbers are worth more than one that repeats the table under it.
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-clipboard-list', title: 'Deposits needing attention') do
 
   -# Plain links, not JS tabs: each list pages independently, so each is its own
   -# GET. Both counts show, so the inactive tab says whether it is worth opening.

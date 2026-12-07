@@ -6,17 +6,15 @@
 -# The poll URL carries the page and the filter, so a reload mid-load keeps the
 -# reader where they are rather than sending them back to every row on page 1.
 - poll_page = rows.pager.current_page if rows.pager.current_page > 1
-.admin-registry.my-3{data: { controller: 'load-poll', 'load-poll-terminal-value' => load_report.terminal?.to_s, 'load-poll-url-value' => loader_load_path(loader, load_report, page: poll_page, status: filter) }}
-  %header.admin-registry__head
-    %span.admin-registry__title
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = load_report.source_filename
-      %span.ingest-status.ms-2{class: "ingest-status--#{load_report.status}"}
-        %i.fa-solid{class: [load_report_status_icon(load_report.status), ('fa-spin' if load_report.processing?)], 'aria-hidden' => 'true'}
-        = load_report.status.humanize
-    %span.admin-registry__subtitle
-      %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
-      = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: load_report.source_filename,
+                                       html: { data: { controller: 'load-poll', 'load-poll-terminal-value' => load_report.terminal?.to_s, 'load-poll-url-value' => loader_load_path(loader, load_report, page: poll_page, status: filter) } }) do |card|
+  - card.with_meta do
+    %span.ingest-status.ms-2{class: "ingest-status--#{load_report.status}"}
+      %i.fa-solid{class: [load_report_status_icon(load_report.status), ('fa-spin' if load_report.processing?)], 'aria-hidden' => 'true'}
+      = load_report.status.humanize
+  - card.with_subtitle do
+    %i.fa-solid.fa-file-import{'aria-hidden' => 'true'}
+    = link_to loader.display_name, loader_loads_path(loader), class: 'text-decoration-none'
 
   .admin-registry__body
     .load-report-overview

@@ -7,6 +7,7 @@ to use them.
 
 Source files:
 
+- `app/components/cerberus/registry_card_component.rb` and its template
 - `app/components/cerberus/empty_state_component.rb` and its template
 - `spec/components/cerberus/` (one spec per component)
 
@@ -25,6 +26,36 @@ Source files:
 ViewComponent's `content?` reports that a block was given, not that it holds
 anything. A HAML block that only sets a slot still captures whitespace. Test
 `content.present?` when the component must know whether there is text.
+
+## The registry card
+
+`Cerberus::RegistryCardComponent` draws the `.admin-registry` card shell: a
+head strip with an icon, a title, a count and actions, over the block, which is
+the body. Draw every registry card with it rather than by hand.
+
+```haml
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-tags', title: 'Group names', count: pluralize(@total, 'entry')) do |card|
+  - card.with_actions do
+    = link_to new_admin_group_path, class: 'btn btn-primary btn-sm' do
+      %i.fa-solid.fa-plus.me-1{'aria-hidden' => 'true'}
+      New group name
+  .p-3
+    The body.
+```
+
+| Argument or slot | Draws |
+|---|---|
+| `icon:` | The title's icon. `fa-solid` is added unless the classes name a style, such as `fa-regular`. |
+| `title:` | The title. Leave it out and the card has no head strip, as for a card that only frames an empty state. |
+| `count:` | The muted count after the title. `nil` draws none, so pass `(… if any)` for a count that only shows with results. |
+| `meta` slot | Anything else inside the title after the count, such as a name or an identifier chip. |
+| `subtitle` slot | The muted line beside the title. The load pages put the loader there. |
+| `actions` slot | The buttons at the right of the head. To show them only sometimes, set the slot inside an `- if`. |
+| `title_tag:`, `title_class:` | The title's element. A card that is the whole page, such as a message, uses `:h1` with `'h6 mb-0'`, because the page has no other heading. |
+| `html:` | Attributes for the outer element: an extra class, or a Stimulus controller's `data`. |
+
+The body is not wrapped. A form page puts it in `.admin-registry__body`, and a
+registry page uses `.p-3` sections and a full-width table.
 
 ## The empty state
 

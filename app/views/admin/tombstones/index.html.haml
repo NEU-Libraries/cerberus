@@ -5,13 +5,10 @@
 -# The bulk well sits below the card, as a page-level form footer, so the
 -# checkbox controller wraps both.
 %div{data: { controller: 'bulk-select' }}
-  .admin-registry.my-3
-    %header.admin-registry__head
-      %span.admin-registry__title
-        %i.fa-solid.fa-trash-can-arrow-up{'aria-hidden' => 'true'}
-        Suppressed items
-        - if documents.any?
-          %span.admin-registry__count= pluralize(@response.total, 'item')
+  = render Cerberus::RegistryCardComponent.new(icon: 'fa-trash-can-arrow-up', title: 'Suppressed items') do |card|
+    - card.with_meta do
+      - if documents.any?
+        %span.admin-registry__count= pluralize(@response.total, 'item')
 
     .p-3
       %p.text-muted.small.mb-0
