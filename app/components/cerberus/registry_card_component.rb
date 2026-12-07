@@ -10,9 +10,7 @@ module Cerberus
     renders_one :subtitle
     renders_one :actions
 
-    ICON_STYLES = %w[fa-solid fa-regular fa-brands].freeze
-
-    # @param icon [String, nil] Font Awesome classes; `fa-solid` unless they name a style
+    # @param icon [String, nil] the Font Awesome icon class; it is drawn solid
     # @param title [String, nil] the head's title; nil draws no head strip
     # @param count [String, Integer, nil] the muted count after the title
     # @param title_tag [Symbol] the title's element, :h1 where the card is the page
@@ -35,8 +33,6 @@ module Cerberus
     end
 
     def icon_classes
-      return @icon if @icon.split.intersect?(ICON_STYLES)
-
       "fa-solid #{@icon}"
     end
 

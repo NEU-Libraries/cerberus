@@ -1,6 +1,6 @@
 - content_for :page_title, 'My Loaders'
 
-= render Cerberus::RegistryCardComponent.new(icon: 'fa-regular fa-square-caret-up', title: 'My Loaders',
+= render Cerberus::RegistryCardComponent.new(icon: 'fa-file-import', title: 'My Loaders',
                                        count: (pluralize(@loaders.size, 'loader') if @loaders.any?)) do
 
   - if @loaders.any?

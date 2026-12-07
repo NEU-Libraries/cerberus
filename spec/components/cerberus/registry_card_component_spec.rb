@@ -41,13 +41,6 @@ RSpec.describe Cerberus::RegistryCardComponent, type: :component do
     expect(page).to have_css('div.admin-registry', text: 'only the body')
   end
 
-  it 'keeps an icon that names its own style' do
-    render_inline(described_class.new(icon: 'fa-regular fa-square-caret-up', title: 'My Loaders'))
-
-    expect(page).to have_css('i.fa-regular.fa-square-caret-up')
-    expect(page).to have_no_css('i.fa-solid')
-  end
-
   it 'uses a heading element for the title when the card is the page' do
     render_inline(described_class.new(icon: 'fa-envelope-open', title: 'Subject', title_tag: :h1, title_class: 'h6 mb-0'))
 

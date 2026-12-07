@@ -167,7 +167,7 @@ the page it opens show the same icon.
 | The Group names feature | `fa-tags` | Its dashboard card, registry and form: the labels it manages, not a group |
 | A Set | `fa-layer-group` | Every Set page, the My Sets menu entry |
 | My DRS | `fa-folder-tree` | The My DRS page and its menu entry |
-| A loader | `fa-file-import` | Its dashboard card, the Loader registry, the loader chip on load pages |
+| A loader | `fa-file-import` | Its dashboard card, the Loader registry, My Loaders and its menu entry, the loader chip on load pages |
 | Move (reparent) | `fa-sitemap` | Its dashboard card and pages, the audit "Reparented" row, the Requests "Move" row |
 | Health: of the system, or of one Work | `fa-heart-pulse` | The System health and Work health dashboard cards and pages, the grade chip on a Work's Health tab |
 | Fixity | `fa-fingerprint` | The Fixity dashboard card and report |

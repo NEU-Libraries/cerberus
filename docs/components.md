@@ -54,7 +54,7 @@ the body. Draw every registry card with it rather than by hand.
 
 | Argument or slot | Draws |
 |---|---|
-| `icon:` | The title's icon. `fa-solid` is added unless the classes name a style, such as `fa-regular`. |
+| `icon:` | The title's icon class. The card always draws it solid, as the design page's icon rule requires. |
 | `title:` | The title. Leave it out and the card has no head strip, as for a card that only frames an empty state. |
 | `count:` | The muted count after the title. `nil` draws none, so pass `(… if any)` for a count that only shows with results. |
 | `meta` slot | Anything else inside the title after the count, such as a name or an identifier chip. |
