@@ -192,7 +192,7 @@ Rack::Attack.safelist("mark any devise user safe") do |request|
 end
 
 Rack::Attack.safelist("Datasets when load is low") do |req|
-  (req.path.start_with?("/downloads/") || req.path.start_with?("/files/")) &&
+  req.region != "China" && (req.path.start_with?("/downloads/") || req.path.start_with?("/files/")) &&
     File.read("/proc/loadavg").split[2].to_f < 4 &&
     req.dataset_request?
 end
