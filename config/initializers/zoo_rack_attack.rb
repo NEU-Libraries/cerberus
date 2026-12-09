@@ -631,6 +631,38 @@ Rack::Attack.blocklist("suspect hosting/proxy ASN orgs") do |req|
   req.suspect_org?
 end
 
+# Major US residential ISPs. Their own customers sit on ARIN space; a prefix
+# from another registry routed through them is leased space, usually an "ISP
+# proxy" pool dressed up as home broadband, which suspect_org? misses because
+# the org name is the ISP's. On 2026-12-09, 1,904 of 6,837 Turnstile passers
+# were RIPE space behind these ASNs (RCN 1,666, Comcast 228, Cox 10); every
+# block whois checked was leased. Names checked against asn.cymru.com 2026-12-09.
+# A blanket registry block (the old "afrinic" rule) caught real users; this
+# only fires on the mismatch. IPv6 gets no Cymru answer here, so it never fires.
+require 'set'
+US_MAJOR_ISP_ASNS = Set.new(%w[
+  6079
+  7922 7015 7016 7725 13367 20214 21508 22909 33287 33489 33490 33491
+  33650 33651 33652 33653 33654 33655 33656 33657 33658 33659
+  33660 33661 33662 33663 33664 33665 33666 33667 33668
+  20115 11427 10796 11351 12271 20001 33363 7843 11426 10838 11955
+  22773
+  7018 6389 7132 20057
+  701 6167 22394
+  6128 19108
+  209 22561
+  5650
+  21928
+  30036
+]).freeze
+
+Rack::Attack.blocklist("US ISP non-ARIN space") do |req|
+  if !req.asn.blank? && US_MAJOR_ISP_ASNS.include?(req.asn) && !req.rir.blank? && req.rir != "arin"
+    File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-rir-mismatch.log", "#{req.remote_ip} - #{req.asn} - #{req.rir} - #{req.path} - #{req.fingerprint} - #{Time.now}" + "\n", mode: 'a')
+    true
+  end
+end
+
 # Block by ASN in cache
 # To add an IP: Rails.cache.write("block asn 45102", true, expires_in: 2.days)
 # To remove an IP: Rails.cache.delete("block asn 45102")
