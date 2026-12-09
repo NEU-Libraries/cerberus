@@ -437,6 +437,15 @@ Rack::Attack.blocklist("block IP") do |req|
   Rails.cache.read("block #{req.remote_ip}")
 end
 
+# Turnstile passes per /24: once 10 IPs from a /24 have passed in 6 hours,
+# refuse IPs from it that haven't passed. See Cerberus::PrefixPassLimit.
+# Read-only and judged per request, so nothing is banned: the block lifts by
+# itself as passes age out. Refused readers get the throttle page (see
+# blocklisted_response), which links to the Shibboleth login.
+Rack::Attack.blocklist("busy prefix") do |req|
+  Cerberus::PrefixPassLimit.refuse?(req.remote_ip)
+end
+
 # Block by fingerprint in cache
 # To add an IP: Rails.cache.write("block fingerprint ZZwgZ3ppcCB8ICB8IA==", true, expires_in: 2.days)
 # To remove an IP: Rails.cache.delete("block fingerprint ZZwgZ3ppcCB8ICB8IA==")
@@ -796,6 +805,9 @@ CHALLENGE_BANTIME = 24.hours
 THROTTLE_HTML = ActionView::Base.new.render(file: 'public/429.html').freeze
 THROTTLED_RESPONSE = [503, {'Set-Cookie' => 'cerberus_throttled=true', 'Content-Type' => 'text/html', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, [THROTTLE_HTML]].freeze
 BLOCKED_RESPONSE = [403, {'Content-Type' => 'text/plain', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, ["Forbidden\n"]].freeze
+# The throttle page without the cerberus_throttled cookie, so a reader caught
+# by "busy prefix" isn't escalated by "progressive throttle to block".
+PREFIX_LIMITED_RESPONSE = [503, THROTTLED_RESPONSE[1].reject { |k, _| k == 'Set-Cookie' }.freeze, [THROTTLE_HTML]].freeze
 
 Rack::Attack.throttled_response = lambda do |env|
   # Rack::Attack runs inside the session store. Skip the session commit so
@@ -840,7 +852,7 @@ end
 Rack::Attack.blocklisted_response = lambda do |env|
   # See throttled_response: no session cookie on a block either.
   env['rack.session.options'][:skip] = true if env['rack.session.options']
-  BLOCKED_RESPONSE
+  env['rack.attack.matched'] == "busy prefix" ? PREFIX_LIMITED_RESPONSE : BLOCKED_RESPONSE
 end
 
 # Track requests from a special user agent.

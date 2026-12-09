@@ -15,6 +15,14 @@ class ChallengeController < ApplicationController
       return render(text: "bad origin", status: 403)
     end
 
+    # This endpoint is safelisted, so the "busy prefix" blocklist never sees
+    # it. Without this check, a refused IP could post a token it solved
+    # elsewhere and pass anyway.
+    if Cerberus::PrefixPassLimit.refuse?(request.remote_ip)
+      Rails.logger.warn("[turnstile] busy prefix ip=#{request.remote_ip}")
+      return render(file: Rails.root.join("public", "429.html").to_s, status: 503, layout: false)
+    end
+
     result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip)
 
     if result.success?
@@ -32,13 +40,15 @@ class ChallengeController < ApplicationController
   private
 
   # Retire the pending-challenge tally set by Rack::Attack.throttled_response and
-  # record the pass, so this IP is not challenged again for 24 hours.
+  # record the pass, so this IP is not challenged again for 24 hours. Then
+  # count the pass against its /24 for Cerberus::PrefixPassLimit.
   # Deletes before writing: if Redis dies mid-way, the IP goes unchallenged
   # rather than getting banned for a failure that was ours.
   def clear_challenge_markers
     $redis.auth(ENV["REDIS_PASSWD"])
     $redis.del("rack_attack:challenge_pending:#{request.remote_ip}")
     $redis.setex("rack_attack:challenge_passed:#{request.remote_ip}", 86_400, "1")
+    Cerberus::PrefixPassLimit.record_pass(request.remote_ip)
   rescue => e
     Rails.logger.warn("[turnstile] could not clear markers ip=#{request.remote_ip}: #{e.class}: #{e.message}")
   end
