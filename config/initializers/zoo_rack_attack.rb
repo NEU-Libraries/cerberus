@@ -74,8 +74,28 @@ class Rack::Attack::Request < ::Rack::Request
     end
   end
 
+  # Cerberus::ForwardedHeaderGuard has already removed any X-Forwarded-For or
+  # Client-IP the client wrote, so Rails' answer is the real client. Never
+  # read HTTP_X_FORWARDED_FOR directly: it is whatever the client sent.
   def remote_ip
-    @remote_ip ||= (env['action_dispatch.remote_ip'] || env['HTTP_X_FORWARDED_FOR'] || ip).to_s
+    @remote_ip ||= (env['action_dispatch.remote_ip'] || ip).to_s
+  end
+
+  # True when the PTR name is under google.com or googlebot.com AND that
+  # name resolves back to this IP. A PTR record is set by whoever holds the
+  # IP, so the name alone proves nothing; the forward lookup is Google's.
+  def google_host?
+    return @google_host unless @google_host.nil?
+
+    name = host_lookup.to_s.downcase.chomp(".")
+    return @google_host = false unless name =~ /\.(google|googlebot)\.com\z/
+
+    @google_host = Resolv::DNS.open(nameserver_port: [['127.0.0.1', 5053]]) do |dns|
+      dns.timeouts = 2
+      dns.getaddresses(name).map(&:to_s).include?(remote_ip)
+    end
+  rescue StandardError, Resolv::ResolvTimeout
+    @google_host = false
   end
 
   def fingerprint
@@ -163,9 +183,9 @@ Rack::Attack.safelist("10 range") do |request|
   IPAddr.new("10.0.0.0/8").include?(request.remote_ip)
 end
 
-Rack::Attack.safelist("mark any authenticated access safe") do |request|
-  !request.env["HTTP_COOKIE"].blank? && request.env["HTTP_COOKIE"].include?("shibsession")
-end
+# No "shibsession" cookie safelist: any client can send a cookie with that
+# name. A finished Shibboleth login calls sign_in, so "mark any devise user
+# safe" below covers it, and the login flow itself is under /users/.
 
 Rack::Attack.safelist("mark any devise user safe") do |request|
   !request.session["warden.user.user.key"].blank?
@@ -206,21 +226,24 @@ Rack::Attack.safelist("NIEC") do |req|
   !req.remote_ip.blank? && (req.remote_ip.strip == "162.215.121.62")
 end
 
+# path, not fullpath: fullpath includes the query string, so
+# "/files/neu:x/fulltext.pdf?robots.txt" used to match.
 Rack::Attack.safelist("robots txt") do |req|
-  req.fullpath.end_with?("robots.txt")
+  req.path.end_with?("robots.txt")
 end
 
 Rack::Attack.safelist("homepage") do |req|
   req.fullpath == "/" && !req.user_agent.blank? && req.env["HTTP_ACCEPT"].to_s.include?("text/html") && !req.env["HTTP_ACCEPT_LANGUAGE"].blank?
 end
 
+# path, not fullpath: "?x=/users/" on any URL used to match.
 Rack::Attack.safelist("logging in") do |req|
-  req.fullpath.include?("/users/")
+  req.path.start_with?("/users/")
 end
 
 Rack::Attack.safelist("Google Lighthouse") do |req|
   # User agent first, so the PTR lookup only runs for Lighthouse requests.
-  (!req.user_agent.blank? && req.user_agent.downcase.include?("Chrome-Lighthouse".downcase)) && req.host_lookup.include?("google")
+  (!req.user_agent.blank? && req.user_agent.downcase.include?("Chrome-Lighthouse".downcase)) && req.google_host?
 end
 
 # LevelAccess
