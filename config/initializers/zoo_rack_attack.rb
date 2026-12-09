@@ -261,7 +261,7 @@ end
 BLACKLIGHT_BAN_MEMO = {}
 BLACKLIGHT_BAN_MEMO_TTL = 60
 
-Rack::Attack.blocklist('blacklight') do |req|
+Rack::Attack.blocklist('blacklight window') do |req|
   path = req.fullpath
 
   if path.include?("&f") || path.include?("?f") || path.include?("creator") || path.include?("rss")
