@@ -2,6 +2,9 @@ class ChallengeController < ApplicationController
   skip_before_filter :verify_authenticity_token, only: :verify
   layout false
 
+  # How long a pass exempts an IP from the "challenged" throttle.
+  PASS_TTL = 6 * 3600
+
   def verify
     token  = params["cf-turnstile-response"].to_s
     target = sanitize_target(params[:redirect_url].to_s)
@@ -23,7 +26,7 @@ class ChallengeController < ApplicationController
       return render(file: Rails.root.join("public", "429.html").to_s, status: 503, layout: false)
     end
 
-    result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip)
+    result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip, request.host)
 
     if result.success?
       clear_challenge_markers
@@ -40,14 +43,14 @@ class ChallengeController < ApplicationController
   private
 
   # Retire the pending-challenge tally set by Rack::Attack.throttled_response and
-  # record the pass, so this IP is not challenged again for 24 hours. Then
+  # record the pass, so this IP is not challenged again for PASS_TTL. Then
   # count the pass against its /24 for Cerberus::PrefixPassLimit.
   # Deletes before writing: if Redis dies mid-way, the IP goes unchallenged
   # rather than getting banned for a failure that was ours.
   def clear_challenge_markers
     $redis.auth(ENV["REDIS_PASSWD"])
     $redis.del("rack_attack:challenge_pending:#{request.remote_ip}")
-    $redis.setex("rack_attack:challenge_passed:#{request.remote_ip}", 86_400, "1")
+    $redis.setex("rack_attack:challenge_passed:#{request.remote_ip}", PASS_TTL, "1")
     Cerberus::PrefixPassLimit.record_pass(request.remote_ip)
   rescue => e
     Rails.logger.warn("[turnstile] could not clear markers ip=#{request.remote_ip}: #{e.class}: #{e.message}")
@@ -61,8 +64,10 @@ class ChallengeController < ApplicationController
     uri.request_uri
   end
 
+  # A browser sends Origin (or at least Referer) on a form POST. A request
+  # with neither is a script, so it fails.
   def same_origin?(header)
-    return true if header.blank?
+    return false if header.blank?
     origin_host = URI(header).host rescue nil
     origin_host == request.host
   end

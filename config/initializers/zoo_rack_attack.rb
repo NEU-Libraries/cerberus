@@ -867,7 +867,9 @@ Rack::Attack.throttled_response = lambda do |env|
     # uri.query = "challenged=true" # dropping this addition due to the inclusion of datastream_id
 
     view = ActionView::Base.new(ActionController::Base.view_paths, {})
-    view.assign(redirect_url: uri.to_s, site_key: ENV["TURNSTILE_SITE_KEY"])
+    view.assign(redirect_url: uri.to_s, site_key: ENV["TURNSTILE_SITE_KEY"],
+                cdata: Cerberus::TurnstileVerifier.cdata_for(req.remote_ip),
+                action: Cerberus::TurnstileVerifier::ACTION)
 
     [418, {'Content-Type' => 'text/html', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, [view.render(file: 'public/challenge.html.erb')]]
   else

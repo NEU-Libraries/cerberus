@@ -61,6 +61,8 @@
       <div class="cf-turnstile"
            data-sitekey="<%= j(@site_key.to_s) %>"
            data-size="invisible"
+           data-action="<%= j(@action.to_s) %>"
+           data-cdata="<%= j(@cdata.to_s) %>"
            data-callback="onTurnstileSuccess"
            data-error-callback="onTurnstileError"></div>
     </form>
