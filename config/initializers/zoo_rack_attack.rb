@@ -869,7 +869,8 @@ Rack::Attack.throttled_response = lambda do |env|
     view = ActionView::Base.new(ActionController::Base.view_paths, {})
     view.assign(redirect_url: uri.to_s, site_key: ENV["TURNSTILE_SITE_KEY"],
                 cdata: Cerberus::TurnstileVerifier.cdata_for(req.remote_ip),
-                action: Cerberus::TurnstileVerifier::ACTION)
+                action: Cerberus::TurnstileVerifier::ACTION,
+                pow_bits: Cerberus::ProofOfWork::BITS)
 
     [418, {'Content-Type' => 'text/html', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, [view.render(file: 'public/challenge.html.erb')]]
   else

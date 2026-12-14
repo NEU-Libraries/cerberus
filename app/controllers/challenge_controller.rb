@@ -26,15 +26,16 @@ class ChallengeController < ApplicationController
       return render(file: Rails.root.join("public", "429.html").to_s, status: 503, layout: false)
     end
 
+    pow    = Cerberus::ProofOfWork.summary(params, request.remote_ip)
     result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip, request.host)
 
     if result.success?
       clear_challenge_markers
 
-      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target}")
+      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow}")
       redirect_to(target, status: 302)
     else
-      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{result.error_codes.inspect} soft_fail=#{result.soft_fail}")
+      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{result.error_codes.inspect} soft_fail=#{result.soft_fail} #{pow}")
       render text: "Verification failed. Please sign in via Shibboleth (http://repository.library.northeastern.edu/users/auth/shibboleth) or contact Library-Repository-Team@neu.edu.",
              status: 403
     end
