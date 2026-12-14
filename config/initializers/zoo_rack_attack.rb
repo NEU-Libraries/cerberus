@@ -619,6 +619,21 @@ Rack::Attack.blocklist("Hetzner") do |req|
   req.host_lookup.include?("clients.your-server.de")
 end
 
+# Leased IP space announced by US ISPs (RCN, Cox, Frontier) whose PTR names
+# show the real operator: an IP broker (aceips.com) or the old MegaPath
+# family (Global Capacity, Covad, DSL.net). In copy3.log (2026-12-14) 416 such
+# IPs sent facet searches and downloads only, all with one Accept-Language.
+# Matched on the name's end so a longer domain containing these cannot match.
+LEASED_PTR_DOMAINS = %w[aceips.com globalcapacity.com megapath.net covad.net dsl.net]
+
+Rack::Attack.blocklist("leased PTR") do |req|
+  name = req.host_lookup.to_s.downcase.chomp(".")
+  if LEASED_PTR_DOMAINS.any? { |d| name.end_with?(".#{d}") }
+    File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-leased-ptr.log", "#{req.remote_ip} - #{req.asn} - #{name} - #{req.path} - #{Time.now}" + "\n", mode: 'a')
+    true
+  end
+end
+
 Rack::Attack.blocklist("CN Azure") do |req|
   if !req.asn.blank? && (req.asn == "8075")
     if !req.env["HTTP_ACCEPT_LANGUAGE"].blank?
