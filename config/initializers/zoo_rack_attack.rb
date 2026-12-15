@@ -902,8 +902,8 @@ Rack::Attack.throttled_response = lambda do |env|
     uri = URI(u)
     # uri.query = "challenged=true" # dropping this addition due to the inclusion of datastream_id
 
-    # Heavier proof-of-work when the target is a search with facets; the bits
-    # are signed into the cdata. See Cerberus::ProofOfWork.
+    # Heavier proof-of-work when the target is a download or a search with
+    # facets; the bits are signed into the cdata. See Cerberus::ProofOfWork.
     pow_bits = Cerberus::ProofOfWork.bits_for(env["ORIGINAL_FULLPATH"])
 
     view = ActionView::Base.new(ActionController::Base.view_paths, {})

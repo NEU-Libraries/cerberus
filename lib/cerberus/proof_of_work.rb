@@ -5,11 +5,18 @@ module Cerberus
   #
   # - BITS (base): log-only. The result is written to the [turnstile]
   #   pass/fail log lines and never refuses anyone.
+  # - DOWNLOAD_BITS: ENFORCED, for a challenge whose target is a file
+  #   download (see download?). The download farm solves about once per exit
+  #   IP (1,581 passes from 1,574 IPs on 2026-12-15), so nearly every farm IP
+  #   pays, while a person pays once per PASS_TTL. This is rate shaping, not
+  #   a filter: it slows the farm and leaves headroom for real users.
   # - FACET_BITS: ENFORCED, for a challenge whose target is a search with
   #   facets (an f[...] parameter). The pool's first request through each
   #   exit IP is a deep facet URL (53% of IPs on 2026-12-14), while a person
-  #   rarely arrives on one, so the cost lands on the pool. A pass without a
-  #   solution at these bits is refused.
+  #   rarely arrives on one, so the cost lands on the pool. Checked before
+  #   DOWNLOAD_BITS.
+  #
+  # In an enforced tier a pass without a solution at its bits is refused.
   #
   # The puzzle reuses the signed cdata (see TurnstileVerifier.cdata_for),
   # which also carries the bits, so a solve is bound to one IP for
@@ -33,15 +40,22 @@ module Cerberus
   #   in place as ASCII digits. Allocating per hash made the search about 40x
   #   slower (39k vs 1.5M hashes/s in Chrome).
   # - In the base tier the page posts at most grace_ms_for(bits) after
-  #   Turnstile succeeds, finished or not. In the facet tier the grace is 0,
+  #   Turnstile succeeds, finished or not. In an enforced tier the grace is 0,
   #   meaning the page waits for the solution. Without Web Worker support it
-  #   skips the puzzle, which the facet tier then refuses.
+  #   skips the puzzle, which an enforced tier then refuses.
   module ProofOfWork
-    BITS       = 18
-    FACET_BITS = 22
+    BITS          = 18
+    DOWNLOAD_BITS = 20
+    FACET_BITS    = 22
 
     # A facet parameter in a query string: f[...] raw or percent-encoded.
     FACET_PARAM = /(?:\A|&)f(?:\[|%5B)/i
+
+    # A file download: a content datastream, or a core file's full-text PDF.
+    # Thumbnails and other datastreams stay in the base tier.
+    DOWNLOAD_PATH  = %r{\A/downloads/}
+    DOWNLOAD_QUERY = /(?:\A|&)datastream_id=content(?:&|\z)/
+    FULLTEXT_PATH  = %r{\A/files/[^/]+/fulltext\.pdf\z}
 
     Result = Struct.new(:log, :refuse)
 
@@ -49,8 +63,15 @@ module Cerberus
 
     # The bits for a challenge served for this path ("/x?f%5Ba%5D%5B%5D=b").
     def bits_for(fullpath)
-      query = fullpath.to_s.split("?", 2)[1].to_s
-      query =~ FACET_PARAM ? FACET_BITS : BITS
+      path, query = fullpath.to_s.split("?", 2)
+      query = query.to_s
+      return FACET_BITS if query =~ FACET_PARAM
+      return DOWNLOAD_BITS if download?(path.to_s, query)
+      BITS
+    end
+
+    def download?(path, query)
+      (path =~ DOWNLOAD_PATH && query =~ DOWNLOAD_QUERY) || path =~ FULLTEXT_PATH ? true : false
     end
 
     def enforced?(bits)
