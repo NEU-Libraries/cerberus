@@ -1,55 +1,109 @@
 require 'digest/sha2'
 
 module Cerberus
-  # Proof-of-work on the Turnstile challenge page. LOG-ONLY: the result is
-  # written to the [turnstile] pass/fail log lines and never refuses anyone.
+  # Proof-of-work on the Turnstile challenge page, in two tiers:
   #
-  # The puzzle reuses the signed cdata (see TurnstileVerifier.cdata_for), so a
-  # solve is bound to one IP for MAX_PAGE_AGE. The browser searches nonces
-  # 0, 1, 2, ... until SHA-256("#{cdata}:#{nonce}") starts with BITS zero
-  # bits; that takes about 2**BITS hashes. The page gives up waiting a few
-  # seconds after Turnstile succeeds and posts how far it got, so slow
-  # devices are measured too.
+  # - BITS (base): log-only. The result is written to the [turnstile]
+  #   pass/fail log lines and never refuses anyone.
+  # - FACET_BITS: ENFORCED, for a challenge whose target is a search with
+  #   facets (an f[...] parameter). The pool's first request through each
+  #   exit IP is a deep facet URL (53% of IPs on 2026-12-14), while a person
+  #   rarely arrives on one, so the cost lands on the pool. A pass without a
+  #   solution at these bits is refused.
+  #
+  # The puzzle reuses the signed cdata (see TurnstileVerifier.cdata_for),
+  # which also carries the bits, so a solve is bound to one IP for
+  # MAX_PAGE_AGE and a client cannot lower the bits. The browser searches
+  # nonces 0, 1, 2, ... until SHA-256("#{cdata}:#{nonce}") starts with that
+  # many zero bits; that takes about 2**bits hashes. Real browsers do about
+  # 1.1-1.4M hashes/s, so FACET_BITS = 22 averages ~3.5 s (1 in 20 over 10 s).
+  # Keep FACET_BITS at 23 or below: the Turnstile token must reach verify
+  # within MAX_TOKEN_AGE (60 s) of being issued, and the slow tail at 24
+  # bits passes that.
   #
   # Because the search counts up from 0, the nonce is the number of hashes
-  # tried, and nonce / ms is the device's hash rate: real devices spread
-  # widely, while a pool's servers may cluster.
+  # tried, and nonce / ms is the device's hash rate.
   #
   # The worker in public/challenge.html.erb carries no comments, so as not to
   # explain itself to scrapers. Notes for editing it:
   # - h0(len) returns only the first 32-bit word of SHA-256 over buf[0..len),
   #   which counts up to 32 leading zero bits. len must stay under 120 bytes
-  #   (two blocks); the cdata prefix plus a 10-digit nonce is about 62.
+  #   (two blocks); the cdata prefix plus a 10-digit nonce is about 66.
   # - W, M and buf are reused on every attempt, and the nonce is incremented
   #   in place as ASCII digits. Allocating per hash made the search about 40x
   #   slower (39k vs 1.5M hashes/s in Chrome).
-  # - The page posts at most POW_GRACE_MS (3000) after Turnstile succeeds,
-  #   finished or not. Without Web Worker support it skips the puzzle.
+  # - In the base tier the page posts at most grace_ms_for(bits) after
+  #   Turnstile succeeds, finished or not. In the facet tier the grace is 0,
+  #   meaning the page waits for the solution. Without Web Worker support it
+  #   skips the puzzle, which the facet tier then refuses.
   module ProofOfWork
-    BITS = 18
+    BITS       = 18
+    FACET_BITS = 22
+
+    # A facet parameter in a query string: f[...] raw or percent-encoded.
+    FACET_PARAM = /(?:\A|&)f(?:\[|%5B)/i
+
+    Result = Struct.new(:log, :refuse)
 
     module_function
+
+    # The bits for a challenge served for this path ("/x?f%5Ba%5D%5B%5D=b").
+    def bits_for(fullpath)
+      query = fullpath.to_s.split("?", 2)[1].to_s
+      query =~ FACET_PARAM ? FACET_BITS : BITS
+    end
+
+    def enforced?(bits)
+      bits.to_i > BITS
+    end
+
+    # How long the page waits after Turnstile before posting without a
+    # solution. 0 means it waits for the solution.
+    def grace_ms_for(bits)
+      enforced?(bits) ? 0 : 3000
+    end
 
     def leading_zero_bits(digest)
       digest.unpack("B*").first.index("1") || digest.bytesize * 8
     end
 
-    # One log fragment, e.g. "pow=ok bits=19 nonce=201377 ms=412".
-    # Never raises: a broken puzzle must not break verify.
-    def summary(params, ip)
+    # Checks the posted solution. turnstile_cdata is the cdata siteverify
+    # echoed back; when given, it decides the bits needed, and the solution
+    # must be for that same cdata, so a client cannot swap in a cheaper
+    # challenge. Without it (Turnstile said no), the posted challenge decides
+    # the bits, for the log only.
+    #
+    # Returns log, e.g. "pow=ok bits=23 need=22 nonce=4012377 ms=3310", and
+    # refuse: true only in an enforced tier without a valid solution.
+    # Never raises. An error refuses in an enforced tier and is ignored in
+    # the base tier.
+    def check(params, ip, turnstile_cdata = nil)
+      enforce   = false
       challenge = params["pow_challenge"].to_s
       nonce     = params["pow_nonce"].to_s
       ms        = params["pow_ms"].to_s[/\A\d{1,7}\z/] || "-"
       tried     = params["pow_tried"].to_s[/\A\d{1,10}\z/] || "-"
 
-      return "pow=missing" if challenge.empty?
-      return "pow=bad_challenge" unless TurnstileVerifier.valid_cdata?(challenge, ip)
-      return "pow=unfinished tried=#{tried} ms=#{ms}" unless nonce =~ /\A\d{1,10}\z/
+      need    = TurnstileVerifier.cdata_bits(turnstile_cdata || challenge, ip)
+      enforce = enforced?(need)
+      need_s  = "need=#{need || '-'}"
+
+      return Result.new("pow=missing #{need_s}", enforce) if challenge.empty?
+      if turnstile_cdata && challenge != turnstile_cdata
+        return Result.new("pow=other_challenge #{need_s}", enforce)
+      end
+      unless TurnstileVerifier.valid_cdata?(challenge, ip)
+        return Result.new("pow=bad_challenge #{need_s}", enforce)
+      end
+      unless nonce =~ /\A\d{1,10}\z/
+        return Result.new("pow=unfinished #{need_s} tried=#{tried} ms=#{ms}", enforce)
+      end
 
       bits = leading_zero_bits(Digest::SHA256.digest("#{challenge}:#{nonce}"))
-      "pow=#{bits >= BITS ? 'ok' : 'short'} bits=#{bits} nonce=#{nonce} ms=#{ms}"
+      ok = bits >= (need || BITS)
+      Result.new("pow=#{ok ? 'ok' : 'short'} bits=#{bits} #{need_s} nonce=#{nonce} ms=#{ms}", enforce && !ok)
     rescue StandardError => e
-      "pow=error:#{e.class}"
+      Result.new("pow=error:#{e.class}", enforce == true)
     end
   end
 end

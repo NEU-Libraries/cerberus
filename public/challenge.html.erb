@@ -55,7 +55,7 @@
   <div class="container">
     <div class="spinner"></div>
     <h1>Verifying your browser&hellip;</h1>
-    <p>This only takes a moment. You'll be redirected automatically.</p>
+    <p><%= @pow_slow ? "This can take a few seconds." : "This only takes a moment." %> You'll be redirected automatically.</p>
     <form id="challenge-form" method="post" action="/challenge/verify">
       <input type="hidden" name="redirect_url" value="<%= j @redirect_url %>">
       <input type="hidden" name="pow_challenge" value="<%= j(@cdata.to_s) %>">
@@ -138,7 +138,7 @@
   </script>
   <script>
     var POW_BITS = <%= @pow_bits.to_i %>;
-    var POW_GRACE_MS = 3000;
+    var POW_GRACE_MS = <%= @pow_grace_ms.to_i %>;
     var form = document.getElementById('challenge-form');
     var powDone = false, turnstileDone = false, submitted = false;
 
@@ -166,6 +166,10 @@
             form.elements.pow_ms.value = ev.data.ms;
           }
         };
+        worker.onerror = function () {
+          powDone = true;
+          if (turnstileDone) submitChallenge();
+        };
         worker.postMessage({ prefix: form.elements.pow_challenge.value + ":", bits: POW_BITS });
       } catch (e) {
         powDone = true;
@@ -175,7 +179,7 @@
     function onTurnstileSuccess(token) {
       turnstileDone = true;
       if (powDone) submitChallenge();
-      else setTimeout(submitChallenge, POW_GRACE_MS);
+      else if (POW_GRACE_MS > 0) setTimeout(submitChallenge, POW_GRACE_MS);
     }
     function onTurnstileError() {
       document.querySelector('.container').innerHTML +=
@@ -184,7 +188,7 @@
         'or contact <a href="mailto:Library-Repository-Team@neu.edu">DRS Staff</a>.</p>';
     }
     setTimeout(function () {
-      if (!document.body.dataset.submitted) onTurnstileError();
+      if (!turnstileDone && !document.body.dataset.submitted) onTurnstileError();
     }, 15000);
   </script>
 </body>

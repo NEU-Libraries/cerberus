@@ -5,6 +5,8 @@ class ChallengeController < ApplicationController
   # How long a pass exempts an IP from the "challenged" throttle.
   PASS_TTL = 6 * 3600
 
+  VERIFY_FAILED_TEXT = "Verification failed. Please sign in via Shibboleth (http://repository.library.northeastern.edu/users/auth/shibboleth) or contact Library-Repository-Team@neu.edu.".freeze
+
   def verify
     token  = params["cf-turnstile-response"].to_s
     target = sanitize_target(params[:redirect_url].to_s)
@@ -26,18 +28,20 @@ class ChallengeController < ApplicationController
       return render(file: Rails.root.join("public", "429.html").to_s, status: 503, layout: false)
     end
 
-    pow    = Cerberus::ProofOfWork.summary(params, request.remote_ip)
     result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip, request.host)
+    pow    = Cerberus::ProofOfWork.check(params, request.remote_ip, result.success? ? result.cdata : nil)
 
-    if result.success?
+    if result.success? && !pow.refuse
       clear_challenge_markers
 
-      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow}")
+      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow.log}")
       redirect_to(target, status: 302)
     else
-      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{result.error_codes.inspect} soft_fail=#{result.soft_fail} #{pow}")
-      render text: "Verification failed. Please sign in via Shibboleth (http://repository.library.northeastern.edu/users/auth/shibboleth) or contact Library-Repository-Team@neu.edu.",
-             status: 403
+      # A refused proof-of-work leaves the challenge markers alone, so the
+      # pending tally keeps counting toward CHALLENGE_MAXRETRY.
+      codes = result.success? ? ["pow_required"] : result.error_codes
+      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{codes.inspect} soft_fail=#{result.soft_fail} #{pow.log}")
+      render text: VERIFY_FAILED_TEXT, status: 403
     end
   end
 

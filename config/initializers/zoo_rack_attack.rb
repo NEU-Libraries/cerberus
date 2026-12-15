@@ -881,11 +881,17 @@ Rack::Attack.throttled_response = lambda do |env|
     uri = URI(u)
     # uri.query = "challenged=true" # dropping this addition due to the inclusion of datastream_id
 
+    # Heavier proof-of-work when the target is a search with facets; the bits
+    # are signed into the cdata. See Cerberus::ProofOfWork.
+    pow_bits = Cerberus::ProofOfWork.bits_for(env["ORIGINAL_FULLPATH"])
+
     view = ActionView::Base.new(ActionController::Base.view_paths, {})
     view.assign(redirect_url: uri.to_s, site_key: ENV["TURNSTILE_SITE_KEY"],
-                cdata: Cerberus::TurnstileVerifier.cdata_for(req.remote_ip),
+                cdata: Cerberus::TurnstileVerifier.cdata_for(req.remote_ip, pow_bits),
                 action: Cerberus::TurnstileVerifier::ACTION,
-                pow_bits: Cerberus::ProofOfWork::BITS)
+                pow_bits: pow_bits,
+                pow_grace_ms: Cerberus::ProofOfWork.grace_ms_for(pow_bits),
+                pow_slow: Cerberus::ProofOfWork.enforced?(pow_bits))
 
     [418, {'Content-Type' => 'text/html', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, [view.render(file: 'public/challenge.html.erb')]]
   else

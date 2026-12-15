@@ -18,22 +18,41 @@ module Cerberus
     # Oldest challenge page we accept a token from, from the cdata timestamp.
     MAX_PAGE_AGE = 600
 
-    Result = Struct.new(:success?, :error_codes, :soft_fail)
+    # cdata is the cdata siteverify echoed back (nil when it said no), so the
+    # caller can read the proof-of-work bits the page was served with.
+    Result = Struct.new(:success?, :error_codes, :soft_fail, :cdata)
 
-    # Binds a challenge page to the IP it was served to. Sent as data-cdata
+    # Binds a challenge page to the IP it was served to, and to the
+    # proof-of-work bits it asked for: "ts-bits-signature". Sent as data-cdata
     # (Turnstile allows up to 255 of [A-Za-z0-9_-]); siteverify echoes it back,
-    # and valid_cdata? checks it against the IP that posts the token. A token
-    # solved on one IP then fails when another IP posts it.
-    def self.cdata_for(ip, now = Time.now.to_i)
-      "#{now}-#{signature(ip, now)}"
+    # and cdata_bits checks it against the IP that posts the token. A token
+    # solved on one IP then fails when another IP posts it, and a client
+    # cannot lower the bits without breaking the signature.
+    def self.cdata_for(ip, bits = ProofOfWork::BITS, now = Time.now.to_i)
+      "#{now}-#{bits.to_i}-#{signature(ip, now, bits.to_i)}"
+    end
+
+    # The bits a valid cdata carries, or nil when it is forged, too old or
+    # for another IP. The two-part "ts-signature" form is what pages served
+    # before the bits were added carry; it means the base bits. It can be
+    # dropped once those pages are older than MAX_PAGE_AGE.
+    def self.cdata_bits(cdata, ip, now = Time.now.to_i)
+      parts = cdata.to_s.split("-")
+      case parts.size
+      when 3 then ts, bits, sig = parts
+      when 2 then ts, sig = parts
+      else return nil
+      end
+      return nil unless ts =~ /\A\d{1,12}\z/ && (bits.nil? || bits =~ /\A\d{1,2}\z/)
+      age = now - ts.to_i
+      return nil if age < 0 || age > MAX_PAGE_AGE
+      expected = bits ? signature(ip, ts.to_i, bits.to_i) : signature(ip, ts.to_i)
+      return nil unless secure_compare(sig, expected)
+      bits ? bits.to_i : ProofOfWork::BITS
     end
 
     def self.valid_cdata?(cdata, ip, now = Time.now.to_i)
-      ts, sig = cdata.to_s.split("-", 2)
-      return false unless ts =~ /\A\d+\z/ && sig
-      age = now - ts.to_i
-      return false if age < 0 || age > MAX_PAGE_AGE
-      secure_compare(sig, signature(ip, ts.to_i))
+      !cdata_bits(cdata, ip, now).nil?
     end
 
     def self.verify(token, remoteip, host)
@@ -57,7 +76,7 @@ module Cerberus
           return Result.new(false, body["error-codes"] || [], false)
         end
         problems = check_claims(body, remoteip, host)
-        Result.new(problems.empty?, problems, false)
+        Result.new(problems.empty?, problems, false, body["cdata"])
       else
         Rails.logger.warn("[turnstile] non-2xx from siteverify: #{resp.code}")
         Result.new(false, ["http_#{resp.code}"], true)
@@ -85,9 +104,11 @@ module Cerberus
       problems
     end
 
-    def self.signature(ip, ts)
+    def self.signature(ip, ts, bits = nil)
       key = Cerberus::Application.config.secret_token
-      OpenSSL::HMAC.hexdigest("SHA256", key, "turnstile-cdata:#{ip}:#{ts}")[0, 40]
+      msg = "turnstile-cdata:#{ip}:#{ts}"
+      msg += ":#{bits}" if bits
+      OpenSSL::HMAC.hexdigest("SHA256", key, msg)[0, 40]
     end
 
     def self.secure_compare(a, b)
