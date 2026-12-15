@@ -5,10 +5,6 @@ class ChallengeController < ApplicationController
   # How long a pass exempts an IP from the "challenged" throttle.
   PASS_TTL = 6 * 3600
 
-  # How long after a pass the redirect's follow-up request is checked for a
-  # Referer. A browser follows the 302 at once.
-  FOLLOW_TTL = 30
-
   VERIFY_FAILED_TEXT = "Verification failed. Please sign in via Shibboleth (http://repository.library.northeastern.edu/users/auth/shibboleth) or contact Library-Repository-Team@neu.edu.".freeze
 
   def verify
@@ -37,7 +33,6 @@ class ChallengeController < ApplicationController
 
     if result.success? && !pow.refuse
       clear_challenge_markers
-      expect_follow(target)
 
       Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow.log}")
       redirect_to(target, status: 302)
@@ -64,15 +59,6 @@ class ChallengeController < ApplicationController
     Cerberus::PrefixPassLimit.record_pass(request.remote_ip)
   rescue => e
     Rails.logger.warn("[turnstile] could not clear markers ip=#{request.remote_ip}: #{e.class}: #{e.message}")
-  end
-
-  # Note the target the 302 sends this IP to. A browser following the
-  # redirect always sends the challenge page (the target itself) as its
-  # Referer; the "pass without referer" blocklist bans a client that doesn't.
-  def expect_follow(target)
-    $redis.setex("rack_attack:pass_target:#{request.remote_ip}", FOLLOW_TTL, target)
-  rescue => e
-    Rails.logger.warn("[turnstile] could not record target ip=#{request.remote_ip}: #{e.class}: #{e.message}")
   end
 
   def sanitize_target(url)

@@ -437,32 +437,6 @@ Rack::Attack.blocklist("block IP") do |req|
   Rails.cache.read("block #{req.remote_ip}")
 end
 
-# The first request after a Turnstile pass. ChallengeController#verify notes
-# the target it redirects to (rack_attack:pass_target:<ip>, 30 s). A browser
-# following that 302 sends the challenge page, i.e. the target itself, as its
-# Referer. A client that arrives without a same-host Referer solved the
-# challenge with a script, so the request is refused and the IP banned like
-# "block IP". Only the one follow-up request is judged: later requests from
-# the IP, and other devices behind it, are never affected.
-Rack::Attack.blocklist("pass without referer") do |req|
-  begin
-    key = "rack_attack:pass_target:#{req.remote_ip}"
-    target = req.get? && $redis.get(key)
-    if target && req.fullpath == target
-      $redis.del(key)
-      ref_host = (URI(req.referrer.to_s).host rescue nil)
-      if ref_host != req.host
-        File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-pass-no-referer.log", "#{req.remote_ip} - #{req.asn} - #{req.fingerprint} - referer=#{req.referrer.inspect} - #{req.path} - #{Time.now}" + "\n", mode: 'a')
-        Rails.cache.write("block #{req.remote_ip}", true, expires_in: CHALLENGE_BANTIME)
-        true
-      end
-    end
-  rescue Redis::BaseError
-    # Redis down: judge nothing rather than fail every request.
-    false
-  end
-end
-
 # Turnstile passes per /24: once 10 IPs from a /24 have passed in 6 hours,
 # refuse IPs from it that haven't passed. See Cerberus::PrefixPassLimit.
 # Read-only and judged per request, so nothing is banned: the block lifts by
