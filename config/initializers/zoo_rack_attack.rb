@@ -856,6 +856,14 @@ BLOCKED_RESPONSE = [403, {'Content-Type' => 'text/plain', 'Cache-Control' => 'no
 # by "busy prefix" isn't escalated by "progressive throttle to block".
 PREFIX_LIMITED_RESPONSE = [503, THROTTLED_RESPONSE[1].reject { |k, _| k == 'Set-Cookie' }.freeze, [THROTTLE_HTML]].freeze
 
+# The responses above are frozen templates. Middleware outside Rack::Attack
+# writes into the headers on the way out (BestStandardsSupport sets
+# X-UA-Compatible), so a frozen hash raises and a shared one collects
+# whatever the last request added. Hand each request its own copy.
+def rack_attack_response(template)
+  [template[0], template[1].dup, template[2]]
+end
+
 Rack::Attack.throttled_response = lambda do |env|
   # Rack::Attack runs inside the session store. Skip the session commit so
   # these responses never set a session cookie, and so a POST carrying a live
@@ -901,14 +909,14 @@ Rack::Attack.throttled_response = lambda do |env|
       req = Rack::Attack::Request.new(env)
       $redis.zrem("rack_attack:unique_ips", req.remote_ip) rescue nil
     end
-    THROTTLED_RESPONSE
+    rack_attack_response(THROTTLED_RESPONSE)
   end
 end
 
 Rack::Attack.blocklisted_response = lambda do |env|
   # See throttled_response: no session cookie on a block either.
   env['rack.session.options'][:skip] = true if env['rack.session.options']
-  env['rack.attack.matched'] == "busy prefix" ? PREFIX_LIMITED_RESPONSE : BLOCKED_RESPONSE
+  rack_attack_response(env['rack.attack.matched'] == "busy prefix" ? PREFIX_LIMITED_RESPONSE : BLOCKED_RESPONSE)
 end
 
 # Track requests from a special user agent.
