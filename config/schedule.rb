@@ -34,4 +34,11 @@ every :sunday, :at => '4:00am' do
   runner "AggregatedStatisticsJob.new(nil).run"
 end
 
+# Local IP->ASN table for Rack::Attack (Cerberus::AsnTable). CAIDA publishes
+# each day's prefix-to-AS file at about 12:17pm Eastern; an hour later picks
+# it up. A failed run leaves the previous table in place.
+every 1.day, :at => '1:17pm' do
+  rake "-s cerberus:asn_table:refresh"
+end
+
 # Learn more: http://github.com/javan/whenever

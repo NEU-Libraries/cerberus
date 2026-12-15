@@ -106,12 +106,25 @@ class Rack::Attack::Request < ::Rack::Request
     @reverse_ip ||= IPAddr.new(remote_ip).send("_reverse")
   end
 
-  # First TXT record from Team Cymru via the local resolver on port 5053, e.g.
-  # "15169 | 8.8.8.0/24 | US | arin | 2023-12-28". Blank on NXDOMAIN or timeout.
+  # Origin ASN and registry in Team Cymru's layout, e.g.
+  # "15169 | 8.8.8.0-8.8.8.255 | US | arin | 2023-12-28". Read from the local
+  # table (Cerberus::AsnTable, refreshed daily) in well under a millisecond.
+  # Only when the table can't be read does it ask Cymru over DNS. Blank when
+  # neither knows the address.
   def dig
     @dig ||= begin
+      local = Cerberus::AsnTable.lookup(remote_ip)
+      local.nil? ? dig_dns : local
+    end
+  end
+
+  # Cymru over DNS, via the local resolver on port 5053. Public resolvers
+  # fail most of these lookups, so the timeout is short: a miss costs a
+  # worker 0.5 s, not 2.
+  def dig_dns
+    begin
       Resolv::DNS.open(nameserver_port: [['127.0.0.1', 5053]]) do |dns|
-        dns.timeouts = 2
+        dns.timeouts = 0.5
         txt = dns.getresources("#{reverse_ip}.origin.asn.cymru.com", Resolv::DNS::Resource::IN::TXT).first
         txt ? txt.strings.join(" ").strip : ""
       end
