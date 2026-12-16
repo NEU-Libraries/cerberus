@@ -27,6 +27,8 @@ module Cerberus
     KEY      = "asn_table".freeze
     LOADING  = "asn_table:loading".freeze
     META     = "asn_table:meta".freeze
+    LOCK     = "asn_table:lock".freeze
+    LOCK_TTL = 1800
     # Scored past every IPv4 address, so a lookup on a loaded table always
     # gets a member back. An empty answer then means the table is missing.
     SENTINEL = "sentinel".freeze
@@ -67,10 +69,26 @@ module Cerberus
       nil
     end
 
+    # Returns the row count, or nil when another refresh holds the lock (the
+    # daily run and the "reload if missing" check can meet). The lock has a
+    # TTL so a killed run frees it; volatile-lru may evict it early, which
+    # only risks two runs at once, as before the lock existed.
     def refresh!(dir = Rails.root.join("tmp", "asn_table").to_s)
-      fetch!(dir)
-      rows = build(dir)
-      load!(rows, File.read(File.join(dir, "pfx2as.name")).strip)
+      return nil unless $redis.set(LOCK, Process.pid.to_s, nx: true, ex: LOCK_TTL)
+      begin
+        fetch!(dir)
+        rows = build(dir)
+        load!(rows, File.read(File.join(dir, "pfx2as.name")).strip)
+      ensure
+        $redis.del(LOCK)
+      end
+    end
+
+    # True when the table is in Redis. Production Redis keeps nothing on disk
+    # (an infrastructure constraint), so a reboot or Redis restart drops the
+    # table; `rake cerberus:asn_table:ensure` checks this every 15 minutes.
+    def present?(redis = $redis)
+      redis.exists(KEY)
     end
 
     # Downloads into dir with curl, which every host here has and whose TLS

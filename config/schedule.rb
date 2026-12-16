@@ -41,4 +41,11 @@ every 1.day, :at => '1:17pm' do
   rake "-s cerberus:asn_table:refresh"
 end
 
+# Production Redis keeps nothing on disk, so a reboot drops the table. This
+# reloads it within 15 minutes; when the table is there it does one EXISTS
+# and exits without booting Rails.
+every 15.minutes do
+  rake "-s cerberus:asn_table:ensure"
+end
+
 # Learn more: http://github.com/javan/whenever
