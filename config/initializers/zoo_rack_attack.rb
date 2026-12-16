@@ -172,6 +172,26 @@ class Rack::Attack::Request < ::Rack::Request
     return @suspect_org unless @suspect_org.nil?
     @suspect_org = AsnLookup.suspect_asn?(asn)
   end
+
+  # The multitenant CERES WordPress hosts (drs-toolkit-wp-plugin). Every CERES
+  # site's visitors reach the DRS API from one of these addresses. Neither
+  # asked for more than 50 results on 2026-12-15 or 2026-12-16 outside the
+  # bot burst.
+  CERES_HOSTS = %w[155.33.22.69 155.33.22.234].freeze
+  # The plugin asks for 10, 20 or 50 results; only its timeline asks for more,
+  # and it uses /api/v1/search/date/.
+  CERES_MAX_PER_PAGE = 50
+
+  # A plain or filtered API search from a CERES host asking for more than
+  # the plugin ever does. Blacklight takes the page size from per_page or rows.
+  def ceres_oversized_search?
+    return @ceres_oversized_search unless @ceres_oversized_search.nil?
+    @ceres_oversized_search = CERES_HOSTS.include?(remote_ip) &&
+      path.start_with?("/api/v1/search/") && !path.start_with?("/api/v1/search/date/") &&
+      %w[per_page rows].any? { |k| Array(self.GET[k]).map(&:to_i).max.to_i > CERES_MAX_PER_PAGE }
+  rescue StandardError
+    @ceres_oversized_search = false
+  end
 end
 
 Rack::Attack.cache.store = ActiveSupport::Cache::RedisStore.new(:password => ENV["REDIS_PASSWD"], :host => 'nb9667.neu.edu', :port => 6379, :timeout => 10)
@@ -188,8 +208,24 @@ Rack::Attack.safelist("129 range") do |request|
   IPAddr.new("129.10.0.0/16").include?(request.remote_ip)
 end
 
+# Except oversized API searches relayed by a CERES host, so that the
+# "CERES oversized search" blocklist can see them. Nothing else from the host
+# leaves the safelist: its requests carry no cookie, so the "challenged"
+# throttle would otherwise answer every API call with the challenge page.
 Rack::Attack.safelist("155 range") do |request|
-  IPAddr.new("155.33.0.0/16").include?(request.remote_ip)
+  IPAddr.new("155.33.0.0/16").include?(request.remote_ip) && !request.ceres_oversized_search?
+end
+
+# A bot working a CERES exhibit (aproudpast) on 2026-12-16 14:30-15:12 sent
+# the plugin's public get_browse action per_page=100 and 1000, which the
+# plugin passes to the API unchecked. The host relayed them 5-10 at a time,
+# each taking 40-120 s, and filled the Passenger pool. The plugin never asks
+# for more than 50, so refuse the oversized ones outright.
+Rack::Attack.blocklist("CERES oversized search") do |req|
+  if req.ceres_oversized_search?
+    File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-ceres-oversized.log", "#{req.fullpath} - #{Time.now}" + "\n", mode: 'a')
+    true
+  end
 end
 
 Rack::Attack.safelist("10 range") do |request|
