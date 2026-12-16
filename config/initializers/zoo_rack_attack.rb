@@ -590,6 +590,15 @@ Rack::Attack.blocklist("Zenlayer") do |req|
   !req.asn.blank? && req.asn == "21859"
 end
 
+# Hosting companies carrying the download farm through leased blocks: FDCservers
+# (AS30058; 189.81.70/23 and 189.81.234/23 registered LT in 2025, 195.40.x GB)
+# and Free Pro (AS30781; 153.79.112/20, 31.98.0/19). While the local ASN table
+# was live (2026-12-15 16:08 to 2026-12-16 05:55) they sent 563 challenged
+# IPs, 127 passed Turnstile and 67 were served downloads.
+Rack::Attack.blocklist("hosting proxy pools") do |req|
+  !req.asn.blank? && ["30058", "30781"].include?(req.asn)
+end
+
 Rack::Attack.blocklist("Viet") do |req|
   !req.asn.blank? && req.asn == "45899"
 end
