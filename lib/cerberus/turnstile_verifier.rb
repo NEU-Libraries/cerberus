@@ -64,6 +64,19 @@ module Cerberus
       now - cdata.to_s.split("-").first.to_i
     end
 
+    # Writes a [turnstile] line to log/<date>-turnstile.log, ending in at=
+    # (server local time, to the second, as in the Apache access log). The
+    # file is per release, so deploys clear old ones. With rails true, it also sends
+    # the line to production.log, for errors someone would look for there.
+    # If the file cannot be written, the line goes to production.log instead.
+    def self.log(line, rails = false)
+      line = "#{line} at=#{Time.now.iso8601}"
+      Rails.logger.warn(line) if rails
+      File.write(Rails.root.join("log", "#{Time.now.strftime('%F')}-turnstile.log").to_s, line + "\n", mode: "a")
+    rescue StandardError
+      Rails.logger.warn(line) unless rails
+    end
+
     def self.verify(token, remoteip, host)
       http = Net::HTTP.new(ENDPOINT.host, ENDPOINT.port)
       http.use_ssl = true
@@ -87,11 +100,11 @@ module Cerberus
         problems = check_claims(body, remoteip, host)
         Result.new(problems.empty?, problems, false, body["cdata"])
       else
-        Rails.logger.warn("[turnstile] non-2xx from siteverify: #{resp.code}")
+        log("[turnstile] non-2xx from siteverify: #{resp.code}", true)
         Result.new(false, ["http_#{resp.code}"], true)
       end
     rescue Timeout::Error, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED, OpenSSL::SSL::SSLError => e
-      Rails.logger.warn("[turnstile] net error: #{e.class}: #{e.message}")
+      log("[turnstile] net error: #{e.class}: #{e.message}", true)
       Result.new(false, ["net_error"], true)
     end
 
