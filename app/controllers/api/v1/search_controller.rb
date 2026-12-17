@@ -23,20 +23,10 @@ module Api
       self.solr_search_params_logic += [:add_access_controls_to_solr_params]
       self.solr_search_params_logic += [:omit_full_text]
 
-      # Every stored field in solr_conf/conf/schema.xml except all_text_timv.
-      # The search handler's default fl is "*, score", which sends each
-      # record's extracted full text (often megabytes) to Ruby and on to the
-      # API client; no client uses it. Highlighting still works, since Solr
-      # reads the stored text itself whatever fl says. Solr 4 can't exclude a
-      # field from fl, so list what to keep; add new stored suffixes here.
-      API_FIELDS = (%w[id timestamp lat lng score] + %w[
-        ts tsm tsi tsim tsiv tsimv tes tesm tesi tesim tesiv tesimv
-        ss ssm ssi ssim is ism isi isim its itsm itsi itsim
-        dts dtsm dtsi dtsim dtts dttsm dttsi dttsim
-        ls lsm lsi lsim lts ltsm ltsi ltsim
-        dbs dbsm dbsi dbsim dbts dbtsm dbtsi dbtsim
-        fs fsm fsi fsim fts ftsm ftsi ftsim bs bsi lls llsm llsi llsim
-      ].map { |s| "*_#{s}" }).join(",").freeze
+      # Keeps all_text_timv (each record's full text, often megabytes) out of
+      # API responses. The copied catalog config already sets this fl; the
+      # explicit step keeps the API safe if that default ever changes.
+      API_FIELDS = CatalogController::SOLR_FIELDS
 
       def search
 

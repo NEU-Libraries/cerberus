@@ -206,6 +206,24 @@ class CatalogController < ApplicationController
     solr_name('creator', :stored_sortable, type: :string)
   end
 
+  # Every stored field in the production schema (nb9666; solr_conf/ in this
+  # repo is out of date) except all_text_timv, and except the legacy
+  # active_fedora_model_s, object_profile_display, has_model_s and
+  # is_governed_by_s, which current code neither writes nor reads.
+  # The search handler's default fl is "*, score", which pulls each result's
+  # extracted full text (often megabytes) into Ruby; nothing reads it.
+  # Highlighting still works, since Solr reads the stored text itself
+  # whatever fl says. Solr 4 can't exclude a field from fl, so list what to
+  # keep; add new stored suffixes here.
+  SOLR_FIELDS = (%w[id timestamp lat lng score] + %w[
+    ts tsm tsi tsim tsiv tsimv tes tesm tesi tesim tesiv tesimv
+    ss ssm ssi ssim is ism isi isim its itsm itsi itsim
+    dts dtsm dtsi dtsim dtts dttsm dttsi dttsim
+    ls lsm lsi lsim lts ltsm ltsi ltsim
+    dbs dbsm dbsi dbsim dbts dbtsm dbtsi dbtsim
+    fs fsm fsi fsim fts ftsm ftsi ftsim bs bsi lls llsm llsi llsim
+  ].map { |s| "*_#{s}" }).join(",").freeze
+
   configure_blacklight do |config|
     config.oai = {
       :provider => {
@@ -223,6 +241,7 @@ class CatalogController < ApplicationController
     ## Default parameters to send to solr for all search-like requests. See also SolrHelper#solr_search_params
     config.default_solr_params = {
       :qt => "search",
+      :fl => SOLR_FIELDS,
       "facet.limit" => "5",
       :rows => 10
     }
