@@ -89,11 +89,15 @@ class ApplicationController < ActionController::Base
     Cerberus::Noid.namespaceize(Cerberus::IdService.mint)
   end
 
+  # Both single-record lookups below go to Solr's "standard" handler, which
+  # has no fl default, so they would return all_text_timv (a PDF's full text,
+  # up to megabytes) that nothing reads. CatalogController::SOLR_FIELDS is
+  # every other stored field.
   def fetch_core_hash(options = {})
     options = options.with_indifferent_access
 
     fetch = Proc.new do |pid|
-      q = ActiveFedora::SolrService.query("id:\"#{pid}\"").first
+      q = ActiveFedora::SolrService.query("id:\"#{pid}\"", :fl => CatalogController::SOLR_FIELDS).first
       raise ActiveFedora::ObjectNotFoundError if q.nil?
       @core_doc = SolrDocument.new(q)
 
@@ -124,7 +128,7 @@ class ApplicationController < ActionController::Base
     options = options.with_indifferent_access
 
     fetch = Proc.new do |x|
-      q = ActiveFedora::SolrService.query("id:\"#{x}\"").first
+      q = ActiveFedora::SolrService.query("id:\"#{x}\"", :fl => CatalogController::SOLR_FIELDS).first
       raise ActiveFedora::ObjectNotFoundError if q.nil?
 
       return SolrDocument.new(q)
