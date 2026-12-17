@@ -107,7 +107,31 @@ module Cerberus
       solr_query("has_affiliation_ssim:#{self.full_self_id} OR is_member_of_ssim:#{self.full_self_id} NOT has_model_ssim:#{core_file_model}")
     end
 
+    # The tree walk costs two Solr queries per descendent set and runs on
+    # every scoped search (API, collection and community pages), so paging
+    # through a large tree repeats it on every page. Cache the raw Solr
+    # hashes briefly; a new or moved child set shows up once the entry
+    # expires. If the cache is unreachable, walk the tree uncached.
+    DESCENDENTS_CACHE_TTL = 15 * 60
+
     def combined_set_descendents
+      key = "combined_set_descendents/#{self.pid}"
+      cached = begin
+        Rails.cache.read(key)
+      rescue StandardError
+        nil
+      end
+      return cached.map { |h| SolrDocument.new(h) } if cached.is_a?(Array)
+
+      descendents = uncached_combined_set_descendents
+      begin
+        Rails.cache.write(key, descendents.map { |d| d.to_hash }, :expires_in => DESCENDENTS_CACHE_TTL)
+      rescue StandardError
+      end
+      descendents
+    end
+
+    def uncached_combined_set_descendents
       descendents = self.combined_set_children
       descendents.each do |set|
         descendents.concat set.combined_set_children
