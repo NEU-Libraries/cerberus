@@ -48,4 +48,13 @@ every 15.minutes do
   rake "-s cerberus:asn_table:ensure"
 end
 
+# Load average history, one line a minute: time, then /proc/loadavg (1, 5
+# and 15 minute load, running/total tasks, last pid). Nothing else records
+# load over time on this host. whenever escapes the % signs for cron.
+job_type :loadavg, 'cd :path && echo "$(date +%FT%T) $(cat /proc/loadavg)" >> log/$(date +%F)-loadavg.log'
+
+every 1.minute do
+  loadavg "record"
+end
+
 # Learn more: http://github.com/javan/whenever
