@@ -55,6 +55,15 @@ module Cerberus
       !cdata_bits(cdata, ip, now).nil?
     end
 
+    # Seconds since the challenge page was served, from a valid cdata's
+    # signed timestamp, or nil when the cdata is forged, too old or for
+    # another IP. The server sets the timestamp, so a client cannot make
+    # the gap look shorter than it was.
+    def self.cdata_age(cdata, ip, now = Time.now.to_i)
+      return nil unless valid_cdata?(cdata, ip, now)
+      now - cdata.to_s.split("-").first.to_i
+    end
+
     def self.verify(token, remoteip, host)
       http = Net::HTTP.new(ENDPOINT.host, ENDPOINT.port)
       http.use_ssl = true

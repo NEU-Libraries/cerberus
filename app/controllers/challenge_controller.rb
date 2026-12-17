@@ -30,17 +30,21 @@ class ChallengeController < ApplicationController
 
     result = Cerberus::TurnstileVerifier.verify(token, request.remote_ip, request.host)
     pow    = Cerberus::ProofOfWork.check(params, request.remote_ip, result.success? ? result.cdata : nil)
+    traits = client_traits(result.success? ? result.cdata : params["pow_challenge"])
+    # Server local time, to the second, as in the Apache access log, so
+    # these lines can be matched to it without guessing.
+    at     = "at=#{Time.now.iso8601}"
 
     if result.success? && !pow.refuse
       clear_challenge_markers
 
-      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow.log}")
+      Rails.logger.warn("[turnstile] pass ip=#{request.remote_ip} target=#{target} #{pow.log} #{traits} #{at}")
       redirect_to(target, status: 302)
     else
       # A refused proof-of-work leaves the challenge markers alone, so the
       # pending tally keeps counting toward CHALLENGE_MAXRETRY.
       codes = result.success? ? ["pow_required"] : result.error_codes
-      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{codes.inspect} soft_fail=#{result.soft_fail} #{pow.log}")
+      Rails.logger.warn("[turnstile] fail ip=#{request.remote_ip} codes=#{codes.inspect} soft_fail=#{result.soft_fail} #{pow.log} #{traits} #{at}")
       render text: VERIFY_FAILED_TEXT, status: 403
     end
   end
@@ -59,6 +63,28 @@ class ChallengeController < ApplicationController
     Cerberus::PrefixPassLimit.record_pass(request.remote_ip)
   rescue => e
     Rails.logger.warn("[turnstile] could not clear markers ip=#{request.remote_ip}: #{e.class}: #{e.message}")
+  end
+
+  # Log-only signals for telling browser farms from people. On 2026-12-17
+  # the main farm verified 6-10 s after the page was served (people mostly
+  # under 6 s) and ran on identical hardware.
+  # - gap: seconds from page to verify, from the signed cdata timestamp.
+  #   The server measures it, so a client cannot shorten it.
+  # - tz, cores, mem, gl: the browser's time zone, CPU cores, device memory
+  #   (GB) and WebGL renderer, as reported by the page. A client can fake
+  #   these. A residential proxy hides the farm's location but not its time
+  #   zone, and a VM without a GPU reports a software renderer.
+  # Nothing here refuses a request, and nothing is stored beyond this line.
+  def client_traits(cdata)
+    age   = Cerberus::TurnstileVerifier.cdata_age(cdata, request.remote_ip)
+    tz    = params["env_tz"].to_s[/\A[A-Za-z0-9_+\-\/]{1,40}\z/] || "-"
+    cores = params["env_cores"].to_s[/\A\d{1,3}\z/] || "-"
+    mem   = params["env_mem"].to_s[/\A\d{1,3}(?:\.\d{1,2})?\z/] || "-"
+    gl    = params["env_gl"].to_s.gsub(/[^A-Za-z0-9 ._,()\/+:-]/, "")[0, 80].to_s.strip
+    gl    = gl.empty? ? "-" : gl.inspect
+    "gap=#{age || '-'} tz=#{tz} cores=#{cores} mem=#{mem} gl=#{gl}"
+  rescue StandardError => e
+    "traits=error:#{e.class}"
   end
 
   def sanitize_target(url)

@@ -62,6 +62,10 @@
       <input type="hidden" name="pow_nonce" value="">
       <input type="hidden" name="pow_tried" value="">
       <input type="hidden" name="pow_ms" value="">
+      <input type="hidden" name="env_tz" value="">
+      <input type="hidden" name="env_cores" value="">
+      <input type="hidden" name="env_mem" value="">
+      <input type="hidden" name="env_gl" value="">
       <div class="cf-turnstile"
            data-sitekey="<%= j(@site_key.to_s) %>"
            data-size="invisible"
@@ -141,6 +145,18 @@
     var POW_GRACE_MS = <%= @pow_grace_ms.to_i %>;
     var form = document.getElementById('challenge-form');
     var powDone = false, turnstileDone = false, submitted = false;
+
+    (function () {
+      var f = form.elements;
+      try { f.env_tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      f.env_cores.value = navigator.hardwareConcurrency || '';
+      f.env_mem.value = navigator.deviceMemory || '';
+      try {
+        var gl = document.createElement('canvas').getContext('webgl');
+        var ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+        f.env_gl.value = gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 120) : 'none';
+      } catch (e) {}
+    })();
 
     function submitChallenge() {
       if (submitted) return;
