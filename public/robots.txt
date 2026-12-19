@@ -17,6 +17,12 @@ Disallow: /*?f
 Disallow: /catalog
 Disallow: /*/creators*
 Disallow: /cgi
+User-agent: Claude-User
+Allow: /
+Disallow: /*?f
+Disallow: /catalog
+Disallow: /*/creators*
+Disallow: /cgi
 User-agent: Slurp
 Allow: /
 Disallow: /*?f

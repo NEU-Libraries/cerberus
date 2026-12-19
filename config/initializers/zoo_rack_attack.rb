@@ -98,6 +98,30 @@ class Rack::Attack::Request < ::Rack::Request
     @google_host = false
   end
 
+  # Anthropic's published crawler addresses, from
+  # https://claude.com/crawling/bots.json ("creationTime" 2026-12-08). The
+  # list does not say which bot uses which address. Re-check it when Claude
+  # fetches start failing: most entries are single Google Cloud hosts.
+  CLAUDE_PREFIXES = %w[
+    216.73.216.0/22 153.61.208.192/27
+    34.162.230.222/32 34.162.244.71/32 34.162.191.81/32 34.162.86.102/32
+    34.162.111.78/32 34.162.90.102/32 34.162.27.34/32 34.162.153.71/32
+    34.152.124.140/32 34.153.21.190/32 34.186.252.4/32
+    136.79.143.251/32 136.83.20.215/32
+  ].map { |cidr| IPAddr.new(cidr) }.freeze
+
+  # A page fetch that a person asked Claude for: the Claude-User agent from
+  # one of Anthropic's addresses. The UA alone proves nothing. Not ClaudeBot
+  # (training) or Claude-SearchBot, which robots.txt still turns away.
+  def claude_user?
+    return @claude_user unless @claude_user.nil?
+    return @claude_user = false unless user_agent.to_s.downcase.include?("claude-user")
+    ip = IPAddr.new(remote_ip)
+    @claude_user = CLAUDE_PREFIXES.any? { |prefix| prefix.include?(ip) }
+  rescue StandardError
+    @claude_user = false
+  end
+
   def fingerprint
     @fingerprint ||= Base64.strict_encode64("#{env["HTTP_ACCEPT"]} | #{env["HTTP_ACCEPT_ENCODING"]} | #{env["HTTP_ACCEPT_LANGUAGE"]} | #{env["HTTP_COOKIE"]}")
   end
@@ -331,7 +355,7 @@ Rack::Attack.blocklist('blacklight window') do |req|
 end
 
 Rack::Attack.blocklist("Bot Wave") do |req|
-  req.referrer.blank? && req.env["HTTP_COOKIE"].blank? && (req.env["HTTP_ACCEPT"] == "*/*") && (req.user_agent.blank? || !req.user_agent.downcase.include?("bot".downcase))
+  req.referrer.blank? && req.env["HTTP_COOKIE"].blank? && (req.env["HTTP_ACCEPT"] == "*/*") && (req.user_agent.blank? || !req.user_agent.downcase.include?("bot".downcase)) && !req.claude_user?
 end
 
 Rack::Attack.blocklist("Peerdist") do |req|
@@ -363,7 +387,7 @@ Rack::Attack.blocklist("Mexico wave") do |req|
 end
 
 Rack::Attack.blocklist("Agent Liers") do |request|
-  request.env["HTTP_ACCEPT"].blank? && request.env["HTTP_ACCEPT_LANGUAGE"].blank? && request.env["HTTP_COOKIE"].blank? && (request.user_agent.blank? || !request.user_agent.downcase.include?("bot".downcase))
+  request.env["HTTP_ACCEPT"].blank? && request.env["HTTP_ACCEPT_LANGUAGE"].blank? && request.env["HTTP_COOKIE"].blank? && (request.user_agent.blank? || !request.user_agent.downcase.include?("bot".downcase)) && !request.claude_user?
 end
 
 Rack::Attack.blocklist("lang print") do |req|
@@ -592,7 +616,7 @@ end
 
 Rack::Attack.blocklist("Google Cloud") do |req|
   if (req.user_agent.blank?) || (!req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase))
-    !req.asn.blank? && req.asn == "396982"
+    !req.asn.blank? && req.asn == "396982" && !req.claude_user?
   end
 end
 
@@ -821,7 +845,7 @@ Rack::Attack.throttle("requests for pdf", limit: 2, period: 1) do |request|
 end
 
 Rack::Attack.throttle("likely bot", limit: 1, period: 10) do |req|
-  if req.env["HTTP_ACCEPT_LANGUAGE"].blank? && !req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase)
+  if req.env["HTTP_ACCEPT_LANGUAGE"].blank? && !req.user_agent.blank? && !req.user_agent.downcase.include?("bot".downcase) && !req.claude_user?
     if !(req.fullpath.include? "/api/") && !(req.fullpath.include? "/oai")
       # log to file
       # File.write("#{Rails.root}/log/likely_bot.log", "#{req.remote_ip} - #{req.fingerprint} - #{req.user_agent} - #{Time.now}" + "\n", mode: 'a')
@@ -829,6 +853,14 @@ Rack::Attack.throttle("likely bot", limit: 1, period: 10) do |req|
       req.fingerprint
     end
   end
+end
+
+# Claude-User skips the challenge and the "likely bot" throttle, so it gets a
+# cap of its own instead of a safelist. One key for every Anthropic address:
+# Claude spreads its fetches over many IPs, so a per-IP limit caps nothing.
+# Load shedding and the PDF and download throttles still apply.
+Rack::Attack.throttle("Claude-User", limit: 1, period: 2) do |req|
+  "anthropic" if req.claude_user?
 end
 
 # Throttle attempts for a given octet to 1 reqs/10 seconds
@@ -876,7 +908,7 @@ Rack::Attack.throttle("challenged", limit: 0, period: 60) do |req|
   $redis.zadd("rack_attack:unique_ips", now.to_f, req.remote_ip)
   $redis.zremrangebyscore("rack_attack:unique_ips", "-inf", (now - 86_400).to_f) ; nil # avoid return contamination
 
-  if req.user_agent.blank? || !req.user_agent.downcase.include?("bot".downcase)
+  if (req.user_agent.blank? || !req.user_agent.downcase.include?("bot".downcase)) && !req.claude_user?
     if (req.env["HTTP_COOKIE"].blank? || (!req.env["HTTP_COOKIE"].include?("cerberus_app_session") && req.fullpath.include?("files/")) || req.fullpath.include?("datastream_id=content") || (!req.env["HTTP_COOKIE"].include?("cerberus_app_session") && req.fullpath.include?("download_queue")) || facet)
       if !seen
         File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-challenge.log", "#{req.remote_ip} - #{req.asn} - #{req.asn_org} - #{req.path} - #{req.fingerprint} - #{Time.now}" + "\n", mode: 'a')
