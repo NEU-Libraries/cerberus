@@ -291,12 +291,7 @@ Rack::Attack.safelist("University of Cape Town") do |req|
 end
 
 Rack::Attack.safelist("BPL") do |req|
-  !req.asn.blank? && req.asn == "21949"
-end
-
-# NIEC
-Rack::Attack.safelist("NIEC") do |req|
-  !req.remote_ip.blank? && (req.remote_ip.strip == "162.215.121.62")
+  !req.remote_ip.blank? && %w[192.80.65.114 192.80.65.52].include?(req.remote_ip.strip)
 end
 
 # path, not fullpath: fullpath includes the query string, so
