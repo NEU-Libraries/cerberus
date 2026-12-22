@@ -291,7 +291,7 @@ Rack::Attack.safelist("University of Cape Town") do |req|
 end
 
 Rack::Attack.safelist("BPL") do |req|
-  !req.remote_ip.blank? && %w[192.80.65.114 192.80.65.52].include?(req.remote_ip.strip)
+  !req.remote_ip.blank? && %w[192.80.65.114 192.80.65.52 192.80.65.63 192.80.65.8].include?(req.remote_ip.strip)
 end
 
 # path, not fullpath: fullpath includes the query string, so
