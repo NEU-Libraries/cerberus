@@ -290,10 +290,6 @@ Rack::Attack.safelist("University of Cape Town") do |req|
   !req.asn.blank? && req.asn == "36982"
 end
 
-Rack::Attack.safelist("NIEC") do |req|
-  !req.asn.blank? && req.asn == "21949"
-end
-
 Rack::Attack.safelist("BPL") do |req|
   !req.remote_ip.blank? && %w[192.80.65.114 192.80.65.52].include?(req.remote_ip.strip)
 end
