@@ -14,8 +14,7 @@ module Blacklight::Solr::Document::Mods
   end
 
   def export_as_mods_xml
-    cf = ActiveFedora::Base.find(self.pid, cast: true)
-    return Nokogiri::XML(cf.mods.content).to_xml  {|config| config.no_declaration}.strip
+    ModsSource.content(self.pid).to_s
   end
 
   alias_method :export_as_xml, :export_as_mods_xml
