@@ -2,7 +2,8 @@ class ChallengeController < ApplicationController
   skip_before_filter :verify_authenticity_token, only: :verify
   layout false
 
-  # How long a pass exempts an IP from the "challenged" throttle.
+  # How long a pass exempts an IP from the "challenged" throttle, unless it
+  # uses up Cerberus::PassAllowance first.
   PASS_TTL = 6 * 3600
 
   VERIFY_FAILED_TEXT = "Verification failed. Please sign in via Shibboleth (http://repository.library.northeastern.edu/users/auth/shibboleth) or contact Library-Repository-Team@neu.edu.".freeze
@@ -49,13 +50,15 @@ class ChallengeController < ApplicationController
   private
 
   # Retire the pending-challenge tally set by Rack::Attack.throttled_response and
-  # record the pass, so this IP is not challenged again for PASS_TTL. Then
-  # count the pass against its /24 for Cerberus::PrefixPassLimit.
+  # record the pass, so this IP is not challenged again for PASS_TTL or until
+  # it uses up Cerberus::PassAllowance. Then count the pass against its /24
+  # for Cerberus::PrefixPassLimit.
   # Deletes before writing: if Redis dies mid-way, the IP goes unchallenged
   # rather than getting banned for a failure that was ours.
   def clear_challenge_markers
     $redis.auth(ENV["REDIS_PASSWD"])
     $redis.del("rack_attack:challenge_pending:#{request.remote_ip}")
+    Cerberus::PassAllowance.reset(request.remote_ip)
     $redis.setex("rack_attack:challenge_passed:#{request.remote_ip}", PASS_TTL, "1")
     Cerberus::PrefixPassLimit.record_pass(request.remote_ip)
   rescue => e

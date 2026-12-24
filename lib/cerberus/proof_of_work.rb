@@ -1,22 +1,24 @@
 require 'digest/sha2'
 
 module Cerberus
-  # Proof-of-work on the Turnstile challenge page, in two tiers:
+  # Proof-of-work on the Turnstile challenge page, in three tiers. All are
+  # enforced: a pass without a solution at its bits is refused.
   #
-  # - BITS (base): log-only. The result is written to the [turnstile]
-  #   pass/fail log lines and never refuses anyone.
-  # - DOWNLOAD_BITS: ENFORCED, for a challenge whose target is a file
+  # - BITS (base): every other challenge. Log-only until 2026-12-24. In the
+  #   logs of 2026-12-16 to 2026-12-21, 7,483 of 7,490 passes at these bits
+  #   had a solution (median 216 ms, 99% under 1.7 s); the other 7 were slow
+  #   devices cut off by the page's 3 s grace. Enforcing it means a client
+  #   that gets a Turnstile token without running this page is refused.
+  # - DOWNLOAD_BITS: for a challenge whose target is a file
   #   download (see download?). The download farm solves about once per exit
   #   IP (1,581 passes from 1,574 IPs on 2026-12-15), so nearly every farm IP
   #   pays, while a person pays once per PASS_TTL. This is rate shaping, not
   #   a filter: it slows the farm and leaves headroom for real users.
-  # - FACET_BITS: ENFORCED, for a challenge whose target is a search with
+  # - FACET_BITS: for a challenge whose target is a search with
   #   facets (an f[...] parameter). The pool's first request through each
   #   exit IP is a deep facet URL (53% of IPs on 2026-12-14), while a person
   #   rarely arrives on one, so the cost lands on the pool. Checked before
   #   DOWNLOAD_BITS.
-  #
-  # In an enforced tier a pass without a solution at its bits is refused.
   #
   # The puzzle reuses the signed cdata (see TurnstileVerifier.cdata_for),
   # which also carries the bits, so a solve is bound to one IP for
@@ -39,10 +41,10 @@ module Cerberus
   # - W, M and buf are reused on every attempt, and the nonce is incremented
   #   in place as ASCII digits. Allocating per hash made the search about 40x
   #   slower (39k vs 1.5M hashes/s in Chrome).
-  # - In the base tier the page posts at most grace_ms_for(bits) after
-  #   Turnstile succeeds, finished or not. In an enforced tier the grace is 0,
-  #   meaning the page waits for the solution. Without Web Worker support it
-  #   skips the puzzle, which an enforced tier then refuses.
+  # - The page posts at most grace_ms_for(bits) after Turnstile succeeds,
+  #   finished or not. In an enforced tier the grace is 0, meaning the page
+  #   waits for the solution. Without Web Worker support it skips the puzzle,
+  #   which an enforced tier then refuses.
   module ProofOfWork
     BITS          = 18
     DOWNLOAD_BITS = 20
@@ -74,8 +76,9 @@ module Cerberus
       (path =~ DOWNLOAD_PATH && query =~ DOWNLOAD_QUERY) || path =~ FULLTEXT_PATH ? true : false
     end
 
+    # To make the base tier log-only again, change >= to >.
     def enforced?(bits)
-      bits.to_i > BITS
+      bits.to_i >= BITS
     end
 
     # How long the page waits after Turnstile before posting without a
@@ -96,8 +99,7 @@ module Cerberus
     #
     # Returns log, e.g. "pow=ok bits=23 need=22 nonce=4012377 ms=3310", and
     # refuse: true only in an enforced tier without a valid solution.
-    # Never raises. An error refuses in an enforced tier and is ignored in
-    # the base tier.
+    # Never raises. An error refuses in an enforced tier.
     def check(params, ip, turnstile_cdata = nil)
       enforce   = false
       challenge = params["pow_challenge"].to_s

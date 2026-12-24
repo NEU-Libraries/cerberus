@@ -126,6 +126,12 @@ class Rack::Attack::Request < ::Rack::Request
     @fingerprint ||= Base64.strict_encode64("#{env["HTTP_ACCEPT"]} | #{env["HTTP_ACCEPT_ENCODING"]} | #{env["HTTP_ACCEPT_LANGUAGE"]} | #{env["HTTP_COOKIE"]}")
   end
 
+  # Every name in the User-Agent, lowercased and without versions, e.g.
+  # "Mozilla/5.0 (compatible; GPTBot/1.2)" gives mozilla, compatible, gptbot.
+  def agent_names
+    @agent_names ||= user_agent.to_s[0, 500].downcase.scan(/[a-z][a-z0-9_.-]*/).uniq
+  end
+
   def reverse_ip
     @reverse_ip ||= IPAddr.new(remote_ip).send("_reverse")
   end
@@ -182,6 +188,19 @@ class Rack::Attack::Request < ::Rack::Request
     rescue StandardError
       ""
     end
+  end
+
+  # The form ActionDispatch gives a session ID. Checked before the Redis
+  # lookup because sessions are stored under the bare ID, beside keys such as
+  # "rack_attack:unique_ips" that a client could name in its cookie.
+  SID_FORMAT = /\A[0-9a-f]{32}\z/
+
+  # True when the session cookie names a session this app issued. The cookie's
+  # name alone proves nothing: any client can send one with a made-up value.
+  def known_session?
+    return @known_session unless @known_session.nil?
+    sid = cookies["_cerberus_app_session"].to_s
+    @known_session = !!(sid =~ SID_FORMAT) && !!$redis.exists(sid)
   end
 
   def original_method
@@ -521,6 +540,17 @@ Rack::Attack.blocklist("block fingerprint") do |req|
   Rails.cache.read("block fingerprint #{req.fingerprint}")
 end
 
+# Block by a name in the user agent, in cache. The name is lowercase, whole and
+# without its version: "gptbot" blocks "GPTBot/1.2" but not "OtherGPTBot/1.0".
+# Never add a name browsers send, such as mozilla, chrome or safari.
+# See log/<date>-bot-agents.log for the names in use.
+# To add a name: Rails.cache.write("block agent gptbot", true, expires_in: 2.days)
+# To remove a name: Rails.cache.delete("block agent gptbot")
+Rack::Attack.blocklist("block agent") do |req|
+  keys = req.agent_names.map { |name| "block agent #{name}" }
+  keys.any? && Rails.cache.read_multi(*keys).values.any?
+end
+
 # Block clients that send _cerberus_app_session more than once.
 # The session cookie is host-only with path=/, so a real browser replaces it
 # rather than keeping two. Two values means a scraper merging cookie jars.
@@ -585,6 +615,21 @@ Rack::Attack.track("session first use") do |req|
     end
   rescue => e
     Rails.logger.warn("[rack_attack] session first use check failed: #{e.class}: #{e.message}")
+  end
+  false
+end
+
+# Log requests whose user agent says "bot", since most rules skip them. Only
+# those that get through: Rack::Attack stops at a safelist, block or throttle
+# before it reaches a track. Never blocks. The user agent comes last, so:
+#   awk -F' - ' '{print $4}' log/<date>-bot-agents.log | sort | uniq -c | sort -rn
+Rack::Attack.track("bot agents") do |req|
+  begin
+    if req.user_agent.to_s.downcase.include?("bot")
+      File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-bot-agents.log", "#{req.remote_ip} - #{req.path} - #{Time.now.iso8601} - #{req.user_agent[0, 300]}" + "\n", mode: 'a')
+    end
+  rescue => e
+    Rails.logger.warn("[rack_attack] bot agents log failed: #{e.class}: #{e.message}")
   end
   false
 end
@@ -904,7 +949,11 @@ Rack::Attack.throttle("challenged", limit: 0, period: 60) do |req|
   $redis.zremrangebyscore("rack_attack:unique_ips", "-inf", (now - 86_400).to_f) ; nil # avoid return contamination
 
   if (req.user_agent.blank? || !req.user_agent.downcase.include?("bot".downcase)) && !req.claude_user?
-    if (req.env["HTTP_COOKIE"].blank? || (!req.env["HTTP_COOKIE"].include?("cerberus_app_session") && req.fullpath.include?("files/")) || req.fullpath.include?("datastream_id=content") || (!req.env["HTTP_COOKIE"].include?("cerberus_app_session") && req.fullpath.include?("download_queue")) || facet)
+    # Files and facet searches always need a pass. Record pages and the
+    # download queue need one unless the client holds a session we issued.
+    if req.env["HTTP_COOKIE"].blank? || facet ||
+       req.fullpath.include?("datastream_id=content") || req.path.include?("fulltext.pdf") ||
+       ((req.fullpath.include?("files/") || req.fullpath.include?("download_queue")) && !req.known_session?)
       if !seen
         File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-challenge.log", "#{req.remote_ip} - #{req.asn} - #{req.asn_org} - #{req.path} - #{req.fingerprint} - #{Time.now}" + "\n", mode: 'a')
       end
@@ -912,7 +961,10 @@ Rack::Attack.throttle("challenged", limit: 0, period: 60) do |req|
       # Challenge until the IP passes. Waiting out the pending TTL must not
       # count as a pass, or a client that never runs the JS gets a session.
       # Cleared by ChallengeController#verify on a verified pass.
-      req.remote_ip if passed.blank?
+      # A pass covers PassAllowance::LIMIT requests, then the IP solves again.
+      if passed.blank? || (!Cerberus::PassAllowance.free?(req) && Cerberus::PassAllowance.spend(req.remote_ip))
+        req.remote_ip
+      end
     end
   end
 end
@@ -960,10 +1012,17 @@ Rack::Attack.throttled_response = lambda do |env|
     # the widget; a client that never runs the JS climbs to the threshold and
     # gets picked up by the "block IP" blocklist above.
     req = Rack::Attack::Request.new(env)
-    pending_key = "rack_attack:challenge_pending:#{req.remote_ip}"
+    # An IP whose pass is used up has already solved one, and may have several
+    # tabs open when the limit is reached, so its challenges don't count
+    # toward the ban.
+    renewing = Cerberus::PrefixPassLimit.passed?(req.remote_ip) && Cerberus::PassAllowance.used_up?(req.remote_ip)
+    pending  = 0
 
-    pending = $redis.incr(pending_key)
-    $redis.expire(pending_key, CHALLENGE_PENDING_TTL)
+    unless renewing
+      pending_key = "rack_attack:challenge_pending:#{req.remote_ip}"
+      pending = $redis.incr(pending_key)
+      $redis.expire(pending_key, CHALLENGE_PENDING_TTL)
+    end
 
     if pending >= CHALLENGE_MAXRETRY
       File.write("#{Rails.root}/log/#{DateTime.now.strftime("%F")}-challenge-ignored.log", "#{req.remote_ip} - #{req.asn} - #{req.asn_org} - #{req.fingerprint} - #{Time.now}" + "\n", mode: 'a')
@@ -984,7 +1043,7 @@ Rack::Attack.throttled_response = lambda do |env|
                 action: Cerberus::TurnstileVerifier::ACTION,
                 pow_bits: pow_bits,
                 pow_grace_ms: Cerberus::ProofOfWork.grace_ms_for(pow_bits),
-                pow_slow: Cerberus::ProofOfWork.enforced?(pow_bits))
+                pow_slow: pow_bits > Cerberus::ProofOfWork::BITS)
 
     [418, {'Content-Type' => 'text/html', 'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate', 'Pragma' => 'no-cache'}, [view.render(file: 'public/challenge.html.erb')]]
   else
